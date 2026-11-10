@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { Progress, Select } from '@/shared/ui';
 import { BookOpen, Calculator, Languages, Lightbulb } from 'lucide-react';
 import { useLearning, type LearningOverview } from '@/entities/learning';
@@ -169,7 +170,7 @@ function ProgressContent({ data }: { data: LearningOverview }) {
             max={data.profile.targetScore}
             label={`Последний тест: ${String(data.lastTest.score)} баллов. Цель: ${String(data.profile.targetScore)}`}
           />
-          <a href="/settings">Изменить цель</a>
+          <Link to="/settings">Изменить цель</Link>
         </section>
         <section
           className="platform-progress__training"
@@ -326,7 +327,7 @@ function ProgressContent({ data }: { data: LearningOverview }) {
                 : 'Выберите другой раздел или вид занятия.'}
             </p>
             {data.history.length === 0 && (
-              <a href="/assignments">Перейти к урокам</a>
+              <Link to="/assignments">Перейти к урокам</Link>
             )}
           </div>
         )}

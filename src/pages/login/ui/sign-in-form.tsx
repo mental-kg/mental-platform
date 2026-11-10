@@ -48,7 +48,14 @@ type Feedback = {
   detail: string;
 };
 
-export function SignInForm({ returnTo }: { returnTo: string }) {
+export function SignInForm({
+  returnTo,
+  demoAccount,
+}: {
+  returnTo: string;
+  // Только в демо-сборке: заполняет поля готовым вымышленным аккаунтом (сам вход не запускает).
+  demoAccount?: { email: string; password: string } | undefined;
+}) {
   const client = useQueryClient();
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
@@ -301,6 +308,23 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
         >
           {feedback.detail}
         </Alert>
+      )}
+      {import.meta.env.MODE === 'demo' && demoAccount && (
+        <Button
+          type="button"
+          variant="outline"
+          className="auth-demo-fill"
+          disabled={checking}
+          onClick={() => {
+            setMethod('email');
+            setEmail(demoAccount.email);
+            setPassword(demoAccount.password);
+            setErrors({});
+            setFeedback(null);
+          }}
+        >
+          Заполнить демо-данными
+        </Button>
       )}
     </>
   );

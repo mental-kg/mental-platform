@@ -71,6 +71,10 @@ jobs:
           VITE_PLATFORM_URL: ${{ vars.VITE_PLATFORM_URL }}
           VITE_ENABLE_MOCKS: 'false'
 
+      # Демо (моки, вымышленные данные) уходит в dist/demo/ тем же архивом, адрес app.mental.kg/demo/.
+      - name: Демо-сборка
+        run: pnpm build:demo
+
       - name: Архив сборки
         run: |
           set -euo pipefail
