@@ -2,8 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { Bell, BookOpen, Gift } from 'lucide-react';
 import type { LearningOverview } from '@/entities/learning';
 import { Avatar } from '@/shared/ui';
-import { countLabel, studyStreak } from '../model/today-plan';
-import lightning from './assets/lightning-streak.svg';
+import { countLabel, studyStreak } from '@/entities/learning';
+import lightning from './lightning-streak.svg';
 
 export function HomeTopbarActions({ data }: { data: LearningOverview }) {
   const streak = studyStreak(data, new Date());
@@ -21,7 +21,7 @@ export function HomeTopbarActions({ data }: { data: LearningOverview }) {
       </a>
       <a
         className="home-topbar-stat"
-        href="#home-streak"
+        href="/#home-streak"
         aria-label={`Серия: ${countLabel(streak, ['день', 'дня', 'дней'])}`}
       >
         <img src={lightning} width={17} height={23} alt="" />

@@ -1,3 +1,4 @@
+import { PlatformLayout } from './platform-layout';
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useRouterState } from '@tanstack/react-router';
@@ -61,7 +62,7 @@ function RequireSession() {
         />
       </main>
     );
-  return <Outlet />;
+  return <PlatformLayout />;
 }
 
 export function SessionLayout() {

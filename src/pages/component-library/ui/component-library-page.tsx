@@ -127,7 +127,7 @@ export function ComponentLibraryPage() {
           <div>
             <div className="foundation-color foundation-color-ink" />
             <dt>Действие</dt>
-            <dd>#0593C6 · тёмный текст</dd>
+            <dd>#0593C6 · белый текст</dd>
           </div>
           <div>
             <div className="foundation-color foundation-color-selection" />

@@ -47,7 +47,7 @@
 }
 .ui-button-destructive {
   background: var(--destructive);
-  color: var(--primary-foreground);
+  color: var(--destructive-foreground);
 }
 .ui-button:active:not(:disabled) {
   transform: none;

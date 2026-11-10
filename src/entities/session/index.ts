@@ -1,4 +1,5 @@
 export {
+  updateProfile,
   getSession,
   sessionOptions,
   sessionKey,
@@ -7,6 +8,9 @@ export {
 } from './api/session';
 
 export {
+  profilePatchSchema,
+  subjectLabels,
+  type ProfilePatch,
   sessionSchema,
   accountSchema,
   credentialsSchema,

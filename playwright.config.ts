@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
 const baseURL = `http://127.0.0.1:${String(port)}`;
+const accountURL = `http://127.0.0.1:${String(port + 1)}`;
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -27,17 +28,50 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-  ],
-  webServer: {
-    command: `rtk proxy pnpm dev --port ${String(port)} --strictPort`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    env: {
-      VITE_ENABLE_MOCKS: 'true',
-      VITE_ENABLE_AUTH_MOCKS: 'true',
-      VITE_ENABLE_DIAGNOSTIC_MOCKS: 'true',
-      VITE_AUTH_API_URL: '/auth-api',
-      VITE_API_URL: '/api',
+    {
+      name: 'account-chromium',
+      testDir: './tests/e2e-account',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: accountURL,
+        storageState: { cookies: [], origins: [] },
+      },
     },
-  },
+    {
+      name: 'account-mobile',
+      testDir: './tests/e2e-account',
+      use: {
+        ...devices['Pixel 7'],
+        baseURL: accountURL,
+        storageState: { cookies: [], origins: [] },
+      },
+    },
+  ],
+  webServer: [
+    {
+      command: `rtk proxy pnpm dev --port ${String(port)} --strictPort`,
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      env: {
+        VITE_ENABLE_MOCKS: 'true',
+        VITE_ENABLE_LEARNING_DEMO: 'true',
+        VITE_ENABLE_AUTH_MOCKS: 'true',
+        VITE_ENABLE_DIAGNOSTIC_MOCKS: 'true',
+        VITE_AUTH_API_URL: '/auth-api',
+        VITE_API_URL: '/api',
+      },
+    },
+    {
+      command: `rtk proxy pnpm dev --port ${String(port + 1)} --strictPort`,
+      url: accountURL,
+      reuseExistingServer: !process.env.CI,
+      env: {
+        VITE_ENABLE_MOCKS: 'false',
+        VITE_ENABLE_AUTH_MOCKS: 'false',
+        VITE_ENABLE_DIAGNOSTIC_MOCKS: 'false',
+        VITE_ENABLE_LEARNING_DEMO: 'false',
+        VITE_AUTH_API_URL: '/auth-api',
+      },
+    },
+  ],
 });

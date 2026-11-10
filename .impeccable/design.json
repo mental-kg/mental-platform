@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-10T00:00:00Z",
+  "generatedAt": "2026-11-10T15:09:09.034950Z",
   "title": "Design System: mental",
   "extensions": {
     "colorMeta": {
@@ -36,14 +36,14 @@
         "role": "primary",
         "displayName": "Primary Foreground",
         "tonalRamp": [
-          "oklch(15.0% 0.0313 227.51)",
-          "oklch(26.4% 0.0313 227.51)",
-          "oklch(37.9% 0.0313 227.51)",
-          "oklch(49.3% 0.0313 227.51)",
-          "oklch(60.7% 0.0313 227.51)",
-          "oklch(72.1% 0.0313 227.51)",
-          "oklch(83.6% 0.0313 227.51)",
-          "oklch(95.0% 0.0313 227.51)"
+          "oklch(15.0% 0 0)",
+          "oklch(26.4% 0 0)",
+          "oklch(37.9% 0 0)",
+          "oklch(49.3% 0 0)",
+          "oklch(60.7% 0 0)",
+          "oklch(72.1% 0 0)",
+          "oklch(83.6% 0 0)",
+          "oklch(95.0% 0 0)"
         ]
       },
       "attention": {
@@ -395,6 +395,34 @@
           "oklch(83.6% 0.18 28)",
           "oklch(95% 0.18 28)"
         ]
+      },
+      "attention-foreground": {
+        "role": "secondary",
+        "displayName": "Attention Foreground",
+        "tonalRamp": [
+          "oklch(15.0% 0 0)",
+          "oklch(26.4% 0 0)",
+          "oklch(37.9% 0 0)",
+          "oklch(49.3% 0 0)",
+          "oklch(60.7% 0 0)",
+          "oklch(72.1% 0 0)",
+          "oklch(83.6% 0 0)",
+          "oklch(95.0% 0 0)"
+        ]
+      },
+      "destructive-foreground": {
+        "role": "tertiary",
+        "displayName": "Destructive Foreground",
+        "tonalRamp": [
+          "oklch(15.0% 0.0313 227.51)",
+          "oklch(26.4% 0.0313 227.51)",
+          "oklch(37.9% 0.0313 227.51)",
+          "oklch(49.3% 0.0313 227.51)",
+          "oklch(60.7% 0.0313 227.51)",
+          "oklch(72.1% 0.0313 227.51)",
+          "oklch(83.6% 0.0313 227.51)",
+          "oklch(95.0% 0.0313 227.51)"
+        ]
       }
     },
     "typographyMeta": {
@@ -458,31 +486,42 @@
         "value": "500px"
       }
     ],
-    "homeSurface": {
-      "name": "Uxcel home refinement",
-      "routes": ["/", "/dashboard"],
+    "textSelection": {
+      "selector": "::selection",
+      "source": "src/app/styles/global.css",
+      "css": "::selection{background:var(--primary);color:var(--primary-foreground)}",
+      "purpose": "Белый текст на голубом фоне при выделении текста на всех страницах."
+    },
+    "platformSurface": {
+      "name": "Shared Uxcel platform shell",
+      "routes": [
+        "/",
+        "/dashboard",
+        "/assignments",
+        "/homework",
+        "/practice",
+        "/progress",
+        "/settings"
+      ],
       "selector": ".platform-home-scope",
-      "source": "src/pages/platform-home/ui/platform-home-shell.css",
+      "source": "src/app/styles/platform-shell.css",
       "cssCustomProperties": {
-        "--sidebar-width": "224px",
+        "--sidebar-width": "257px",
         "--radius": "24px",
         "--radius-control": "12px",
         "--radius-small": "8px",
-        "--primary-foreground": "#fff",
         "--home-sidebar-surface": "#f8f8f8",
         "--home-active-surface": "#efefef",
         "--home-streak-yellow": "#efd159",
-        "--home-streak-blue": "#4888ea"
+        "--home-streak-blue": "#4888ea",
+        "--workspace-gutter": "30px"
       },
       "layout": {
         "desktop-navbar-height": "64px",
         "navigation-row-min-height": "36px",
-        "content-max-width": "1080px",
-        "desktop-aside-width": "344px",
-        "desktop-column-gap": "48px",
-        "compact-aside-width": "320px",
-        "compact-column-gap": "28px",
-        "phone-gutter": "20px"
+        "content-max-width": "none",
+        "content-padding": "30px",
+        "navbar-inline-padding": "30px"
       },
       "branding": {
         "icon": "src/shared/branding/logos/kimi-sky-blue.svg",
@@ -494,11 +533,24 @@
         "provenance": "User-supplied SVG, copied unchanged."
       },
       "rules": [
-        "White text on primary backgrounds is explicitly required for this home variant.",
-        "Global palettes, component previews and other routes retain their existing values.",
+        "White text and icons on blue and pink buttons inherit the global foreground rules.",
+        "The established home navigation now surrounds all account routes; guests and active exams retain their dedicated layouts.",
         "Nine navigation entries include the approved disabled Saved and Ranking placeholders.",
-        "Streak and dated activity markers use existing learning data; blue dots represent active days."
-      ]
+        "Account navbar shows bank search, subscription/access, a trial link and the server profile.",
+        "Streaks, completed lessons and homework remain exclusive to the explicitly enabled development learning demonstration."
+      ],
+      "accountOnlyPublicRoutes": ["/probniki", "/ort", "/ort/result/*"],
+      "legacyLearningLayout": {
+        "desktop-aside-width": "344px",
+        "desktop-column-gap": "48px",
+        "compact-aside-width": "320px",
+        "compact-column-gap": "28px"
+      },
+      "accountLayout": {
+        "desktop-aside-width": "300px",
+        "desktop-column-gap": "30px",
+        "single-column-breakpoint": "900px"
+      }
     }
   },
   "components": [
@@ -506,7 +558,7 @@
       "name": "Button primary",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Локальное действие с видимым фокусом.",
+      "description": "Основное действие с белыми подписью и иконками на голубом фоне и видимым фокусом.",
       "html": "<button class=\"ds-button-primary\">Продолжить</button>",
       "css": ".ds-button-primary{font:600 13px/1.4 var(--font-body);border-radius:var(--radius-control);padding:9px 16px;min-height:40px;cursor:pointer;transition:background var(--motion-fast);background:var(--primary);color:var(--primary-foreground);border:1px solid transparent}.ds-button-primary:hover{background:var(--primary-hover)}.ds-button-primary:focus-visible{outline:2px solid var(--ring);outline-offset:3px}.ds-button-primary:active{transform:none}"
     },
@@ -570,18 +622,25 @@
     ],
     "rules": [
       {
+        "name": "The Single Accent Rule",
+        "body": "На кнопках с заливкой Sky blue или Hot Pink подписи и иконки белые. Одна кнопка использует только один из этих двух акцентов; не сочетайте голубой и розовый внутри одного control.",
+        "section": "colors"
+      },
+      {
         "name": "The Separate Roles Rule",
         "body": "Выбор ответа показывает наличие выбора, а не правильность; успех появляется только после подтверждения соответствующим источником.",
         "section": "colors"
       }
     ],
     "dos": [
+      "Do использовать белые подписи и иконки на голубых и розовых кнопках.",
       "Do использовать семантические токены и локальные shared/ui controls.",
       "Do показывать Кими без wordmark в брендовых позициях.",
       "Do дополнять цвет текстом, иконкой и доступной семантикой.",
       "Do сохранять поведение данных, таймеров и подтверждений при визуальных изменениях."
     ],
     "donts": [
+      "Don't сочетать голубой и розовый внутри одной кнопки.",
       "Don't возвращать прежние шрифты, библиотеку mental/ui или объёмную колоду.",
       "Don't подменять пользовательскую палитру фирменными цветами Uxcel.",
       "Don't показывать учебный прогресс как прогноз или официальный балл ОРТ."

@@ -17,31 +17,6 @@ import {
 import { brandLogo } from '@/shared/branding';
 import './platform-sidebar.css';
 
-const links = [
-  { label: 'Главная', to: '/', Icon: House, group: '' },
-  {
-    label: 'Тесты и темы',
-    to: '/assignments',
-    Icon: BookOpen,
-    group: 'Обучение',
-  },
-  { label: 'Домашка', to: '/homework', Icon: ClipboardList, group: '' },
-  { label: 'Практика', to: '/practice', Icon: Target, group: '' },
-  {
-    label: 'Пробные экзамены',
-    to: '/probniki',
-    Icon: GraduationCap,
-    group: '',
-  },
-  {
-    label: 'Мой прогресс',
-    to: '/progress',
-    Icon: ChartNoAxesCombined,
-    group: 'Личный кабинет',
-  },
-  { label: 'Настройки', to: '/settings', Icon: Settings, group: '' },
-] as const;
-
 const homeLinks = [
   { label: 'Главная', to: '/', Icon: House, group: '' },
   { label: 'Сохраненные', to: null, Icon: Bookmark, group: '' },
@@ -66,7 +41,7 @@ const homeLinks = [
 
 function SidebarContent({
   onNavigate,
-  home = false,
+  home = true,
 }: {
   onNavigate?: () => void;
   home?: boolean;
@@ -86,7 +61,7 @@ function SidebarContent({
         {home && <span className="home-brand-name">mental.kg</span>}
       </Link>
       <nav aria-label="Разделы платформы">
-        {(home ? homeLinks : links).map(({ label, to, Icon, group }) => (
+        {homeLinks.map(({ label, to, Icon, group }) => (
           <div key={label}>
             {group && <span className="platform-sidebar__group">{group}</span>}
             {to === null ? (
@@ -131,7 +106,7 @@ function SidebarContent({
   );
 }
 
-export function PlatformSidebar({ home = false }: { home?: boolean }) {
+export function PlatformSidebar({ home = true }: { home?: boolean }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1101px)');

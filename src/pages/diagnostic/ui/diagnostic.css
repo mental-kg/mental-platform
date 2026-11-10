@@ -536,10 +536,7 @@
 .diagnostic-result > .diagnostic-note {
   margin-top: 40px;
 }
-.diagnostic ::selection {
-  background: var(--selection-border);
-  color: var(--foreground);
-}
+
 .diagnostic input {
   caret-color: var(--primary);
 }

@@ -4,6 +4,7 @@ import { env } from '@/shared/config';
 import { Application } from './bootstrap/application';
 import './styles/global.css';
 import './styles/redesign.css';
+import './styles/platform-shell.css';
 const reportUnexpected = () =>
   window.dispatchEvent(new Event('mental:unexpected-error'));
 window.addEventListener('error', reportUnexpected);

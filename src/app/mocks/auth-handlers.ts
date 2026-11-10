@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
-import { credentialsSchema } from '@/entities/session';
+import { credentialsSchema, profilePatchSchema } from '@/entities/session';
 import { env } from '@/shared/config';
 
 const mockProfile = {
@@ -13,14 +13,16 @@ const mockProfile = {
   account_status: 'active',
   study_access: true,
 };
+let profileChanges: Record<string, unknown> = {};
 // Development-only session simulation. Never included in production.
 export const authHandlers = [
   http.get(`${env.authApiUrl}/me`, ({ cookies }) => {
     if (cookies.mental_auth_demo === 'student')
-      return HttpResponse.json(mockProfile);
+      return HttpResponse.json({ ...mockProfile, ...profileChanges });
     if (cookies.mental_auth_demo === 'email')
       return HttpResponse.json({
         ...mockProfile,
+        ...profileChanges,
         phone: null,
         email: 's***@example.com',
       });
@@ -34,6 +36,27 @@ export const authHandlers = [
       { error: { code: 'unauthorized' } },
       { status: 401 },
     );
+  }),
+  http.patch(`${env.authApiUrl}/me`, async ({ request, cookies }) => {
+    if (!['student', 'email'].includes(cookies.mental_auth_demo ?? ''))
+      return HttpResponse.json(
+        { error: { code: 'unauthorized' } },
+        { status: 401 },
+      );
+    const parsed = profilePatchSchema.safeParse(await request.json());
+    if (!parsed.success)
+      return HttpResponse.json(
+        { error: { code: 'validation_error' } },
+        { status: 422 },
+      );
+    profileChanges = { ...profileChanges, ...parsed.data };
+    return HttpResponse.json({
+      ...mockProfile,
+      ...profileChanges,
+      ...(cookies.mental_auth_demo === 'email'
+        ? { phone: null, email: 's***@example.com' }
+        : {}),
+    });
   }),
   http.post(`${env.authApiUrl}/auth/login`, async ({ request }) => {
     await delay(100);

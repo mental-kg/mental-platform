@@ -4,6 +4,8 @@ import { ApiError, request } from '@/shared/api';
 import { env } from '@/shared/config';
 
 import {
+  profilePatchSchema,
+  type ProfilePatch,
   accountSchema,
   sessionSchema,
   credentialsSchema,
@@ -63,4 +65,13 @@ export async function signOut(signal: AbortSignal) {
     // An expired session is already signed out; other failures stay visible.
     if (!(error instanceof ApiError && error.status === 401)) throw error;
   }
+}
+
+export function updateProfile(input: ProfilePatch, signal: AbortSignal) {
+  return request('/me', sessionSchema, {
+    ...transport,
+    method: 'PATCH',
+    body: profilePatchSchema.parse(input),
+    signal,
+  });
 }

@@ -11,3 +11,10 @@ export {
   type DiagnosticMetadata,
   type DiagnosticProfile,
 } from './model/schema';
+
+export {
+  accountHistoryOptions,
+  entitlementsOptions,
+  attemptHistorySchema,
+  type AccountAttempt,
+} from './api/account';

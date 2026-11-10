@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getSession, signIn, signOut } from './session';
+import { getSession, signIn, signOut, updateProfile } from './session';
 
 afterEach(() => vi.unstubAllGlobals());
 const account = {
@@ -164,5 +164,32 @@ describe('cookie authentication', () => {
       signIn({ phone: '+996706916165', password: 'example' }, signal()),
     ).rejects.toMatchObject({ kind: 'invalid' });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('server profile editing', () => {
+  it('sends only supported changed fields and uses the server profile response', async () => {
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(Response.json({ ...profile, name: 'Имя с сервера' }));
+    vi.stubGlobal('fetch', fetch);
+    await expect(
+      updateProfile({ name: 'Новое имя' }, signal()),
+    ).resolves.toMatchObject({ name: 'Имя с сервера' });
+    expect(fetch.mock.calls[0]?.[1]).toMatchObject({
+      method: 'PATCH',
+      credentials: 'include',
+      body: JSON.stringify({ name: 'Новое имя' }),
+    });
+    expect(fetch.mock.calls[0]?.[1]?.headers).not.toHaveProperty(
+      'X-Requested-With',
+    );
+  });
+  it('does not send unsupported lesson goals or contact fields', () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const input = { name: 'Новое имя', targetScore: 200 };
+    expect(() => updateProfile(input, signal())).toThrow();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
-import { PlatformTopbar } from './platform-topbar';
-import { PlatformSidebar } from './platform-sidebar';
+import { env } from '@/shared/config';
+import { AccountPlatformPage } from './account-platform-page';
 import { PlatformToday } from './platform-today';
 import { Button } from '@/shared/ui';
 import { SignOutButton } from '@/features/authentication';
@@ -13,93 +13,67 @@ import {
 import { PlatformProgressPage } from './platform-progress-page';
 import { PlatformProfilePage } from './platform-profile-page';
 import './platform-workspace.css';
-import './platform-home-shell.css';
 
-export type PlatformView =
-  | 'dashboard'
-  | 'homework'
-  | 'assignments'
-  | 'practice'
-  | 'progress'
-  | 'settings';
-
-const sectionNames: Record<PlatformView, string> = {
-  dashboard: 'Главная',
-  homework: 'Домашка',
-  assignments: 'Тесты и темы',
-  progress: 'Мой прогресс',
-  settings: 'Настройки',
-  practice: 'Практика',
-};
+import type { PlatformView } from '../model/view';
 
 export function PlatformHomePage({
   view = 'dashboard',
   initialItemId,
+  section,
 }: {
   view?: PlatformView;
   initialItemId?: string;
+  section?: string;
 }) {
   const learning = useLearning();
+  if (!env.learningDemo)
+    return (
+      <AccountPlatformPage view={view} {...(section ? { section } : {})} />
+    );
   const data = learning.data;
 
   return (
-    <div
-      className={`platform-landing${view === 'dashboard' ? ' platform-home-scope' : ''}`}
-    >
-      <PlatformSidebar home={view === 'dashboard'} />
-      <div className="platform-frame">
-        <PlatformTopbar
-          data={data}
-          title={sectionNames[view]}
-          home={view === 'dashboard'}
+    <>
+      {!data && learning.isPending && (
+        <div className="platform-workspace__state" role="status">
+          Загружаем твою подготовку…
+        </div>
+      )}
+      {!data && learning.isError && (
+        <div className="platform-workspace__state" role="alert">
+          <h1>Не удалось загрузить платформу</h1>
+          <p>{errorMessage(learning.error)}</p>
+          <Button
+            onClick={() => {
+              void learning.refetch();
+            }}
+          >
+            Попробовать снова
+          </Button>
+          <SignOutButton />
+        </div>
+      )}
+      {data && view === 'dashboard' && <PlatformToday data={data} />}
+      {data && view === 'homework' && (
+        <PlatformHomework
+          key={initialItemId ?? 'list'}
+          {...(initialItemId ? { initialItemId } : {})}
         />
-        <main
-          id="platform-main"
-          className="platform-landing__main"
-          aria-label={sectionNames[view]}
-        >
-          {!data && learning.isPending && (
-            <div className="platform-workspace__state" role="status">
-              Загружаем твою подготовку…
-            </div>
-          )}
-          {!data && learning.isError && (
-            <div className="platform-workspace__state" role="alert">
-              <h1>Не удалось загрузить платформу</h1>
-              <p>{errorMessage(learning.error)}</p>
-              <Button
-                onClick={() => {
-                  void learning.refetch();
-                }}
-              >
-                Попробовать снова
-              </Button>
-              <SignOutButton />
-            </div>
-          )}
-          {data && view === 'dashboard' && <PlatformToday data={data} />}
-          {data && view === 'homework' && (
-            <PlatformHomework
-              key={initialItemId ?? 'list'}
-              {...(initialItemId ? { initialItemId } : {})}
-            />
-          )}
-          {data && view === 'assignments' && (
-            <PlatformAssignments
-              key={initialItemId ?? 'list'}
-              {...(initialItemId ? { initialItemId } : {})}
-            />
-          )}
-          {data && view === 'practice' && (
-            <PlatformPractice
-              key={initialItemId ?? 'list'}
-              {...(initialItemId ? { initialItemId } : {})}
-            />
-          )}
-          {data && view === 'progress' && <PlatformProgressPage />}
-          {data && view === 'settings' && <PlatformProfilePage />}
-        </main>
-      </div>
-    </div>
+      )}
+      {data && view === 'assignments' && (
+        <PlatformAssignments
+          key={initialItemId ?? 'list'}
+          {...(initialItemId ? { initialItemId } : {})}
+        />
+      )}
+      {data && view === 'practice' && (
+        <PlatformPractice
+          key={initialItemId ?? 'list'}
+          {...(initialItemId ? { initialItemId } : {})}
+        />
+      )}
+      {data && view === 'progress' && <PlatformProgressPage />}
+      {data && view === 'settings' && <PlatformProfilePage />}
+    </>
   );
 }

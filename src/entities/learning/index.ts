@@ -18,3 +18,10 @@ export type {
   CompleteActivityInput,
   ActivityCompletion,
 } from './model/schema';
+
+export { calendarDay, studyStreak, countLabel } from './model/activity';
+export {
+  bankSectionsOptions,
+  bankTopicsOptions,
+  sectionLabels,
+} from './api/catalog';

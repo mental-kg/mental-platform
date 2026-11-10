@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { env } from '@/shared/config';
 import { request, retryQuery } from '@/shared/api';
 import {
   activityCompletionSchema,
@@ -13,6 +14,7 @@ const learningKey = ['learning'] as const;
 
 export function useLearning() {
   return useQuery({
+    enabled: env.learningDemo,
     queryKey: learningKey,
     queryFn: ({ signal }) =>
       request('/learning', learningOverviewSchema, { signal }),

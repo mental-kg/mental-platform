@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH';
   body?: unknown;
   signal?: AbortSignal | undefined;
   timeoutMs?: number;

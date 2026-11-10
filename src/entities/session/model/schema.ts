@@ -63,3 +63,29 @@ export function accessMessage(session: Session) {
     return 'Данные этого аккаунта удалены. Войдите в другой аккаунт.';
   return 'Доступ к занятиям пока закрыт. Обратитесь в поддержку.';
 }
+
+export const profilePatchSchema = z.strictObject({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .regex(/^[\p{L}\p{M} '\-’]+$/u)
+    .optional(),
+  grade: z.number().int().min(1).max(11).optional(),
+  goal: z.string().trim().min(1).max(120).optional(),
+  subjects: sessionSchema.shape.subjects.min(1).max(10).optional(),
+});
+export type ProfilePatch = z.infer<typeof profilePatchSchema>;
+export const subjectLabels: Record<Session['subjects'][number], string> = {
+  math: 'Математика',
+  physics: 'Физика',
+  chemistry: 'Химия',
+  biology: 'Биология',
+  geography: 'География',
+  history_kg: 'История Кыргызстана',
+  russian_language: 'Русский язык',
+  kyrgyz_language: 'Кыргызский язык',
+  english: 'Английский язык',
+  literature: 'Литература',
+};

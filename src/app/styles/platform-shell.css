@@ -1,10 +1,9 @@
-/* This reference variant is exclusive to / and its /dashboard alias. */
+/* Shared platform navigation and layout. */
 .platform-home-scope {
-  --sidebar-width: 224px;
+  --sidebar-width: 257px;
   --radius: 24px;
   --radius-control: 12px;
   --radius-small: 8px;
-  --primary-foreground: #fff;
   --home-sidebar-surface: #f8f8f8;
   --home-active-surface: #efefef;
   --home-streak-yellow: #efd159;
@@ -132,7 +131,7 @@
 }
 .home-topbar-actions .ui-avatar {
   background: var(--attention);
-  color: #fff;
+  color: var(--attention-foreground);
 }
 .home-notifications {
   position: relative;
@@ -429,4 +428,40 @@
     right: 20px;
     width: min(320px, calc(100vw - 40px));
   }
+}
+
+.platform-home-scope {
+  --workspace-gutter: 30px;
+}
+.platform-home-scope .platform-topbar {
+  padding-inline: 30px;
+}
+.platform-home-scope
+  .platform-landing__main
+  > :is(
+    .platform-today,
+    .platform-learning,
+    .platform-progress,
+    .platform-profile,
+    .account-platform
+  ) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 30px;
+}
+.platform-home-scope .platform-search {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .platform-home-scope .platform-topbar {
+    gap: 12px;
+  }
+}
+
+.platform-home-scope .platform-landing__main > .diagnostic {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 30px;
 }

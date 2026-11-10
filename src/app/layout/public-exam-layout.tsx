@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { sessionOptions, canStudy } from '@/entities/session';
+import { LoadingState } from '@/shared/ui';
+import { PlatformLayout } from './platform-layout';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { Menu, X } from 'lucide-react';
@@ -5,6 +9,22 @@ import { env } from '@/shared/config';
 import { Alert } from '@/shared/ui';
 import { brandLogo, brandMascot } from '@/shared/branding';
 export function PublicExamLayout() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const withAccountLayout =
+    !env.learningDemo &&
+    (pathname === '/probniki' ||
+      pathname === '/ort' ||
+      pathname.startsWith('/ort/result/'));
+  const session = useQuery({ ...sessionOptions(), enabled: withAccountLayout });
+  if (withAccountLayout && session.isPending)
+    return <LoadingState text="Загружаем…" />;
+  if (withAccountLayout && session.data && canStudy(session.data))
+    return <PlatformLayout />;
+  return <GuestExamLayout />;
+}
+function GuestExamLayout() {
   const [online, setOnline] = useState(navigator.onLine);
   const [unexpectedError, setUnexpectedError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

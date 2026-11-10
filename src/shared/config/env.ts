@@ -9,6 +9,7 @@ const schema = z.object({
       'Use an absolute HTTP URL or a root-relative URL',
     )
     .default('/api'),
+  VITE_ENABLE_LEARNING_DEMO: z.enum(['true', 'false']).default('false'),
   VITE_ENABLE_MOCKS: z.enum(['true', 'false']).default('false'),
   VITE_ENABLE_AUTH_MOCKS: z.enum(['true', 'false']).default('false'),
   VITE_ENABLE_DIAGNOSTIC_MOCKS: z.enum(['true', 'false']).default('false'),
@@ -39,6 +40,11 @@ export const env = {
     parsed.data.VITE_AUTH_API_URL ??
     (import.meta.env.DEV ? '/auth-api' : 'https://api.mental.kg/api/v1')
   ).replace(/\/$/, ''),
+  learningDemo:
+    import.meta.env.DEV &&
+    parsed.data.VITE_ENABLE_LEARNING_DEMO === 'true' &&
+    parsed.data.VITE_ENABLE_AUTH_MOCKS === 'true' &&
+    parsed.data.VITE_ENABLE_MOCKS === 'true',
   platformUrl: parsed.data.VITE_PLATFORM_URL || undefined,
   diagnosticMocks:
     import.meta.env.DEV && parsed.data.VITE_ENABLE_DIAGNOSTIC_MOCKS === 'true',
