@@ -54,7 +54,7 @@ export function SignInForm({
 }: {
   returnTo: string;
   // Только в демо-сборке: заполняет поля готовым вымышленным аккаунтом (сам вход не запускает).
-  demoAccount?: { phone: string; password: string } | undefined;
+  demoAccount?: { email: string; password: string } | undefined;
 }) {
   const client = useQueryClient();
   const pending = useRef<AbortController | null>(null);
@@ -316,8 +316,8 @@ export function SignInForm({
           className="auth-demo-fill"
           disabled={checking}
           onClick={() => {
-            setMethod('phone');
-            setPhone(formatKyrgyzPhone(localPhoneDigits(demoAccount.phone)));
+            setMethod('email');
+            setEmail(demoAccount.email);
             setPassword(demoAccount.password);
             setErrors({});
             setFeedback(null);

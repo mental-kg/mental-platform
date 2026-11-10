@@ -6,7 +6,7 @@ import './login-page.css';
 // Вымышленный аккаунт демо-версии (моки). В боевой сборке ветка не попадает в бандл.
 const demoAccount =
   import.meta.env.MODE === 'demo'
-    ? { phone: '+996706916165', password: '200x30003x' }
+    ? { email: 'student@example.com', password: '200x30003x' }
     : undefined;
 
 export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
@@ -28,7 +28,7 @@ export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
           </p>
           {import.meta.env.MODE === 'demo' && demoAccount && (
             <p className="auth-demo-hint">
-              Демо-ученик: телефон <b>+996 706 916 165</b>, пароль{' '}
+              Демо-ученик: почта <b>{demoAccount.email}</b>, пароль{' '}
               <b>{demoAccount.password}</b>. Нажмите «Заполнить демо-данными» и
               затем «Войти».
             </p>
