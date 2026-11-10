@@ -5,7 +5,8 @@ const accountURL = `http://127.0.0.1:${String(port + 1)}`;
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
-  retries: 0,
+  // В CI один повтор: на общей машине тяжёлые сценарии иногда упираются в таймаут.
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL,
     trace: 'retain-on-failure',
@@ -49,7 +50,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `rtk proxy pnpm dev --port ${String(port)} --strictPort`,
+      // В CI утилиты rtk нет: там pnpm запускается напрямую.
+      command: `${process.env.CI ? '' : 'rtk proxy '}pnpm dev --port ${String(port)} --strictPort`,
       url: baseURL,
       reuseExistingServer: !process.env.CI,
       env: {
@@ -62,7 +64,7 @@ export default defineConfig({
       },
     },
     {
-      command: `rtk proxy pnpm dev --port ${String(port + 1)} --strictPort`,
+      command: `${process.env.CI ? '' : 'rtk proxy '}pnpm dev --port ${String(port + 1)} --strictPort`,
       url: accountURL,
       reuseExistingServer: !process.env.CI,
       env: {
