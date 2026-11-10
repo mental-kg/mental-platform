@@ -1,9 +1,10 @@
 # Сборка и выкладка фронтенда платформы на https://app.mental.kg.
 #
-# Когда запускается: только вручную (Actions -> cd -> Run workflow).
+# Когда запускается: сам после зелёного ci на push в main, или вручную (Actions -> cd -> Run workflow).
 #   deploy=false: собрать и проверить, архив сборки остаётся в артефактах запуска;
 #   deploy=true и ветка main: выкатить (окружение production, подтверждение настраивается в Settings -> Environments).
-# Автоматической выкладки по push в main НЕТ, как у бекенда, CRM и лендинга.
+# Автовыкладка: push в main -> ci -> если ci зелёный, этот workflow сам собирает и выкатывает тот же коммит.
+# Красный ci = выкладки нет. Ручной запуск (deploy=true, только main) остаётся.
 #
 # На сервере сайт отдаёт Caddy из /opt/services/mental-app/current. Выкладка идёт через единственную дверь
 # mental-deploy-gate (`deploy app <sha>`): она проверяет архив и атомарно переключает версию, три прошлые
@@ -11,6 +12,11 @@
 name: cd
 
 on:
+  # Автовыкладка: после зелёного ci на push в main (тесты прошли — выкатываем тот же коммит).
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy:
@@ -25,14 +31,20 @@ concurrency:
   group: cd-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # Коммит сборки: при автовыкладке тот, что прошёл ci; иначе коммит запуска.
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Код
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.SHA }}
           persist-credentials: false
 
       - name: pnpm
@@ -75,7 +87,7 @@ jobs:
 
   deploy:
     needs: build
-    if: inputs.deploy && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_run' || (inputs.deploy && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -110,7 +122,7 @@ jobs:
           # StrictHostKeyChecking=yes: ключ сервера из секрета, без первого подключения вслепую.
           ssh -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
-            "mental@${DEPLOY_HOST}" "deploy app ${GITHUB_SHA}" < "$RUNNER_TEMP/app.tgz"
+            "mental@${DEPLOY_HOST}" "deploy app ${SHA}" < "$RUNNER_TEMP/app.tgz"
 
       - name: Проверка сайта
         run: |
