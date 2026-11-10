@@ -1,0 +1,137 @@
+# Сборка и выкладка фронтенда платформы на https://app.mental.kg.
+#
+# Когда запускается: сам после зелёного ci на push в main, или вручную (Actions -> cd -> Run workflow).
+#   deploy=false: собрать и проверить, архив сборки остаётся в артефактах запуска;
+#   deploy=true и ветка main: выкатить (окружение production, подтверждение настраивается в Settings -> Environments).
+# Автовыкладка: push в main -> ci -> если ci зелёный, этот workflow сам собирает и выкатывает тот же коммит.
+# Красный ci = выкладки нет. Ручной запуск (deploy=true, только main) остаётся.
+#
+# На сервере сайт отдаёт Caddy из /opt/services/mental-app/current. Выкладка идёт через единственную дверь
+# mental-deploy-gate (`deploy app <sha>`): она проверяет архив и атомарно переключает версию, три прошлые
+# остаются для отката. Секреты окружения production: DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS.
+name: cd
+
+on:
+  # Автовыкладка: после зелёного ci на push в main (тесты прошли — выкатываем тот же коммит).
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Выкатить на app.mental.kg после сборки'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Коммит сборки: при автовыкладке тот, что прошёл ci; иначе коммит запуска.
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Код
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - name: pnpm
+        run: corepack enable
+
+      - name: Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Зависимости
+        run: pnpm install --frozen-lockfile
+
+      - name: Тесты
+        run: pnpm test
+
+      # Все VITE_* публичные и вшиваются в код при сборке. Переопределяются в Settings -> Variables.
+      - name: Боевая сборка
+        run: pnpm build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.mental.kg/api/v1' }}
+          VITE_AUTH_API_URL: ${{ vars.VITE_AUTH_API_URL || 'https://api.mental.kg/api/v1' }}
+          VITE_PLATFORM_URL: ${{ vars.VITE_PLATFORM_URL }}
+          VITE_ENABLE_MOCKS: 'false'
+
+      - name: Архив сборки
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/app.tgz" dist
+          tar -tzf "$RUNNER_TEMP/app.tgz" | head -5
+          du -h "$RUNNER_TEMP/app.tgz"
+
+      - name: Сохранить архив
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-dist
+          path: ${{ runner.temp }}/app.tgz
+          retention-days: 14
+
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_run' || (inputs.deploy && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://app.mental.kg
+    concurrency:
+      group: deploy-production-app
+      cancel-in-progress: false
+    steps:
+      - name: Архив сборки
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: app-dist
+          path: ${{ runner.temp }}
+
+      - name: SSH-ключ
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+
+      - name: Выкатка
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          # StrictHostKeyChecking=yes: ключ сервера из секрета, без первого подключения вслепую.
+          ssh -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "mental@${DEPLOY_HOST}" "deploy app ${SHA}" < "$RUNNER_TEMP/app.tgz"
+
+      - name: Проверка сайта
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' https://app.mental.kg/)" && [ "$code" = 200 ] && break
+            sleep 3
+          done
+          [ "$code" = 200 ] || { echo "app.mental.kg ответил $code"; exit 1; }
+          # Прямой адрес маршрута тоже должен открываться (SPA fallback).
+          [ "$(curl -s -o /dev/null -w '%{http_code}' https://app.mental.kg/probniki)" = 200 ]
+          echo "app.mental.kg отвечает 200"

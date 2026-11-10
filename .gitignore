@@ -7,3 +7,6 @@ test-results/
 coverage/
 .DS_Store
 .impeccable/review/
+
+# Локальная копия чужого репозитория (раньше попадала в git как сломанный submodule)
+.agents/skills/duolingo-ux-reference/

@@ -1,0 +1,98 @@
+# Проверки на каждый pull request и на push в main. Секреты не нужны.
+# Версии действий закреплены по SHA коммита, версия в комментарии.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Линтер, типы, архитектура, тесты, сборка
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Код
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pnpm берётся из поля packageManager в package.json через corepack (входит в Node).
+      - name: pnpm
+        run: corepack enable
+
+      - name: Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Зависимости
+        run: pnpm install --frozen-lockfile
+
+      # Уязвимости high и выше в боевых зависимостях блокируют слияние.
+      - name: Аудит боевых зависимостей
+        run: pnpm audit --prod --audit-level high
+
+      - name: Форматирование
+        run: pnpm format:check
+
+      - name: Линтер
+        run: pnpm lint
+
+      - name: Архитектура (FSD)
+        run: pnpm architecture:check
+
+      - name: Юнит-тесты
+        run: pnpm test
+
+      # build = генерация маршрутов + typecheck + vite build + проверка, что в сборку не попали моки.
+      - name: Боевая сборка
+        run: pnpm build
+        env:
+          VITE_API_URL: https://api.mental.kg/api/v1
+
+  e2e:
+    name: Браузерные тесты (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Код
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: pnpm
+        run: corepack enable
+
+      - name: Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Зависимости
+        run: pnpm install --frozen-lockfile
+
+      - name: Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Playwright сам поднимает dev-сервер с моками (см. playwright.config.ts), сеть к боевому API не нужна.
+      - name: Тесты
+        run: pnpm test:e2e
+
+      - name: Трассы упавших тестов
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

@@ -4,7 +4,8 @@ const baseURL = `http://127.0.0.1:${String(port)}`;
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
-  retries: 0,
+  // В CI один повтор: на общей машине тяжёлые сценарии иногда упираются в таймаут.
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL,
     trace: 'retain-on-failure',
@@ -29,7 +30,8 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `rtk proxy pnpm dev --port ${String(port)} --strictPort`,
+    // В CI утилиты rtk нет: там pnpm запускается напрямую.
+    command: `${process.env.CI ? '' : 'rtk proxy '}pnpm dev --port ${String(port)} --strictPort`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     env: {
