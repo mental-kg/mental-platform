@@ -11,8 +11,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # PR и main в разных группах: проверка уже слитого PR получает ref main и раньше отменяла проверку main,
+  # из-за чего не стартовала автовыкладка. Проверку main не отменяем никогда, PR — только старые прогоны.
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
