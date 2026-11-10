@@ -75,7 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           tar -czf "$RUNNER_TEMP/app.tgz" dist
-          tar -tzf "$RUNNER_TEMP/app.tgz" | head -5
+          # Без `| head`: при pipefail обрыв вывода роняет шаг (так упала первая автовыкладка).
+          echo "файлов в архиве: $(tar -tzf "$RUNNER_TEMP/app.tgz" | wc -l)"
           du -h "$RUNNER_TEMP/app.tgz"
 
       - name: Сохранить архив
