@@ -1,0 +1,131 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { ArrowRight } from 'lucide-react';
+import { diagnosticApi, diagnosticError } from '@/entities/diagnostic';
+import { LoadingState, ErrorState, Progress } from '@/shared/ui';
+import './diagnostic.css';
+
+export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
+  const result = useQuery({
+    queryKey: ['diagnostic', attemptId, 'result'],
+    queryFn: ({ signal }) => diagnosticApi.result(attemptId, signal),
+    retry: false,
+  });
+  if (result.isPending) return <LoadingState text="Загружаем результат…" />;
+  if (result.isError)
+    return (
+      <ErrorState
+        error={diagnosticError(result.error)}
+        onRetry={() => void result.refetch()}
+        recovery={
+          <Link to="/ort/exam/$attemptId" params={{ attemptId }}>
+            Вернуться к попытке
+          </Link>
+        }
+      />
+    );
+  const { score, summary, sections, skills_preview: skills } = result.data;
+  const priorities = [...sections]
+    .sort((a, b) => a.correct / a.total - b.correct / b.total)
+    .slice(0, 2);
+  return (
+    <div className="diagnostic diagnostic-result">
+      <header className="diagnostic-heading">
+        <h1>Ваш результат пробника</h1>
+        <p>Теперь понятнее, что уже получается и с чего начать подготовку.</p>
+      </header>
+      <section className="diagnostic-result-summary" aria-label="Итог пробника">
+        <div>
+          <h2>
+            {score.points}
+            <span> из {score.maximum_points}</span>
+          </h2>
+          <p>{score.disclaimer}</p>
+        </div>
+        <dl>
+          <div>
+            <dt>Верно</dt>
+            <dd>{summary.correct}</dd>
+          </div>
+          <div>
+            <dt>Ошибки</dt>
+            <dd>{summary.incorrect}</dd>
+          </div>
+          <div>
+            <dt>Пропущено</dt>
+            <dd>{summary.skipped}</dd>
+          </div>
+        </dl>
+      </section>
+      <div className="diagnostic-result-layout">
+        <section>
+          <h2>По разделам</h2>
+          <p>Доля верных ответов в этой попытке.</p>
+          <div className="diagnostic-section-results">
+            {sections.map((section) => (
+              <div key={section.section_id}>
+                <div>
+                  <h3>{section.title}</h3>
+                  <span>
+                    {section.correct} / {section.total}
+                  </span>
+                </div>
+                <Progress
+                  value={section.correct}
+                  max={section.total}
+                  label={section.title}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+        <aside className="diagnostic-next">
+          <h2>С чего начать</h2>
+          <p>
+            {summary.correct === summary.total
+              ? 'Все ответы верные. Продолжайте практиковаться, чтобы закрепить результат.'
+              : summary.correct === 0 && summary.incorrect === 0
+                ? 'Без ответов нельзя оценить знания. Пройдите пробник ещё раз, когда будете готовы.'
+                : 'В этих разделах меньше верных ответов. Пропуски тоже влияют на результат. Начните с проверки этих тем.'}
+          </p>
+          {summary.correct !== summary.total &&
+            summary.correct + summary.incorrect > 0 && (
+              <ul>
+                {priorities.map((section) => (
+                  <li key={section.section_id}>{section.title}</li>
+                ))}
+              </ul>
+            )}
+          <Link
+            to="/probniki"
+            className="diagnostic-link diagnostic-link--primary"
+          >
+            Выбрать пробник <ArrowRight size={18} />
+          </Link>
+          <Link to="/login" className="diagnostic-link">
+            Войти в платформу <ArrowRight size={18} />
+          </Link>
+        </aside>
+      </div>
+      {skills.length > 0 && (
+        <section className="diagnostic-skills">
+          <h2>Темы из вашего пробника</h2>
+          <ul>
+            {skills.map((skill, i) => (
+              <li key={`${skill.topic}:${String(i)}`}>
+                <span>{skill.topic}</span>
+                <span>
+                  {skill.correct} из {skill.total} верно
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="diagnostic-note">
+        Это тренировочная оценка по заданиям пробника. Она не заменяет результат
+        официального ОРТ.
+      </p>
+    </div>
+  );
+}

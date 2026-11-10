@@ -1,0 +1,48 @@
+import { z } from 'zod';
+const schema = z.object({
+  VITE_API_URL: z
+    .string()
+    .refine(
+      (value) =>
+        (value.startsWith('/') && !value.startsWith('//')) ||
+        /^https?:\/\//.test(value),
+      'Use an absolute HTTP URL or a root-relative URL',
+    )
+    .default('/api'),
+  VITE_ENABLE_MOCKS: z.enum(['true', 'false']).default('false'),
+  VITE_ENABLE_AUTH_MOCKS: z.enum(['true', 'false']).default('false'),
+  VITE_ENABLE_DIAGNOSTIC_MOCKS: z.enum(['true', 'false']).default('false'),
+  VITE_AUTH_API_URL: z
+    .string()
+    .refine(
+      (value) =>
+        (value.startsWith('/') && !value.startsWith('//')) ||
+        /^https?:\/\//.test(value),
+      'Use an absolute HTTP URL or a root-relative URL',
+    )
+    .optional(),
+  VITE_PLATFORM_URL: z
+    .union([z.literal(''), z.url({ protocol: /^https?$/ })])
+    .optional(),
+});
+const parsed = schema.safeParse(import.meta.env);
+if (!parsed.success)
+  throw new Error(
+    'Некорректная конфигурация приложения. Проверьте переменные окружения.',
+  );
+export const env = {
+  apiUrl: parsed.data.VITE_API_URL.replace(/\/$/, ''),
+  mocks: import.meta.env.DEV && parsed.data.VITE_ENABLE_MOCKS === 'true',
+  authMocks:
+    import.meta.env.DEV && parsed.data.VITE_ENABLE_AUTH_MOCKS === 'true',
+  authApiUrl: (
+    parsed.data.VITE_AUTH_API_URL ??
+    (import.meta.env.DEV ? '/auth-api' : 'https://api.mental.kg/api/v1')
+  ).replace(/\/$/, ''),
+  platformUrl: parsed.data.VITE_PLATFORM_URL || undefined,
+  diagnosticMocks:
+    import.meta.env.DEV && parsed.data.VITE_ENABLE_DIAGNOSTIC_MOCKS === 'true',
+  diagnosticApiUrl: import.meta.env.DEV
+    ? '/backend-api'
+    : 'https://api.mental.kg/api/v1',
+};

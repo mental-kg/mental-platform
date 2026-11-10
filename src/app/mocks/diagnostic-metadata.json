@@ -1,0 +1,118 @@
+{
+  "items": [
+    {
+      "exam_id": "ma-ort-main-demo-ru-2026",
+      "variant": "full",
+      "version": "0.2.0-demo-unreviewed",
+      "title": "Основной ОРТ — оригинальный демонстрационный пробник (RU)",
+      "available_locales": ["ru-KG"],
+      "question_count": 150,
+      "maximum_duration_sec": 5400,
+      "sections": [
+        {
+          "id": "math_compare",
+          "title": "Математика · сравнение величин",
+          "duration_sec": 780,
+          "count": 30,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        },
+        {
+          "id": "math_choice",
+          "title": "Математика · выбор ответа",
+          "duration_sec": 1500,
+          "count": 30,
+          "allowed_option_ids": ["А", "Б", "В", "Г", "Д"]
+        },
+        {
+          "id": "verbal",
+          "title": "Аналогии и дополнение предложений",
+          "duration_sec": 780,
+          "count": 30,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        },
+        {
+          "id": "reading",
+          "title": "Чтение и понимание",
+          "duration_sec": 1500,
+          "count": 30,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        },
+        {
+          "id": "grammar",
+          "title": "Практическая грамматика русского языка",
+          "duration_sec": 840,
+          "count": 30,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        }
+      ],
+      "regions": [
+        "chuy",
+        "osh",
+        "jalal-abad",
+        "naryn",
+        "talas",
+        "issyk-kul",
+        "batken",
+        "bishkek"
+      ],
+      "server_now": "2026-11-10T13:25:30.826+00:00"
+    },
+    {
+      "exam_id": "ma-ort-short-demo-ru-2026",
+      "variant": "short",
+      "version": "0.2.0-demo-unreviewed-short",
+      "title": "Краткий ОРТ — оригинальный демонстрационный пробник (RU)",
+      "available_locales": ["ru-KG"],
+      "question_count": 20,
+      "maximum_duration_sec": 900,
+      "sections": [
+        {
+          "id": "math_compare",
+          "title": "Математика · сравнение величин",
+          "duration_sec": 120,
+          "count": 4,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        },
+        {
+          "id": "math_choice",
+          "title": "Математика · выбор ответа",
+          "duration_sec": 240,
+          "count": 4,
+          "allowed_option_ids": ["А", "Б", "В", "Г", "Д"]
+        },
+        {
+          "id": "verbal",
+          "title": "Аналогии и дополнение предложений",
+          "duration_sec": 120,
+          "count": 4,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        },
+        {
+          "id": "reading",
+          "title": "Чтение и понимание",
+          "duration_sec": 240,
+          "count": 4,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        },
+        {
+          "id": "grammar",
+          "title": "Практическая грамматика русского языка",
+          "duration_sec": 180,
+          "count": 4,
+          "allowed_option_ids": ["А", "Б", "В", "Г"]
+        }
+      ],
+      "regions": [
+        "chuy",
+        "osh",
+        "jalal-abad",
+        "naryn",
+        "talas",
+        "issyk-kul",
+        "batken",
+        "bishkek"
+      ],
+      "server_now": "2026-11-10T13:25:30.831+00:00"
+    }
+  ]
+}

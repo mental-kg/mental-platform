@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+dist
+node_modules
+src/app/routeTree.gen.ts
+public/mockServiceWorker.js
+playwright-report
+test-results
+.impeccable/review
+.impeccable/hook.cache.json
+.agents/skills/duolingo-ux-reference/

@@ -1,0 +1,142 @@
+.platform-landing {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+.platform-landing__main {
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  background: var(--background);
+}
+.platform-sidebar,
+.platform-sidebar-drawer {
+  display: flex;
+  flex-direction: column;
+  padding: 25px 12px 18px;
+  background: var(--surface-subtle);
+  border-right: 1px solid var(--border);
+}
+.platform-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: var(--sidebar-width);
+}
+.platform-sidebar__brand {
+  display: block;
+  width: fit-content;
+  margin: 0 12px 30px;
+}
+.platform-sidebar__logo {
+  display: block;
+  width: 40px;
+  height: auto;
+}
+.platform-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  margin-bottom: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.35;
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
+}
+.platform-sidebar__link svg {
+  flex: none;
+}
+.platform-sidebar__link:hover {
+  background: var(--border);
+  color: var(--foreground);
+}
+.platform-sidebar__link[aria-current='page'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+  font-weight: 600;
+}
+.platform-sidebar__group {
+  display: block;
+  margin: 26px 12px 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.platform-sidebar__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding: 32px 12px 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.platform-sidebar__status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.platform-mobile-header {
+  display: none;
+}
+.platform-sidebar__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--overlay);
+}
+.platform-sidebar-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 61;
+  width: min(290px, 88vw);
+  overflow-y: auto;
+}
+.platform-sidebar__close {
+  position: absolute;
+  top: 16px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+@media (max-width: 1100px) {
+  .platform-sidebar {
+    display: none;
+  }
+  .platform-landing__main {
+    margin-left: 0;
+  }
+  .platform-mobile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .platform-mobile-header__menu {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--foreground);
+  }
+}

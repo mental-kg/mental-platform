@@ -1,0 +1,748 @@
+/* Flat controls shared by the learning platform and public exams. */
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: 600 14px/1.4 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) ease-out,
+    border-color var(--motion-fast) ease-out,
+    transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.ui-button svg {
+  flex-shrink: 0;
+}
+.ui-button-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.ui-button-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.ui-button-outline {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.ui-button-outline:hover:not(:disabled) {
+  background: var(--muted);
+  border-color: var(--control-border);
+}
+.ui-button-ghost {
+  background: transparent;
+  color: var(--foreground);
+}
+.ui-button-ghost:hover:not(:disabled) {
+  background: var(--muted);
+}
+.ui-button-destructive {
+  background: var(--destructive);
+  color: var(--primary-foreground);
+}
+.ui-button:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+.ui-button:disabled {
+  cursor: not-allowed;
+  background: var(--muted);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+.text-field input:hover:not(:disabled) {
+  border-color: var(--control-border);
+}
+.text-field input:focus-visible {
+  border-color: var(--selection);
+}
+.selection-radio input:checked + .selection-mark {
+  background: var(--card);
+  border-color: var(--selection);
+}
+.selection-radio input:checked + .selection-mark .selection-dot {
+  background: var(--selection);
+}
+.choice-card[data-feedback]:has(input:checked) .selection-dot {
+  background: var(--primary-foreground);
+}
+.course-card {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--raised);
+  background: var(--card);
+}
+.course-card-preview {
+  min-width: 0;
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border-radius: var(--radius-control);
+  background: var(--selection-soft);
+  color: var(--selection-text);
+  font-size: clamp(24px, 3vw, 40px);
+}
+.course-card-copy {
+  min-width: 0;
+}
+.catalog-course {
+  margin-bottom: 36px;
+}
+.course-card-copy h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+.course-card-copy p {
+  max-width: 60ch;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.course-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.course-card-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.course-card-action {
+  margin-top: 24px;
+}
+.foundation-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.foundation-color {
+  height: 72px;
+  border-radius: var(--radius-control);
+  margin-bottom: 12px;
+}
+.foundation-color-ink {
+  background: var(--primary);
+}
+.foundation-color-selection {
+  background: var(--selection);
+}
+.foundation-color-progress {
+  background: var(--progress);
+}
+.foundation-color-surface {
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+.foundation-grid dt {
+  font-weight: 600;
+  font-size: 14px;
+}
+.foundation-grid dd {
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.catalog-stack > .catalog-options {
+  padding: 24px;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.catalog-nav a {
+  color: var(--foreground);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.catalog-nav a:hover {
+  border-color: var(--foreground);
+}
+.catalog-actions .ui-button {
+  width: auto;
+}
+@media (max-width: 720px) {
+  .course-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  .course-card-preview {
+    min-height: 140px;
+  }
+  .course-card-copy h2 {
+    font-size: 24px;
+  }
+  .foundation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-stack > .catalog-options {
+    padding: 18px;
+  }
+}
+
+/* Component paint uses the application tokens; no business state lives here. */
+.selection-control {
+  display: inline-flex;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  position: relative;
+  vertical-align: middle;
+}
+.selection-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  z-index: 1;
+  cursor: inherit;
+}
+.selection-mark {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-small);
+  color: var(--primary-foreground);
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.selection-mark svg {
+  grid-area: 1 / 1;
+}
+.selection-check,
+.selection-mixed,
+.selection-dot {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 120ms ease-out;
+}
+.selection-control input:checked + .selection-mark,
+.selection-control input[type='checkbox']:indeterminate + .selection-mark {
+  background: var(--selection);
+  border-color: var(--selection);
+}
+.selection-control input:checked + .selection-mark .selection-check,
+.selection-control input:checked + .selection-mark .selection-dot,
+.selection-control
+  input[type='checkbox']:indeterminate
+  + .selection-mark
+  .selection-mixed {
+  opacity: 1;
+  transform: scale(1);
+}
+.selection-control
+  input[type='checkbox']:indeterminate
+  + .selection-mark
+  .selection-check {
+  opacity: 0;
+}
+.selection-control input:focus-visible + .selection-mark {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.selection-control input[aria-invalid='true'] + .selection-mark {
+  border-color: var(--error-text);
+}
+.selection-control:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.selection-radio .selection-mark {
+  border-radius: 50%;
+}
+.selection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary-foreground);
+}
+.ready-label {
+  min-height: 44px;
+  align-items: center;
+}
+.choice-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 15px;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.choice-card:hover:not(:has(input:disabled)) {
+  border-color: var(--control-border);
+  background: var(--muted);
+}
+.choice-card:has(input:checked) {
+  background: var(--selection-soft);
+  border-color: var(--selection);
+  color: var(--foreground);
+}
+.choice-card:has(input:checked):hover:not(:has(input:disabled)) {
+  background: var(--selection-hover);
+  border-color: var(--selection);
+}
+.choice-card:has(input:checked) .selection-mark {
+  border-color: var(--selection);
+  background: var(--selection);
+}
+.choice-card:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.choice-card input:focus-visible + .selection-mark {
+  outline: none;
+}
+.choice-card:has(input:disabled) {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.choice-card:has(input:disabled) .selection-control {
+  opacity: 1;
+}
+.choice-marker {
+  font-size: 13px;
+}
+.choice-copy {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.choice-copy small {
+  font-size: 13px;
+}
+.choice-card[data-feedback='correct']:has(input) {
+  color: var(--foreground);
+  border-color: var(--foreground);
+  background: var(--success-soft);
+}
+.choice-card[data-feedback='incorrect']:has(input) {
+  color: var(--error-text);
+  border-color: var(--error-text);
+  background: var(--error-soft);
+}
+.choice-card[data-feedback='correct'] {
+  --choice-tone: var(--success);
+}
+.choice-card[data-feedback='incorrect'] {
+  --choice-tone: var(--destructive);
+}
+.choice-card[data-feedback]:has(input:checked) .selection-mark {
+  border-color: var(--choice-tone);
+  background: var(--choice-tone);
+}
+.choice-card[data-feedback]:has(input:disabled) {
+  opacity: 1;
+}
+.choice-feedback {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ui-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid currentColor;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ui-alert[data-variant='info'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+}
+.ui-alert[data-variant='success'] {
+  color: var(--foreground);
+  background: var(--success-soft);
+}
+.ui-alert[data-variant='warning'] {
+  color: var(--warning-text);
+  background: var(--warning-soft);
+}
+.ui-alert[data-variant='error'] {
+  color: var(--error-text);
+  background: var(--error-soft);
+}
+.ui-alert-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.ui-alert-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-alert-description {
+  margin-top: 4px;
+}
+.ui-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ui-icon-button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -10px -10px 0;
+  border-radius: var(--radius);
+  color: inherit;
+  background: transparent;
+}
+.ui-icon-button:hover {
+  background: var(--overlay);
+}
+.network-alert {
+  width: calc(100% - 2 * var(--page-gutter));
+  margin: 16px auto 0;
+}
+.text-field {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.text-field label {
+  font-weight: 600;
+}
+.text-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  transition: border-color var(--motion-fast) ease-out;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 16px;
+}
+.text-field input::placeholder {
+  color: var(--muted-foreground);
+}
+.text-field input[aria-invalid='true'] {
+  border-color: var(--error-text);
+}
+.text-field input:disabled {
+  background: var(--muted);
+  cursor: not-allowed;
+  color: var(--muted-foreground);
+}
+.field-hint,
+.field-error {
+  font-size: 13px;
+}
+.field-hint {
+  color: var(--muted-foreground);
+}
+.field-error {
+  color: var(--error-text);
+}
+.ui-badge {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: var(--radius-small);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.ui-badge[data-tone='info'] {
+  background: var(--selection-soft);
+  color: var(--selection-text);
+}
+.ui-badge[data-tone='success'] {
+  background: var(--success-soft);
+  color: var(--foreground);
+}
+.ui-badge[data-tone='warning'] {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+.ui-badge[data-tone='error'] {
+  background: var(--error-soft);
+  color: var(--error-text);
+}
+.ui-badge[data-tone='accent'] {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.ui-accordion {
+  border-block-end: 1px solid var(--border);
+}
+.ui-accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 16px 0;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.ui-accordion summary::-webkit-details-marker {
+  display: none;
+}
+.ui-accordion summary svg {
+  flex-shrink: 0;
+  transition: transform 180ms ease-out;
+}
+.ui-accordion[open] summary svg {
+  transform: rotate(180deg);
+}
+.ui-accordion-content {
+  padding-bottom: 20px;
+}
+.ui-empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 28px 0;
+}
+.ui-empty-state p {
+  color: var(--muted-foreground);
+  max-width: 55ch;
+}
+.ui-skeleton {
+  min-height: 16px;
+  background: var(--border);
+  border-radius: var(--radius);
+  animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+.progress-card {
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--raised);
+  border-radius: var(--radius);
+}
+.progress-card-meta,
+.progress-card-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.progress-card h3 {
+  font-size: 24px;
+  margin: 20px 0 12px;
+}
+.progress-card > p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.progress-card-progress {
+  margin-top: 24px;
+}
+.progress-card-progress strong {
+  color: var(--foreground);
+}
+.step-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.step-list li + li {
+  border-top: 1px solid var(--border);
+}
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  width: 100%;
+  padding: 16px;
+  min-height: 72px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+}
+.step-icon {
+  flex-shrink: 0;
+}
+.step-row:hover:not(:disabled) {
+  background: var(--muted);
+}
+.step-row[aria-current='step'],
+.step-row[aria-current='step']:hover {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+}
+.step-copy {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.step-copy strong {
+  font-size: 14px;
+}
+.step-copy small,
+.step-meta {
+  font-size: 12px;
+}
+.step-meta {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.step-row:disabled {
+  cursor: not-allowed;
+  color: var(--muted-foreground);
+}
+.catalog-header {
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+.catalog-header h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  margin-bottom: 16px;
+}
+.catalog-header p {
+  color: var(--muted-foreground);
+}
+.catalog-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 18px 0;
+  border-block: 1px solid var(--border);
+}
+.catalog-nav a {
+  padding-block: 10px;
+}
+.catalog-section {
+  padding-block: 44px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: calc(var(--app-header-height) + 24px);
+}
+.catalog-section > h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.catalog-section > p {
+  color: var(--muted-foreground);
+  max-width: 70ch;
+  margin-bottom: 28px;
+}
+.catalog-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+.catalog-stack {
+  display: grid;
+  gap: 16px;
+}
+.catalog-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.catalog-options legend {
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.control-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.catalog-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.catalog-section h3 {
+  font-size: 20px;
+}
+@media (max-width: 720px) {
+  .catalog-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .catalog-section {
+    padding-block: 32px;
+  }
+  .choice-card {
+    gap: 10px;
+    padding: 14px 12px;
+    flex-wrap: wrap;
+  }
+  .choice-feedback {
+    margin-left: 30px;
+  }
+}
+
+/* A radio keeps its white center; a checkbox fills with the selection color. */
+.selection-radio input:checked + .selection-mark,
+.choice-card:has(input:checked) .selection-radio .selection-mark {
+  background: var(--card);
+  border-color: var(--selection);
+}
+.choice-card[data-feedback]:has(input:checked)
+  .selection-radio
+  .selection-mark {
+  border-color: var(--choice-tone);
+}
+.choice-card[data-feedback]:has(input:checked) .selection-dot {
+  background: var(--choice-tone);
+}
+
+.catalog-stack > .catalog-options legend {
+  float: left;
+  width: 100%;
+}
+.catalog-stack > .catalog-options legend + * {
+  clear: both;
+}

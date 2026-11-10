@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="grammar-title grammar-desc">
+  <title id="grammar-title">Практическая грамматика русского языка</title>
+  <desc id="grammar-desc">Белая буква А на голубой карточке и жёлтый карандаш.</desc>
+  <g transform="rotate(-7 58 63)">
+    <rect x="18" y="20" width="80" height="87" rx="21" fill="#F42902"/>
+    <path d="M35 74L47 43C48 40 50 39 52 39C54 39 56 40 57 43L69 74M41 61H63" stroke="#FDFDFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 86C46 89 57 89 67 86" stroke="#5E1B12" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(31 93 73)">
+    <path d="M83 38C83 32.48 87.48 28 93 28C98.52 28 103 32.48 103 38V94H83V38Z" fill="#FFD9D1"/>
+    <path d="M83 94H103L96.57 108.46C95.16 111.64 90.84 111.64 89.43 108.46L83 94Z" fill="#FFF0EA"/>
+    <path d="M87.44 104H98.56L96.57 108.46C95.16 111.64 90.84 111.64 89.43 108.46L87.44 104Z" fill="#5E1B12"/>
+    <path d="M83 45H103" stroke="#5E1B12" stroke-width="4"/>
+    <path d="M93 53V84" stroke="#FDFDFF" stroke-opacity=".72" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

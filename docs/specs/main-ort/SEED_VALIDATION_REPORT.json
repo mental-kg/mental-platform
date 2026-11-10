@@ -1,0 +1,22 @@
+{
+  "totalQuestions": 150,
+  "sectionCounts": {
+    "math_compare": 30,
+    "math_choice": 30,
+    "verbal": 30,
+    "reading": 30,
+    "grammar": 30
+  },
+  "sectionSeconds": [1800, 3600, 1800, 3600, 2100],
+  "readingWordCounts": {
+    "passage-rain-gardens": 422,
+    "passage-library-things": 437,
+    "passage-teaching-methods": 423
+  },
+  "optionLayouts": {
+    "4": 120,
+    "5": 30
+  },
+  "reviewStatus": "ALL UNREVIEWED: editorial QA required",
+  "source": "ORIGINAL synthetic question bank; does NOT contain source-extracted official questions"
+}

@@ -1,0 +1,11 @@
+import { preloadMath } from '@/shared/ui';
+import { createFileRoute } from '@tanstack/react-router';
+import { DiagnosticExamPage } from '@/pages/diagnostic';
+export const Route = createFileRoute('/_public/ort/exam/$attemptId')({
+  loader: preloadMath,
+  component: Exam,
+});
+function Exam() {
+  const { attemptId } = Route.useParams();
+  return <DiagnosticExamPage key={attemptId} attemptId={attemptId} />;
+}

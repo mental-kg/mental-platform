@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1254 1254" role="img" aria-labelledby="kimi-title">
+  <title id="kimi-title">Kimi — Mental Academy</title>
+  <path id="body" fill="#0593C6" d="
+    M 478.69 255
+    H 775.31
+    A 140 140 0 0 1 895.62 323.41
+    L 1034.88 557.46
+    A 136 136 0 0 1 1034.88 696.54
+    L 895.62 930.59
+    A 140 140 0 0 1 775.31 999
+    H 478.69
+    A 140 140 0 0 1 358.38 930.59
+    L 219.12 696.54
+    A 136 136 0 0 1 219.12 557.46
+    L 358.38 323.41
+    A 140 140 0 0 1 478.69 255 Z"/>
+  <rect id="eye-left" x="463" y="518" width="90" height="218" rx="45" fill="#FDFDFF"/>
+  <rect id="eye-right" x="701" y="518" width="90" height="218" rx="45" fill="#FDFDFF"/>
+</svg>

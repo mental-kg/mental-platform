@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="analogies-title analogies-desc">
+  <title id="analogies-title">Аналогии и дополнение предложений</title>
+  <desc id="analogies-desc">Голубой и жёлтый элементы пазла соединяются в одну фигуру. Короткие линии обозначают связанные части фразы.</desc>
+  <g transform="rotate(7 64 64)">
+    <path d="M29 20H51Q64 20 64 33V51C64 54 67 55 69 53C72 50 77 50 81 53C87 58 87 68 81 73C77 76 72 76 69 73C67 71 64 72 64 75V88H29Q16 88 16 75V33Q16 20 29 20Z" fill="#F42902"/>
+    <path d="M64 43H100Q113 43 113 56V101Q113 114 100 114H77Q64 114 64 101V75C64 72 67 71 69 73C72 76 77 76 81 73C87 68 87 58 81 53C77 50 72 50 69 53C67 55 64 54 64 51V43Z" fill="#FFD9D1"/>
+    <path d="M29 48H47" stroke="#FDFDFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 93H99" stroke="#5E1B12" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

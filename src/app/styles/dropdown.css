@@ -1,0 +1,184 @@
+.dropdown {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+.dropdown-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 2px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+.dropdown-trigger:hover:not(:disabled) {
+  border-color: var(--foreground);
+  background: var(--muted);
+}
+.dropdown-trigger[data-state='open'] {
+  border-color: var(--foreground);
+}
+.dropdown-trigger[aria-invalid='true'] {
+  border-color: var(--error-text);
+}
+.dropdown-trigger:disabled {
+  cursor: not-allowed;
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+.dropdown-trigger[data-placeholder] {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.dropdown-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dropdown-icon,
+.dropdown-chevron {
+  flex-shrink: 0;
+}
+.dropdown-icon {
+  display: flex;
+  align-items: center;
+}
+.dropdown-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.dropdown-chevron {
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.dropdown-trigger[data-state='open'] .dropdown-chevron {
+  transform: rotate(180deg);
+}
+.dropdown-content {
+  z-index: 80;
+  width: var(--radix-select-trigger-width);
+  max-width: calc(100vw - 32px);
+  max-height: min(360px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--dropdown-elevation);
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+.dropdown-content[data-state='open'] {
+  animation: dropdown-open var(--motion-base) var(--ease-out);
+}
+.dropdown-content[data-state='closed'] {
+  animation: dropdown-close var(--motion-fast) ease-in;
+}
+.dropdown-viewport {
+  padding: 6px;
+  overscroll-behavior: contain;
+}
+.dropdown-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 38px 10px 12px;
+  border-radius: var(--radius-small);
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.dropdown-option[data-state='checked'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+  font-weight: 600;
+}
+.dropdown-option[data-highlighted] {
+  background: var(--muted);
+  outline: 2px solid var(--control-border);
+  outline-offset: -2px;
+}
+.dropdown-option[data-state='checked'][data-highlighted] {
+  background: var(--selection-hover);
+  outline-color: var(--selection-border);
+}
+.dropdown-option[data-disabled] {
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+.dropdown-option-copy {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.dropdown-description {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+}
+.dropdown-option[data-state='checked'] .dropdown-description {
+  color: var(--selection-text);
+}
+.dropdown-check {
+  position: absolute;
+  right: 12px;
+  display: flex;
+}
+.dropdown-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+@keyframes dropdown-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes dropdown-close {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-content {
+    animation: none;
+  }
+  .dropdown-chevron {
+    transition: none;
+  }
+}

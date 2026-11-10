@@ -1,0 +1,20 @@
+import { expect, it } from 'vitest';
+import { safeReturnTo } from './redirect';
+
+it.each([
+  'https://evil.example',
+  '//evil.example',
+  '/\\evil.example',
+  '/login',
+  '/unknown',
+  '/%2f%2fevil.example',
+  null,
+  ['/settings'],
+])('rejects unsafe return address %s', (value) => {
+  expect(safeReturnTo(value)).toBe('/');
+});
+it('preserves the chosen protected lesson and its query', () => {
+  expect(safeReturnTo('/assignments?item=math-lesson-2')).toBe(
+    '/assignments?item=math-lesson-2',
+  );
+});
