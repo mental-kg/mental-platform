@@ -10,8 +10,9 @@ const reportUnexpected = () =>
 window.addEventListener('error', reportUnexpected);
 window.addEventListener('unhandledrejection', reportUnexpected);
 async function bootstrap() {
+  // Моки есть в разработке и в демо-сборке (--mode demo); в боевой сборке это условие ложно.
   if (
-    import.meta.env.DEV &&
+    (import.meta.env.DEV || import.meta.env.MODE === 'demo') &&
     (env.mocks || env.authMocks || env.diagnosticMocks)
   ) {
     const { startMocks } = await import('./mocks/browser');

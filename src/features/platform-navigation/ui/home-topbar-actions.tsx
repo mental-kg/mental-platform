@@ -19,14 +19,15 @@ export function HomeTopbarActions({ data }: { data: LearningOverview }) {
       >
         Подписка
       </a>
-      <a
+      <Link
         className="home-topbar-stat"
-        href="/#home-streak"
+        to="/"
+        hash="home-streak"
         aria-label={`Серия: ${countLabel(streak, ['день', 'дня', 'дней'])}`}
       >
         <img src={lightning} width={17} height={23} alt="" />
         <span>{streak}</span>
-      </a>
+      </Link>
       <Link
         className="home-topbar-stat home-topbar-lessons"
         to="/progress"
