@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import metadata from '../../src/app/mocks/diagnostic-metadata.json' with { type: 'json' };
+import type { PracticeAttempt } from '../../src/entities/practice';
 const firstId = '5c030a38-bb76-4e2d-827a-a6d4b79789de';
 const secondId = '6c030a38-bb76-4e2d-827a-a6d4b79789de';
 const now = '2026-11-10T12:00:00Z';
@@ -25,6 +26,17 @@ async function backend(page: Page) {
   let topicsFail = false;
   let bankSections = [{ section: 'math_compare', subject: 'math', count: 12 }];
   const patches: unknown[] = [];
+  const goalsWrites: unknown[] = [];
+  let goals = {
+    revision: 0,
+    mainTargetScore: null as number | null,
+    subjectTargets: {} as Record<string, number>,
+    examDate: null as string | null,
+    dailyMinutes: null as number | null,
+    updatedAt: null as string | null,
+    notice: 'Цель — ориентир, а не гарантия официального результата.',
+  };
+  let practiceAttempt: PracticeAttempt | null = null;
   const requests: { path: string; guest: string | undefined }[] = [];
   await page.route('**/auth-api/**', async (route) => {
     const req = route.request();
@@ -91,6 +103,215 @@ async function backend(page: Page) {
       await route.fulfill({
         json: { revision: 0, today: '2026-11-11', units: [], tasks: [] },
       });
+      return;
+    }
+    if (path === '/learning/goals') {
+      if (req.method() === 'PUT') {
+        const body: unknown = req.postDataJSON();
+        goalsWrites.push(body);
+        if (
+          !body ||
+          typeof body !== 'object' ||
+          !('revision' in body) ||
+          body.revision !== goals.revision
+        ) {
+          await route.fulfill({
+            status: 409,
+            json: { error: { code: 'goals_version_conflict' } },
+          });
+          return;
+        }
+        goals = {
+          ...goals,
+          ...body,
+          revision: goals.revision + 1,
+          updatedAt: now,
+        };
+      }
+      await route.fulfill({ json: goals });
+      return;
+    }
+    if (path === '/learning/progress') {
+      await route.fulfill({
+        json: {
+          today: '2026-11-11',
+          dailyMinutes: 30,
+          goalsSet: false,
+          todayMinutes: 30,
+          streak: { current: 1, best: 1, activeToday: true },
+          activity: [
+            '2026-11-05',
+            '2026-11-06',
+            '2026-11-07',
+            '2026-11-08',
+            '2026-11-09',
+            '2026-11-10',
+            '2026-11-11',
+          ].map((date, index) => ({
+            date,
+            minutes: index === 6 ? 30 : 0,
+            activities: index === 6 ? 2 : 0,
+            goalReached: index === 6,
+          })),
+          accuracy: { correct: 0, total: 0, percent: null },
+          subjects: [],
+          lastTest: null,
+        },
+      });
+      return;
+    }
+    if (path === '/learning/history') {
+      await route.fulfill({ json: { items: [], total: 0, nextOffset: null } });
+      return;
+    }
+    if (path === '/practice/sets') {
+      await route.fulfill({
+        json: {
+          sets: [
+            {
+              id: 'math-practice',
+              subjectId: 'math',
+              title: 'Тренировка: математика',
+              group: 'main',
+              minutes: 6,
+              questionCount: 1,
+              available: true,
+              activeAttemptId:
+                practiceAttempt?.status === 'active'
+                  ? practiceAttempt.id
+                  : null,
+              lastResult: practiceAttempt?.result
+                ? {
+                    attemptId: practiceAttempt.id,
+                    correct: practiceAttempt.result.correct,
+                    total: practiceAttempt.result.total,
+                    finishedAt: practiceAttempt.result.finishedAt,
+                  }
+                : null,
+            },
+          ],
+        },
+      });
+      return;
+    }
+    if (
+      path === '/practice/sets/math-practice/attempts' &&
+      req.method() === 'POST'
+    ) {
+      practiceAttempt ??= {
+        id: '9c030a38-bb76-4e2d-827a-a6d4b79789de',
+        setId: 'math-practice',
+        subjectId: 'math',
+        title: 'Тренировка: математика',
+        minutes: 6,
+        number: 1,
+        status: 'active',
+        startedAt: now,
+        finishedAt: null,
+        questions: [
+          {
+            id: 'math-1',
+            position: 1,
+            topic: 'Числа',
+            prompt: 'Сколько будет 2 + 2?',
+            stem: 'Сколько будет 2 + 2?',
+            columnA: null,
+            columnB: null,
+            options: [
+              { id: 'А', text: '4' },
+              { id: 'Б', text: '5' },
+            ],
+            review: null,
+          },
+        ],
+        progress: { answered: 0, correct: 0, total: 1 },
+        result: null,
+      };
+      await route.fulfill({ json: practiceAttempt });
+      return;
+    }
+    if (path.startsWith('/practice/attempts/')) {
+      if (!practiceAttempt || !path.includes(practiceAttempt.id)) {
+        await route.fulfill({
+          status: 404,
+          json: { error: { code: 'not_found' } },
+        });
+        return;
+      }
+      if (path.endsWith('/answers') && req.method() === 'POST') {
+        const body = req.postDataJSON() as {
+          questionId: string;
+          optionId: 'А' | 'Б';
+        };
+        if (body.questionId !== 'math-1') {
+          await route.fulfill({
+            status: 422,
+            json: { error: { code: 'validation_error' } },
+          });
+          return;
+        }
+        const review = {
+          selectedOptionId: body.optionId,
+          correct: body.optionId === 'А',
+          correctOptionId: 'А' as const,
+          correctText: '4',
+          explanation: 'Два плюс два равно четыре.',
+          explanationKind: 'solution' as const,
+          mistake: null,
+          solution: '2 + 2 = 4',
+        };
+        const question = practiceAttempt.questions[0];
+        if (!question) throw new Error('Missing practice question');
+        practiceAttempt = {
+          ...practiceAttempt,
+          questions: [{ ...question, review }],
+          progress: { answered: 1, correct: review.correct ? 1 : 0, total: 1 },
+        };
+        await route.fulfill({
+          json: {
+            questionId: 'math-1',
+            review,
+            progress: practiceAttempt.progress,
+          },
+        });
+        return;
+      }
+      if (path.endsWith('/finish') && req.method() === 'POST') {
+        if (practiceAttempt.progress.answered < 1) {
+          await route.fulfill({
+            status: 409,
+            json: { error: { code: 'practice_incomplete' } },
+          });
+          return;
+        }
+        const review = practiceAttempt.questions[0]?.review;
+        if (!review) throw new Error('Missing practice review');
+        const result = {
+          attemptId: practiceAttempt.id,
+          setId: 'math-practice',
+          correct: practiceAttempt.progress.correct,
+          total: 1,
+          completed: true as const,
+          finishedAt: now,
+          explanations: [
+            {
+              questionId: 'math-1',
+              correct: review.correct,
+              correctOptionId: review.correctOptionId,
+              explanation: review.explanation,
+            },
+          ],
+        };
+        practiceAttempt = {
+          ...practiceAttempt,
+          status: 'finished',
+          finishedAt: now,
+          result,
+        };
+        await route.fulfill({ json: result });
+        return;
+      }
+      await route.fulfill({ json: practiceAttempt });
       return;
     }
     if (path === '/mock-exam/attempts') {
@@ -183,6 +404,7 @@ async function backend(page: Page) {
   });
   return {
     patches,
+    goalsWrites,
     setBankFail(value: boolean) {
       bankFail = value;
     },
@@ -280,6 +502,12 @@ test('account uses server identity and history, with a shared responsive layout'
 test('history paginates and bank search opens topics', async ({ page }) => {
   await backend(page);
   await page.goto('/progress');
+  await expect(
+    page.getByRole('heading', { name: 'Учебная сводка' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'История занятий' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Показать ещё' }).click();
   await expect(
     page.getByText('140 баллов · тренировочная оценка'),
@@ -294,6 +522,50 @@ test('history paginates and bank search opens topics', async ({ page }) => {
     page
       .locator('.courses-topics')
       .getByText('Сравнение величин', { exact: true }),
+  ).toBeVisible();
+});
+
+test('goals save through the account API and practice restores an attempt', async ({
+  page,
+}) => {
+  const api = await backend(page);
+  await page.goto('/progress');
+  await page.getByLabel('Желаемый балл основного ОРТ').fill('200');
+  await page.getByLabel('Цель: Математика').fill('80');
+  await page.getByLabel('Сколько минут в день готовы заниматься').fill('45');
+  await page.getByRole('button', { name: 'Сохранить цели' }).click();
+  await expect(page.getByText('Цели сохранены.')).toBeVisible();
+  expect(api.goalsWrites).toContainEqual({
+    revision: 0,
+    mainTargetScore: 200,
+    subjectTargets: { math: 80 },
+    examDate: null,
+    dailyMinutes: 45,
+  });
+  await page.goto('/practice');
+  await page.getByRole('button', { name: 'Начать' }).click();
+  await expect(page).toHaveURL(/\/practice\?attempt=/);
+  await expect(
+    page.getByRole('heading', { name: 'Сколько будет 2 + 2?' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Сколько будет 2 + 2?' }),
+  ).toBeVisible();
+  await expect(page.getByText('Верный ответ:', { exact: false })).toHaveCount(
+    0,
+  );
+  await page.getByRole('radio', { name: 'Б. 5' }).check();
+  await page.getByRole('button', { name: 'Проверить ответ' }).click();
+  await expect(page.getByText('Верный ответ: А. 4')).toBeVisible();
+  await page.getByRole('button', { name: 'Завершить тренировку' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Тренировка завершена' }),
+  ).toBeVisible();
+  await expect(page.getByText('0 из 1')).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Тренировка завершена' }),
   ).toBeVisible();
 });
 

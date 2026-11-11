@@ -1,0 +1,56 @@
+.account-goals {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 32px;
+}
+.account-goals__notice {
+  max-width: 75ch;
+  margin: 0 0 24px;
+  color: var(--muted-foreground);
+}
+.account-goals__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.account-goals__fields label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-goals__fields input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 400;
+}
+.account-goals__fields input:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.account-goals__error {
+  color: var(--destructive);
+  margin-bottom: 14px;
+}
+.account-goals__success {
+  color: var(--platform-green-ink);
+  margin-bottom: 14px;
+}
+@media (max-width: 640px) {
+  .account-goals {
+    padding: 18px;
+  }
+  .account-goals__fields {
+    grid-template-columns: 1fr;
+  }
+}

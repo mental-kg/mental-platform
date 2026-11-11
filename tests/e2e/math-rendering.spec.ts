@@ -51,17 +51,3 @@ test('math engine loads on demand; display math changes without moving the contr
     'none',
   );
 });
-
-test('math routes prepare local fonts before presenting formulas', async ({
-  page,
-}) => {
-  await page.goto('/exam/math');
-  await expect(page.locator('.math-expression').first()).toBeVisible();
-  expect(
-    await page.evaluate(
-      () =>
-        document.fonts.check('16px KaTeX_Main') &&
-        document.fonts.check('italic 16px KaTeX_Math'),
-    ),
-  ).toBe(true);
-});

@@ -19,15 +19,21 @@ export function PlatformHomePage({
   view = 'dashboard',
   initialItemId,
   section,
+  attemptId,
 }: {
   view?: PlatformView;
   initialItemId?: string;
   section?: string;
+  attemptId?: string;
 }) {
   const learning = useLearning();
   if (!env.learningDemo)
     return (
-      <AccountPlatformPage view={view} {...(section ? { section } : {})} />
+      <AccountPlatformPage
+        view={view}
+        {...(section ? { section } : {})}
+        {...(attemptId ? { attemptId } : {})}
+      />
     );
   const data = learning.data;
 

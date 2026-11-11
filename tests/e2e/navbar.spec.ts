@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('navbar shows real destinations, active state and an accessible menu', async ({
   page,
 }) => {
-  await page.goto('/exam/ort');
+  await page.goto('/probniki');
   const header = page.locator('.app-header');
   const mainNav = page.getByRole('navigation', { name: 'Основная навигация' });
   const visibleBrand = header.locator(

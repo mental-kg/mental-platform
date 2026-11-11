@@ -26,6 +26,16 @@
 
 Сервер возвращает 401 без сессии, 403 при чужом Origin, 409 `plan_version_conflict` при изменении revision и 422 `plan_invalid_answers` при неверных или неполных ответах. UI перечитывает snapshot после 409 и сохраняет ответы для повтора; более старый mutation snapshot не заменяет более новую cached revision. Ошибка записи не подтверждает завершение. Выход из текущего задания предупреждает о потере попытки, отмена выхода сохраняет её состояние; reload восстанавливает только подтверждённые статусы. MSW также моделирует 503 при отказе browser storage. Fixtures и ключи остаются в `app/mocks`, исключаются из production. [Поведение, очередь и ограничения](study-plan.md).
 
+## Цели ученика и практика: API аккаунта
+
+База `https://api.mental.kg/api/v1` в production и `/auth-api` в development. Cookie сессии, `credentials: include`, JSON, Zod, AbortSignal и 12-секундный timeout идут через `shared/api`. Адреса без завершающего слэша. Контракт сверен с защищённым [Swagger](https://api.mental.kg/api/docs) 11.11.2026. Данные принадлежат авторизованному ученику с доступом к обучению.
+
+`GET /learning/goals` возвращает `{revision, mainTargetScore, subjectTargets, examDate, dailyMinutes, updatedAt, notice}`. `PUT /learning/goals` посылает **все** поля кроме `updatedAt` и `notice`, включая текущую `revision`; незаданные числа и дату передаёт как `null`, предметные цели — `{}`. Основной балл 110–245, предметный 0–100, минуты в день 5–180. Дата — `YYYY-MM-DD`, не раньше текущего дня в Бишкеке. В ответе — новый snapshot; 409 `goals_version_conflict` требует перечитать GET, 422 `goals_invalid_date` требует исправить дату. Текст `notice` показывается у формы, потому что цель не гарантирует официальный результат.
+
+`GET /practice/sets` возвращает группы `main` и `subject`: `available=false` запрещает старт, `activeAttemptId` даёт продолжить, `lastResult` показывает последний итог. `POST /practice/sets/{id}/attempts` без body создаёт попытку или возвращает активную. `GET /practice/attempts/{id}` восстанавливает её после reload. Вопросы содержат варианты и `review:null` до ответа; ключи клиенту заранее не передаются. `POST /practice/attempts/{id}/answers` получает `{questionId, optionId}` и возвращает разбор с правильным ответом и текущий прогресс. Повтор того же ответа идемпотентен; другой ответ на тот же вопрос даёт 409 `practice_already_answered`. После ответа на все вопросы `POST /practice/attempts/{id}/finish` без body возвращает итог; повтор finish идемпотентен, до всех ответов даёт 409 `practice_incomplete`. Результат учебный, не официальный балл ОРТ. У URL `/practice?attempt=<uuid>` есть reload/reconciliation. Development MSW моделирует один математический набор и цели; ключи находятся только в `app/mocks`.
+
+`GET /learning/progress` отдаёт серию дней, минуты сегодня и дневную цель, активность за 7 дней, точность, предметы и последний учебный результат. `GET /learning/history?offset=N` отдаёт занятия с `total` и `nextOffset` для пагинации. Production `/progress` отображает эти серверные данные без локальных фикстур; пустая точность (`percent:null`) показывается как отсутствие ответов, а не как 0%. Development MSW возвращает пустую сводку и историю. Полные курсы пока не подключены: `/courses` возвращает 404 на боевом API 11.11.2026.
+
 ## Мок-урок по запросу от 11.11.2026
 
 `GET /__lesson-preview` и `POST /__lesson-preview` обслуживаются только development MSW, отдельно от настоящего API. Это не маршруты backend Mental. POST принимает `{revision, action: 'start', entry?: 'lesson' | 'theory'}` (по умолчанию теория), `{revision, action: 'continue' | 'restart'}` либо `{revision, action: 'answer', optionId}`. Ответ — валидированный `LessonSnapshot` с фазой, теорией, текущим вопросом без ключа, обратной связью только после проверки и счётчиками первой попытки/повтора. Схемы находятся в `entities/course-lesson`.
@@ -34,11 +44,11 @@
 
 Главная аккаунта также использует `GET /mock-exam/attempts/active` через auth base и cookie без `X-Guest-Id`; ответ `{ attempt: snapshot | null }` валидируется существующей snapshot-схемой. MSW-стенд возвращает пустую активную попытку для mock-сессии и 401 без неё. Метаданные `GET /mock-exam/exams` задают отображаемые форматы, длительность и число вопросов. Подробности композиции — [illustrations.md](illustrations.md).
 
-**Статус:** авторизация, профиль кабинета, история пробников, права доступа, каталог тем и диагностические пробники подключены к backend. Точный контракт кабинета — [platform-account.md](platform-account.md). Контракты прежних экзаменов и учебных занятий ниже остаются предложением и изолированной development/test MSW-реализацией.
+**Статус:** авторизация, профиль кабинета, история пробников, права доступа, каталог тем, план, цели, практика и диагностические пробники подключены к backend. Точный контракт кабинета — [platform-account.md](platform-account.md). Старые `/exam/*` удалены; локальная учебная демонстрация ниже остаётся development/test MSW-реализацией.
 
 Короткий и полный `/ort` используют реальный `/api/v1/mock-exam` и `/trial/start` из предоставленного API guide, а не прежний проектируемый `/main-ort`. Точный подключённый контракт и ограничения — [диагностические пробники](diagnostic-ort.md). Локальный журнал ответов сохраняется в IndexedDB до подтверждения сервером; сервер остаётся источником результата и дедлайнов.
 
-Математический пробник использует отдельный `/api/v1` wire-контракт и adapter к общему controller. Полные схемы, correction budget и API описаны в [ort-math-exam.md](ort-math-exam.md). Ниже сохранён контракт короткого `/exam/ort`.
+Историческая спецификация удалённого математического демо сохранена в [ort-math-exam.md](ort-math-exam.md); она не описывает текущий `/ort`.
 
 ## Авторизация: подключённый backend
 
@@ -81,138 +91,9 @@ MSW auth включается отдельно через `VITE_ENABLE_AUTH_MOCK
 
 Проверки обновления: 132 unit-теста успешны; полный E2E — 103/104, после исправления ожидания фокуса в отдельном dropdown-тесте повторный auth + dropdown — 18/18. Вход и перенос гостевых пробников на живом аккаунте пока не подтверждены: тестового аккаунта нет.
 
-## Transport и anonymous access
+## Архивный контракт удалённых пробников
 
-База из `VITE_API_URL`, по умолчанию `/api`. JSON, UTF-8, `Cache-Control: no-store` для попыток/результатов. Client Fetch использует `credentials: include`, `Accept: application/json`, `Content-Type: application/json`, `X-Requested-With: MentalAcademy` для mutations. Лимит ожидания клиента — 12 секунд; истечение ожидания не доказывает, что операция на сервере не произошла.
-
-Backend создаёт анонимную сессию при GET metadata/active-attempt и возвращает криптографически случайную opaque cookie: `HttpOnly; Secure; SameSite=Lax; Path=/`, без `Domain` при same-origin proxy. Сессия хранится и проверяется сервером. UUID попытки — только идентификатор, **не право доступа**. Каждый endpoint проверяет связь session→attempt. Для чужой попытки желательно 404 без раскрытия существования; для явного ограничения роли — 403. Отсутствующая/истёкшая сессия — 401.
-
-Сервер проверяет Origin/Referer mutations и custom-header policy; при cross-origin API нужны точный CORS allowlist, credentials и preflight, а не `*`. SameSite и сам заголовок без серверных проверок не являются достаточной CSRF-защитой. Требуются rate limits на создание, idempotency storage и лимит одной активной попытки per session/exam. Не хранить долгоживущие auth-токены в Web Storage. Регистрация необязательна.
-
-MSW использует доступную JS cookie `mental_demo_session` и IndexedDB `mental-demo-server`; это только имитация принадлежности данных браузеру. Cookie не HttpOnly, её можно подделать; fixture key и часы находятся в клиентском коде. Безопасность, атомарность между разными браузерами и античит не моделируются.
-
-## Schemas
-
-Точные клиентские Zod-схемы находятся в `entities/exam`, `entities/question`, `entities/exam-attempt`.
-
-```ts
-type Answer = { optionId: string; sequence: number }; // положительное целое
-
-type Attempt = {
-  id: string; // UUID
-  status: 'active' | 'completed';
-  startedAt: string; // ISO UTC
-  expiresAt: string; // ISO UTC, immutable
-  serverNow: string; // ISO UTC, новое значение при каждом GET
-  answers: Record<string, Answer>; // questionId -> последний принятый ответ
-};
-
-type Question = {
-  id: string;
-  section: string;
-  prompt: string;
-  options: { id: string; text: string }[];
-};
-
-type Result = {
-  attemptId: string;
-  correct: number;
-  total: number;
-  answered: number;
-  completedAt: string; // ISO UTC
-  demo: boolean;
-};
-```
-
-`Question` не содержит correct answer, weights или решений. Ответы/баллы официального ОРТ требуют отдельно согласованной модели; текущий Result — число верных ответов учебного набора. Значение `demo` обязательно для исключения ложных claims.
-
-## Endpoints
-
-| Method / path                           | Запрос                                                                     | Успех                                           |
-| --------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------- |
-| `GET /exams/ort`                        | —                                                                          | 200: Exam metadata                              |
-| `GET /exams/ort/active-attempt`         | session cookie                                                             | 200: `{attemptId: UUID                          | null}` |
-| `POST /exams/ort/attempts`              | `{}`, `Idempotency-Key: UUID`                                              | 201: Attempt; replay 200 с той же попыткой      |
-| `GET /attempts/:id`                     | session cookie                                                             | 200: Attempt с текущим serverNow                |
-| `GET /attempts/:id/questions`           | session cookie                                                             | 200: Question[] текущего immutable exam version |
-| `PUT /attempts/:id/answers/:questionId` | Answer                                                                     | 200: точно принятый Answer                      |
-| `POST /attempts/:id/finish`             | `{expectedSequences: Record<questionId, number>}`, `Idempotency-Key: UUID` | 200: один неизменяемый Result                   |
-| `GET /attempts/:id/result`              | session cookie                                                             | 200: Result; 409 если ещё не завершён           |
-
-Exam metadata:
-
-```json
-{
-  "id": "ort",
-  "title": "Пробный ОРТ",
-  "description": "Короткая тренировочная попытка",
-  "durationSeconds": 1200,
-  "questionCount": 6,
-  "sections": [
-    { "id": "math", "title": "Математика", "questionCount": 2 },
-    { "id": "analogy", "title": "Аналогии", "questionCount": 2 },
-    { "id": "reading", "title": "Понимание текста", "questionCount": 2 }
-  ],
-  "demo": true
-}
-```
-
-Для большого экзамена согласовать `GET .../questions?sectionId=...` и immutable манифест с question IDs. Текущий клиент загружает маленький набор целиком, не всю базу заданий.
-
-## Версии и атомарность
-
-Sequence монотонно растёт **для каждого вопроса в попытке**. Backend атомарно сравнивает сохранённую версию:
-
-- Большая sequence: сохранить новый optionId и sequence.
-- Равная sequence и тот же optionId: replay, вернуть 200 без дополнительных эффектов.
-- Меньшая sequence либо равная с другим optionId: 409; не менять данные.
-- Невалидный вопрос/optionId: 422.
-- Попытка завершена или deadline пройден: 410, даже если браузер продолжает показывать время.
-
-Client сериализует запросы одной вкладки и использует Web Locks между вкладками origin. Backend всё равно обязан проверять версии атомарно: клиенты и прокси могут повторять/переупорядочивать запросы. При 409 frontend сохраняет локальную очередь, останавливает автоповтор и предлагает reload/reconciliation. Нельзя реализовать «последний пришедший запрос побеждает».
-
-Создание имеет stable key на время submit/retry; backend хранит ключ в scope session+exam. Повтор с тем же ключом возвращает ту же попытку; параллельные разные ключи также возвращают текущую активную попытку. Refresh после потерянного ответа восстанавливает active-attempt через сессию.
-
-Finish key сохраняется в IndexedDB. Серверная transaction блокирует попытку, проверяет принадлежность и дедлайн, сверяет `expectedSequences` для досрочного завершения, создаёт единственный результат, переводит status в completed. Уникальное ограничение result.attemptId обязательно. Повторные finish, даже с другим ключом, возвращают тот же результат без новых начислений.
-
-## Жизненный цикл и deadline
-
-1. Server фиксирует immutable exam version, startedAt/expiresAt, создаёт active attempt.
-2. Клиент получает вопросы и серверные timestamps; правильно ответить может и анонимный студент.
-3. PUT разрешены только до expiresAt по серверным часам.
-4. Ручное завершение сначала flush-ит очередь. Если она не пуста, UI не обещает результат.
-5. При истечении времени сервер самостоятельно завершает attempt или делает это при следующем GET/finish. Не полагаться на клиентский timer.
-6. При deadline finish принимает пустой `expectedSequences`, считает только уже принятые ответы. Client timestamps не оправдывают позднюю отправку: их можно изменить.
-7. Результат immutable; правила публикации правильных ответов и объяснений нужно согласовать отдельно.
-
-MSW не имеет фонового серверного job: deadline проверяется при PUT и finish. Это сознательная граница демонстрации, не требование к production.
-
-## Offline и восстановление
-
-UI обновляется сразу, затем commit IndexedDB, затем PUT. «Сохранено» означает ACK и фиксацию локального журнала; «Сохраняется» — незавершённый процесс, «Ожидает подключения» — durable pending, «Не сохранено» — ошибка storage/протокола. Retry при online и через 10 секунд применяется только к идемпотентным pending PUT.
-
-GET snapshot + local journal согласуются по sequence, новый local остаётся pending. Не перезаписывать новую версию старым ответом сервера. Данные из Query cache не считаются достаточным источником истины при reload. Для начала/recovery нужен успешный серверный GET; cold offline launch не реализован.
-
-При потере finish response GET attempt/result позволяет получить уже созданный результат. Ошибка диска не выдаётся за сохранение; не закрывать страницу до исправления. Политика восстановления после очистки браузера, смены устройства и привязки анонимной попытки к аккаунту требует отдельного backend-контракта.
-
-## Ошибки
-
-Рекомендуемый JSON: `{code: string, requestId?: string}` без stack trace. Клиент классифицирует по HTTP status и никогда не показывает raw response body.
-
-| Status                  | Значение                     | Действие клиента                                      |
-| ----------------------- | ---------------------------- | ----------------------------------------------------- |
-| 400 / 422               | Некорректный запрос/ответ    | Без автоповтора, явная ошибка                         |
-| 401                     | Сессия отсутствует/истекла   | Не повторять бесконечно; новое открытие приложения    |
-| 403                     | Нет доступа                  | Сохранить локальные pending, остановить sync          |
-| 404                     | Не найдено/чужая попытка     | Без раскрытия чужих данных                            |
-| 409                     | Конфликт версии/не завершена | Reconcile или продолжить активную попытку             |
-| 410                     | Deadline/attempt closed      | Ответ не принят; завершить/получить результат         |
-| 429                     | Rate limit                   | Сейчас явная ошибка; Retry-After требует согласования |
-| 5xx / network / timeout | Временная недоступность      | Bounded query retry, durable PUT replay               |
-
-## Что требуется от backend
-
-Утвердить routes/schema, серверную сессию и CSRF/CORS, TTL анонимных попыток и retention, атомарное sequence/versioning, идемпотентные create/finish, серверное время/финализацию, схему официальных баллов, правила выдачи заданий/ответов и ограничения нагрузки. Затем реализовать сервис и прогнать тот же E2E сценарий против staging без MSW.
+Маршруты `/exam/ort` и `/exam/math`, их mock API и клиентские сущности удалены. Актуальный контракт публичных пробников — [diagnostic-ort.md](diagnostic-ort.md). Историческое проектное описание осталось в [ort-math-exam.md](ort-math-exam.md) и не описывает текущую сборку.
 
 ## Учебная платформа: локальный mock API
 
