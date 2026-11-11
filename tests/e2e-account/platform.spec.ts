@@ -216,7 +216,6 @@ test('account uses server identity and history, with a shared responsive layout'
     page.getByText('125 баллов · тренировочная оценка'),
   ).toBeVisible();
   for (const path of [
-    '/settings',
     '/homework',
     '/practice',
     '/assignments',
@@ -226,8 +225,8 @@ test('account uses server identity and history, with a shared responsive layout'
     await page.goto(path);
     await expect(page.locator('#platform-main h1')).toBeVisible();
     await expect(
-      page.getByRole('link', { name: 'Профиль: Алия Тестовая' }),
-    ).toBeVisible();
+      page.locator('.platform-topbar__profile .ui-avatar'),
+    ).toHaveAttribute('aria-label', 'Алия Тестовая');
     if (!isMobile) {
       const sidebar = await page.locator('.platform-sidebar').boundingBox();
       expect(sidebar?.width).toBe(257);
@@ -250,63 +249,15 @@ test('account uses server identity and history, with a shared responsive layout'
   if (isMobile) {
     await page.getByRole('button', { name: 'Открыть меню' }).click();
     const menu = page.getByRole('dialog', { name: 'Меню платформы' });
-    await menu.getByRole('link', { name: 'Настройки', exact: true }).click();
+    await menu.getByRole('link', { name: 'Мой прогресс', exact: true }).click();
     await expect(menu).toBeHidden();
-    await expect(page).toHaveURL('/settings');
+    await expect(page).toHaveURL('/progress');
   }
   expect(api.legacy).toEqual([]);
   expect(api.requests.every((r) => !r.guest)).toBe(true);
 });
 
-test('profile edits reach PATCH /me, survive reload and preserve edits on failure', async ({
-  page,
-}) => {
-  const api = await backend(page);
-  await page.goto('/settings');
-  await expect(page.getByRole('combobox', { name: 'Класс' })).toHaveValue('10');
-  await expect(page.getByRole('option', { name: 'Не указан' })).toHaveCount(0);
-  await expect(
-    page.getByRole('textbox', { name: 'Электронная почта', exact: true }),
-  ).toHaveValue('a***@example.com');
-  await page
-    .getByRole('textbox', { name: 'Имя', exact: true })
-    .fill('Алия Обновлённая');
-  await page
-    .getByRole('textbox', { name: 'Цель подготовки', exact: true })
-    .fill('Поступить на бюджет');
-  await page.getByRole('button', { name: 'Сохранить изменения' }).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Профиль сохранён' }),
-  ).toBeVisible();
-  expect(api.patches[0]).toEqual({
-    name: 'Алия Обновлённая',
-    goal: 'Поступить на бюджет',
-  });
-  await page.reload();
-  await expect(
-    page.getByRole('textbox', { name: 'Имя', exact: true }),
-  ).toHaveValue('Алия Обновлённая');
-  api.setFailPatch(true);
-  await page
-    .getByRole('textbox', { name: 'Имя', exact: true })
-    .fill('Алия Новая');
-  await page.getByRole('button', { name: 'Сохранить изменения' }).click();
-  await expect(
-    page.getByText('Не удалось сохранить профиль', { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('textbox', { name: 'Имя', exact: true }),
-  ).toHaveValue('Алия Новая');
-  api.setFailPatch(false);
-  await page.getByRole('button', { name: 'Сохранить изменения' }).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Профиль сохранён' }),
-  ).toBeVisible();
-});
-
-test('history paginates, bank search opens topics, logout clears the previous account', async ({
-  page,
-}) => {
+test('history paginates and bank search opens topics', async ({ page }) => {
   await backend(page);
   await page.goto('/progress');
   await page.getByRole('button', { name: 'Показать ещё' }).click();
@@ -324,22 +275,6 @@ test('history paginates, bank search opens topics, logout clears the previous ac
       .locator('.courses-topics')
       .getByText('Сравнение величин', { exact: true }),
   ).toBeVisible();
-  await page.goto('/settings');
-  await page.getByRole('button', { name: 'Выйти', exact: true }).click();
-  await expect(page).toHaveURL('/login');
-  await page.getByRole('button', { name: 'По почте', exact: true }).click();
-  await page
-    .getByRole('textbox', { name: 'Электронная почта' })
-    .fill('second@example.com');
-  await page.getByLabel('Пароль', { exact: true }).fill('example-password');
-  await page.getByRole('button', { name: 'Войти', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Продолжим учиться, Бек' }),
-  ).toBeVisible();
-  await expect(page.getByText('Первый пробник ещё впереди')).toBeVisible();
-  await expect(page.getByText('125 баллов · тренировочная оценка')).toHaveCount(
-    0,
-  );
 });
 
 test('history failure is not replaced by demo data; expired session closes platform', async ({

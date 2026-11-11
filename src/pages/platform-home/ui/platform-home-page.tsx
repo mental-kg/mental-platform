@@ -11,7 +11,6 @@ import {
   PlatformPractice,
 } from './platform-learning-pages';
 import { PlatformProgressPage } from './platform-progress-page';
-import { PlatformProfilePage } from './platform-profile-page';
 import './platform-workspace.css';
 
 import type { PlatformView } from '../model/view';
@@ -73,7 +72,6 @@ export function PlatformHomePage({
         />
       )}
       {data && view === 'progress' && <PlatformProgressPage />}
-      {data && view === 'settings' && <PlatformProfilePage />}
     </>
   );
 }

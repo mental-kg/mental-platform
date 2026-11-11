@@ -10,6 +10,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { AccountPreview } from '@/entities/account-preview';
+import type { Session } from '@/entities/session';
 import './preview-progress.css';
 
 const numberFormat = new Intl.NumberFormat('ru-RU');
@@ -146,8 +147,15 @@ function LessonHistory({ recent }: { recent: AccountPreview['recent'] }) {
   );
 }
 
-export function PreviewProgressPage({ data }: { data: AccountPreview }) {
+export function PreviewProgressPage({
+  data,
+  session,
+}: {
+  data: AccountPreview;
+  session: Session;
+}) {
   const [tab, setTab] = useState<'overview' | 'history'>('overview');
+  const profileName = session.name ?? 'Имя не указано';
   const maxMinutes = Math.max(1, ...data.activity.map((day) => day.minutes));
   const bestSkill = [...data.skills].sort((a, b) => b.value - a.value)[0];
   const gainedSkills = data.skills.filter(
@@ -228,17 +236,19 @@ export function PreviewProgressPage({ data }: { data: AccountPreview }) {
             >
               <div className="ap-progress__identity-heading">
                 <span className="ap-progress__avatar" aria-hidden="true">
-                  {data.profile.name.trim().charAt(0).toUpperCase()}
+                  {profileName.trim().charAt(0).toUpperCase()}
                 </span>
                 <div className="ap-progress__person">
-                  <strong>{data.profile.name}</strong>
+                  <strong>{profileName}</strong>
                   <span>
-                    {data.profile.grade} класс · {data.profile.city}
+                    {session.grade === null
+                      ? 'Класс не указан'
+                      : `${String(session.grade)} класс`}
                   </span>
                 </div>
                 <div className="ap-progress__score">
                   <strong>{numberFormat.format(data.stats.score)}</strong>
-                  <span>баллов</span>
+                  <span>баллов · демо</span>
                 </div>
               </div>
               <div className="ap-progress__section-heading">
@@ -277,9 +287,6 @@ export function PreviewProgressPage({ data }: { data: AccountPreview }) {
                   Навыки появятся после первых занятий.
                 </p>
               )}
-              <Link to="/profile" className="ap-progress__profile-link">
-                Открыть профиль <ArrowRight size={16} aria-hidden="true" />
-              </Link>
             </section>
 
             <section

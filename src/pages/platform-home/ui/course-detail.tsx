@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  ChevronRight,
   FolderOpen,
   GraduationCap,
   History,
@@ -332,9 +331,6 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
           </ul>
           <Link to="/progress" className="ui-button ui-button-outline">
             Открыть мой прогресс <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <Link to="/settings" className="course-detail__profile-link">
-            Настроить цель <ChevronRight size={15} aria-hidden="true" />
           </Link>
         </section>
       </aside>

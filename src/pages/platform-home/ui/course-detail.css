@@ -272,15 +272,6 @@
 .course-detail__preparation li svg {
   flex-shrink: 0;
 }
-.course-detail__profile-link {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  margin-top: 10px;
-  font-size: 13px;
-}
 @media (min-width: 1101px) and (max-width: 1300px) {
   .course-detail {
     grid-template-columns: minmax(0, 1fr) 300px;
@@ -339,8 +330,7 @@
   .course-detail__rail {
     grid-template-columns: minmax(0, 1fr);
   }
-  .course-detail__read-more,
-  .course-detail__profile-link {
+  .course-detail__read-more {
     min-height: 44px;
   }
 }

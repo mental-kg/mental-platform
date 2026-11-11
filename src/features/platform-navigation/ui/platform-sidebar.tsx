@@ -4,35 +4,23 @@ import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Bookmark,
-  Trophy,
   ChartNoAxesCombined,
   ClipboardList,
   GraduationCap,
   House,
   Menu,
   Settings,
-  UserRound,
+  Trophy,
   Target,
   X,
 } from 'lucide-react';
-import { env } from '@/shared/config';
 import { brandLogo } from '@/shared/branding';
 import './platform-sidebar.css';
 
 const homeLinks = [
   { label: 'Главная', to: '/', Icon: House, group: '' },
-  {
-    label: 'Сохранённые',
-    to: env.accountPreview ? '/saved' : null,
-    Icon: Bookmark,
-    group: '',
-  },
-  {
-    label: 'Рейтинг',
-    to: env.accountPreview ? '/ranking' : null,
-    Icon: Trophy,
-    group: '',
-  },
+  { label: 'Сохранённые', to: null, Icon: Bookmark, group: '' },
+  { label: 'Рейтинг', to: null, Icon: Trophy, group: '' },
   {
     label: 'Мой план',
     to: '/homework',
@@ -48,8 +36,7 @@ const homeLinks = [
     Icon: ChartNoAxesCombined,
     group: 'Личный кабинет',
   },
-  { label: 'Профиль', to: '/profile', Icon: UserRound, group: '' },
-  { label: 'Настройки', to: '/settings', Icon: Settings, group: '' },
+  { label: 'Настройки', to: null, Icon: Settings, group: '' },
 ] as const;
 
 function SidebarContent({
