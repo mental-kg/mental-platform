@@ -11,6 +11,11 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', {
   month: 'short',
   timeZone: 'UTC',
 });
+const completedDateFormat = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Asia/Bishkek',
+});
 function dateLabel(date: string) {
   return dateFormat.format(new Date(`${date.slice(0, 10)}T00:00:00Z`));
 }
@@ -111,7 +116,8 @@ export function AccountLearningProgress() {
                 <div>
                   <strong>{item.title}</strong>
                   <span>
-                    {dateLabel(item.completedAt)} · {item.minutes} мин
+                    {completedDateFormat.format(new Date(item.completedAt))} ·{' '}
+                    {item.minutes} мин
                   </span>
                 </div>
                 <span>
