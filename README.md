@@ -43,7 +43,7 @@ pnpm dev
 | `pnpm test`               | Vitest + Testing Library + fake-indexeddb                                                   |
 | `pnpm test:e2e`           | Playwright Chromium: desktop и Pixel 7 viewport                                             |
 
-Перед первым E2E запуском: `pnpm exec playwright install chromium`. В CI Linux используйте `pnpm exec playwright install --with-deps chromium`. Playwright поднимает dev server на 4173 с MSW; не используйте этот порт для сервера с другими настройками. Трассы ошибок: `test-results/`.
+Перед первым локальным E2E запуском: `pnpm exec playwright install chromium`. В CI E2E выполняются в официальном контейнере Playwright версии из `pnpm-lock.yaml`, где Chromium и системные библиотеки уже установлены. Playwright поднимает dev server на 4173 с MSW; не используйте этот порт для сервера с другими настройками. Трассы ошибок: `test-results/`.
 
 ## Пример видеоурока
 
