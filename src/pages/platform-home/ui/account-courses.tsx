@@ -9,6 +9,7 @@ import { errorMessage } from '@/shared/api';
 import {
   courseCategories,
   courseDirections,
+  publishedSubjectDirections,
   questionCountLabel,
   type CourseCategory,
   type CourseDirection,
@@ -40,7 +41,11 @@ function CourseCard({
           <img src={direction.image} width="240" height="180" alt="" />
         </div>
         <div className="courses-card__body">
-          <span className="courses-card__kind">Раздел ОРТ</span>
+          <span className="courses-card__kind">
+            {direction.examKind === 'subject'
+              ? 'Предметный раздел'
+              : 'Раздел ОРТ'}
+          </span>
           <h2>{direction.title}</h2>
           <span className="courses-card__category">{category}</span>
           <p>{direction.description}</p>
@@ -72,14 +77,17 @@ export function AccountCourses({ section }: { section?: string }) {
       (item) =>
         !courseDirections.some((direction) => direction.id === item.section),
     )
-    .map((item) => ({
-      id: item.section,
-      title: sectionLabels[item.section] ?? item.section,
-      description:
-        'Посмотрите опубликованные темы этого раздела банка заданий ОРТ.',
-      category: 'other',
-      image: emptyBookIllustration,
-    }));
+    .map(
+      (item) =>
+        publishedSubjectDirections[item.section] ?? {
+          id: item.section,
+          title: sectionLabels[item.section] ?? item.section,
+          description:
+            'Посмотрите опубликованные темы этого раздела банка заданий ОРТ.',
+          category: 'other',
+          image: emptyBookIllustration,
+        },
+    );
   const directions = [...courseDirections, ...extras];
   const getCount = (id: string) =>
     sections.isSuccess
@@ -89,12 +97,20 @@ export function AccountCourses({ section }: { section?: string }) {
   if (section && selected)
     return (
       <div className="account-courses">
+        <p className="courses-demo-note">
+          Демо каталога: полные курсы пока не подключены. Темы и задания
+          загружаются из банка ОРТ.
+        </p>
         <CourseDetail key={selected.id} direction={selected} />
       </div>
     );
   if (section && sections.isSuccess && !selected)
     return (
       <div className="account-courses">
+        <p className="courses-demo-note">
+          Демо каталога: полные курсы пока не подключены. Темы и задания
+          загружаются из банка ОРТ.
+        </p>
         <Link className="courses-back" to="/assignments">
           <ArrowLeft size={18} aria-hidden="true" /> Все направления
         </Link>
@@ -116,10 +132,15 @@ export function AccountCourses({ section }: { section?: string }) {
   };
   return (
     <div className="account-courses">
+      <p className="courses-demo-note">
+        Демо каталога: полные курсы пока не подключены. Темы и задания
+        загружаются из банка ОРТ.
+      </p>
       <header className="courses-heading">
         <h1>Курсы</h1>
         <p>
-          Выберите направление подготовки к ОРТ и познакомьтесь с его темами.
+          Выберите раздел основного ОРТ или предметного теста и посмотрите
+          опубликованные темы.
         </p>
       </header>
       <div className="courses-toolbar">
@@ -129,7 +150,11 @@ export function AccountCourses({ section }: { section?: string }) {
           aria-label="Направления подготовки"
         >
           {courseCategories
-            .filter((item) => item.id !== 'other' || extras.length > 0)
+            .filter(
+              (item) =>
+                item.id === 'all' ||
+                directions.some((direction) => direction.category === item.id),
+            )
             .map((item) => (
               <button
                 key={item.id}

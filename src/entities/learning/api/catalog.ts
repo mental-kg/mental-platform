@@ -42,6 +42,10 @@ export function bankTopicsOptions(section: string) {
 export const sectionLabels: Record<string, string> = {
   math_compare: 'Математика · сравнение величин',
   math_choice: 'Математика · задачи',
+  math_subject: 'Предметная математика',
+  physics: 'Физика',
+  chemistry: 'Химия',
+  biology: 'Биология',
   verbal: 'Аналогии и дополнение предложений',
   reading: 'Чтение и понимание',
   grammar: 'Практическая грамматика',

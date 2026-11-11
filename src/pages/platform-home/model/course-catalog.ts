@@ -4,6 +4,7 @@ import {
   courseBalanceIllustration,
   courseReadingIllustration,
   courseGrammarIllustration,
+  emptyBookIllustration,
 } from '@/shared/illustrations';
 
 export const courseCategories = [
@@ -11,6 +12,7 @@ export const courseCategories = [
   { id: 'math', label: 'Математика' },
   { id: 'language', label: 'Русский язык' },
   { id: 'logic', label: 'Логика' },
+  { id: 'science', label: 'Естественные науки' },
   { id: 'other', label: 'Другие' },
 ] as const;
 export type CourseCategory = (typeof courseCategories)[number]['id'];
@@ -20,6 +22,7 @@ export type CourseDirection = {
   description: string;
   category: Exclude<CourseCategory, 'all'>;
   image: string;
+  examKind?: 'subject';
 };
 // Editorial ORT directions. Publication and question counts come from the bank API.
 export const courseDirections: CourseDirection[] = [
@@ -64,6 +67,42 @@ export const courseDirections: CourseDirection[] = [
     image: courseBalanceIllustration,
   },
 ];
+
+// These sections appear only when the bank API reports them as published.
+export const publishedSubjectDirections: Record<string, CourseDirection> = {
+  math_subject: {
+    id: 'math_subject',
+    title: 'Предметная математика',
+    description: 'Опубликованные темы предметного теста по математике.',
+    category: 'math',
+    image: emptyBookIllustration,
+    examKind: 'subject',
+  },
+  physics: {
+    id: 'physics',
+    title: 'Физика',
+    description: 'Опубликованные темы предметного теста по физике.',
+    category: 'science',
+    image: emptyBookIllustration,
+    examKind: 'subject',
+  },
+  chemistry: {
+    id: 'chemistry',
+    title: 'Химия',
+    description: 'Опубликованные темы предметного теста по химии.',
+    category: 'science',
+    image: emptyBookIllustration,
+    examKind: 'subject',
+  },
+  biology: {
+    id: 'biology',
+    title: 'Биология',
+    description: 'Опубликованные темы предметного теста по биологии.',
+    category: 'science',
+    image: emptyBookIllustration,
+    examKind: 'subject',
+  },
+};
 
 export function questionCountLabel(count: number) {
   const lastTwo = count % 100;

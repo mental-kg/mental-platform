@@ -1,7 +1,7 @@
 import { z } from 'zod';
 const schema = z.object({
   VITE_ENABLE_ACCOUNT_PREVIEW: z.enum(['true', 'false']).default('true'),
-  VITE_ENABLE_STUDY_PLAN_PREVIEW: z.enum(['true', 'false']).default('true'),
+  VITE_ENABLE_STUDY_PLAN_MOCKS: z.enum(['true', 'false']).default('false'),
   VITE_ENABLE_COURSE_PREVIEW: z.enum(['true', 'false']).default('true'),
   VITE_API_URL: z
     .string()
@@ -44,9 +44,8 @@ export const routerBasepath = demo ? '/demo' : '/';
 export const env = {
   accountPreview:
     import.meta.env.DEV && parsed.data.VITE_ENABLE_ACCOUNT_PREVIEW === 'true',
-  studyPlanPreview:
-    import.meta.env.DEV &&
-    parsed.data.VITE_ENABLE_STUDY_PLAN_PREVIEW === 'true',
+  studyPlanMocks:
+    mockable && (demo || parsed.data.VITE_ENABLE_STUDY_PLAN_MOCKS === 'true'),
   coursePreview:
     import.meta.env.DEV && parsed.data.VITE_ENABLE_COURSE_PREVIEW === 'true',
   apiUrl: demo ? '/api' : parsed.data.VITE_API_URL.replace(/\/$/, ''),

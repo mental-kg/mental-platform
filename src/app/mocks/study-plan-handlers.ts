@@ -90,7 +90,7 @@ async function transact(input?: z.infer<typeof planSubmissionSchema>) {
     : run();
 }
 export const studyPlanHandlers = [
-  http.post('/__study-plan/check', async ({ request }) => {
+  http.post('/auth-api/study-plan/check', async ({ request }) => {
     const parsed = planCheckSchema.safeParse(
       await request.json().catch(() => null),
     );
@@ -108,11 +108,11 @@ export const studyPlanHandlers = [
       explanation: planKeys[questionId]?.explanation ?? '',
     });
   }),
-  http.get('/__study-plan', async () => {
+  http.get('/auth-api/study-plan', async () => {
     await delay(120);
     return transact();
   }),
-  http.post('/__study-plan', async ({ request }) => {
+  http.post('/auth-api/study-plan', async ({ request }) => {
     const parsed = planSubmissionSchema.safeParse(
       await request.json().catch(() => null),
     );

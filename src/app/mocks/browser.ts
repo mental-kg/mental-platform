@@ -7,6 +7,7 @@ import { env } from '@/shared/config';
 import { courseLessonHandlers } from './course-lesson-handlers';
 import { studyPlanHandlers } from './study-plan-handlers';
 import { accountPreviewHandlers } from './account-preview-handlers';
+import { registrationHandlers } from './registration-handlers';
 let starting: Promise<void> | undefined;
 export function startMocks() {
   starting ??= initializeMocks().catch((error: unknown) => {
@@ -24,10 +25,12 @@ async function initializeMocks() {
     document.cookie = `mental_demo_session=${crypto.randomUUID()}; SameSite=Lax; Path=/`;
   const worker = setupWorker(
     ...(env.accountPreview ? accountPreviewHandlers : []),
-    ...(env.studyPlanPreview ? studyPlanHandlers : []),
+    ...(env.studyPlanMocks ? studyPlanHandlers : []),
     ...(env.coursePreview ? courseLessonHandlers : []),
     ...(env.mocks ? handlers : []),
-    ...(env.authMocks ? [...authHandlers, ...platformHandlers] : []),
+    ...(env.authMocks
+      ? [...authHandlers, ...registrationHandlers, ...platformHandlers]
+      : []),
     ...(env.diagnosticMocks ? diagnosticHandlers : []),
   );
   await worker.start({

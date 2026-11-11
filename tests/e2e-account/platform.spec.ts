@@ -87,6 +87,12 @@ async function backend(page: Page) {
       await route.fulfill({ json: { attempt: activeAttempt } });
       return;
     }
+    if (path === '/study-plan' && req.method() === 'GET') {
+      await route.fulfill({
+        json: { revision: 0, today: '2026-11-11', units: [], tasks: [] },
+      });
+      return;
+    }
     if (path === '/mock-exam/attempts') {
       if (historyFail) {
         await route.fulfill({
@@ -136,6 +142,12 @@ async function backend(page: Page) {
         await route.fulfill({
           status: 503,
           json: { error: { code: 'SERVICE_BUSY' } },
+        });
+        return;
+      }
+      if (url.searchParams.get('section') === 'physics') {
+        await route.fulfill({
+          json: [{ section: 'physics', topic: 'Механика', count: 80 }],
         });
         return;
       }
@@ -224,6 +236,14 @@ test('account uses server identity and history, with a shared responsive layout'
   ]) {
     await page.goto(path);
     await expect(page.locator('#platform-main h1')).toBeVisible();
+    if (path === '/homework') {
+      await expect(
+        page.getByRole('heading', { name: 'Мой план', exact: true }),
+      ).toBeVisible();
+      expect(
+        api.requests.some((request) => request.path === '/study-plan'),
+      ).toBe(true);
+    }
     await expect(
       page.locator('.platform-topbar__profile .ui-avatar'),
     ).toHaveAttribute('aria-label', 'Алия Тестовая');
@@ -522,10 +542,40 @@ test('catalogue API failure never becomes zero and unknown published sections re
   api.setBankFail(false);
   api.setBankSections([
     { section: 'math_compare', subject: 'math', count: 12 },
+    { section: 'math_subject', subject: 'math', count: 1319 },
+    { section: 'physics', subject: 'physics', count: 3258 },
+    { section: 'chemistry', subject: 'chemistry', count: 1624 },
+    { section: 'biology', subject: 'biology', count: 762 },
     { section: 'new_section', subject: 'new', count: 5 },
   ]);
   await page.getByRole('button', { name: 'Повторить' }).click();
-  await expect(page.locator('.courses-card')).toHaveCount(6);
+  await expect(page.locator('.courses-card')).toHaveCount(10);
+  await page
+    .getByRole('group', { name: 'Направления подготовки' })
+    .getByRole('button', { name: 'Естественные науки' })
+    .click();
+  await expect(page.locator('.courses-card')).toHaveCount(3);
+  await expect(page.locator('.courses-card')).toContainText([
+    'Физика',
+    'Химия',
+    'Биология',
+  ]);
+  await page.getByRole('link', { name: 'Открыть направление: Физика' }).click();
+  await expect(page.locator('.courses-topics li')).toContainText('Механика');
+  await expect(
+    page.getByRole('link', { name: 'Перейти к пробникам' }),
+  ).toHaveCount(0);
+  await page.goBack();
+  await page
+    .getByRole('group', { name: 'Направления подготовки' })
+    .getByRole('button', { name: 'Математика' })
+    .click();
+  await expect(page.locator('.courses-card')).toHaveCount(3);
+  await expect(
+    page.getByRole('link', {
+      name: 'Открыть направление: Предметная математика',
+    }),
+  ).toBeVisible();
   await page
     .getByRole('group', { name: 'Направления подготовки' })
     .getByRole('button', { name: 'Другие', exact: true })

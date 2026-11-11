@@ -33,10 +33,13 @@
   overflow-wrap: break-word;
 }
 .ap-demo-note {
-  margin: 32px 0 8px;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   color: var(--muted-foreground);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.5;
 }
 @media (max-width: 600px) {
   .account-preview {
@@ -44,8 +47,5 @@
   }
   .account-preview h1 {
     font-size: 28px;
-  }
-  .ap-demo-note {
-    font-size: 11px;
   }
 }

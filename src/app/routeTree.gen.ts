@@ -18,6 +18,7 @@ import { Route as HomeworkRouteImport } from './routes/homework'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as PublicProbnikiRouteImport } from './routes/_public.probniki'
 import { Route as CoursesLessonPreviewRouteImport } from './routes/courses.lesson-preview'
 import { Route as PublicExamsExamIdRouteImport } from './routes/_public.exams.$examId'
@@ -75,6 +76,11 @@ const PracticeRoute = PracticeRouteImport.update({
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicProbnikiRoute = PublicProbnikiRouteImport.update({
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
+  '/register': typeof RegisterRoute
   '/probniki': typeof PublicProbnikiRoute
   '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
   '/exams/$examId': typeof PublicExamsExamIdRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
+  '/register': typeof RegisterRoute
   '/probniki': typeof PublicProbnikiRoute
   '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
   '/exams/$examId': typeof PublicExamsExamIdRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
+  '/register': typeof RegisterRoute
   '/_public/probniki': typeof PublicProbnikiRoute
   '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
   '/_public/exams/$examId': typeof PublicExamsExamIdRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/practice'
     | '/progress'
+    | '/register'
     | '/probniki'
     | '/courses/lesson-preview'
     | '/exams/$examId'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/practice'
     | '/progress'
+    | '/register'
     | '/probniki'
     | '/courses/lesson-preview'
     | '/exams/$examId'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/practice'
     | '/progress'
+    | '/register'
     | '/_public/probniki'
     | '/courses/lesson-preview'
     | '/_public/exams/$examId'
@@ -311,6 +323,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PracticeRoute: typeof PracticeRoute
   ProgressRoute: typeof ProgressRoute
+  RegisterRoute: typeof RegisterRoute
   CoursesLessonPreviewRoute: typeof CoursesLessonPreviewRoute
 }
 
@@ -377,6 +390,13 @@ declare module '@tanstack/react-router' {
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public/probniki': {
@@ -525,6 +545,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PracticeRoute: PracticeRoute,
   ProgressRoute: ProgressRoute,
+  RegisterRoute: RegisterRoute,
   CoursesLessonPreviewRoute: CoursesLessonPreviewRoute,
 }
 export const routeTree = rootRouteImport

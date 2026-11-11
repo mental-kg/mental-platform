@@ -4,7 +4,7 @@
 
 ## Отдельный «Мой план» — 11.11.2026
 
-В development `/homework` теперь использует [новый учебный план](study-plan.md), если `VITE_ENABLE_STUDY_PLAN_PREVIEW` не равен `false` и старый `learningDemo` выключен. Обзор, дорожка, таблица, цели на день/неделю/тему, теория и упражнения используют отдельный revisioned mock progress. Композиция по предоставленным Khan Academy reimagined референсам ограничена этой страницей; Mental palette/font и общая оболочка сохранены. Авторизация остаётся настоящей, production сохраняет недоступное обучение. Описанный ниже старый учебный стенд и его `/homework` работают при одновременном включении трёх флагов `VITE_ENABLE_LEARNING_DEMO`, `VITE_ENABLE_AUTH_MOCKS`, `VITE_ENABLE_MOCKS` и не заменены новым планом.
+`/homework` использует [учебный план](study-plan.md) в production и development, если старый `learningDemo` выключен. Обзор, дорожка, таблица, цели на день/неделю/тему, теория и упражнения получают данные аккаунта из API. Локальная версия с MSW включается только явным `VITE_ENABLE_STUDY_PLAN_MOCKS=true` в development/tests. Композиция по предоставленным Khan Academy reimagined референсам ограничена этой страницей; Mental palette/font и общая оболочка сохранены. Старый учебный стенд и его `/homework` работают при одновременном включении трёх флагов `VITE_ENABLE_LEARNING_DEMO`, `VITE_ENABLE_AUTH_MOCKS`, `VITE_ENABLE_MOCKS`.
 
 ## Прежний учебный стенд
 

@@ -15,14 +15,13 @@ import {
   type StudyPlan,
 } from '../model/schema';
 
-const key = ['study-plan-preview'] as const;
-const transport = { baseUrl: '/__study-plan', requestedWith: false };
+const key = ['study-plan'] as const;
+const transport = { baseUrl: env.authApiUrl, requestedWith: false };
 export function studyPlanOptions() {
   return queryOptions({
     queryKey: key,
-    enabled: env.studyPlanPreview,
     queryFn: ({ signal }) =>
-      request('', studyPlanSchema, { ...transport, signal }),
+      request('/study-plan', studyPlanSchema, { ...transport, signal }),
     staleTime: 0,
     retry: false,
   });
@@ -31,7 +30,7 @@ export function useSubmitPlanTask() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: PlanSubmission) =>
-      request('', planResultSchema, {
+      request('/study-plan', planResultSchema, {
         ...transport,
         method: 'POST',
         body: planSubmissionSchema.parse(input),
@@ -53,7 +52,7 @@ export function checkPlanAnswer(
   input: { taskId: string; questionId: string; answer: string },
   signal: AbortSignal,
 ) {
-  return request('/check', planFeedbackSchema, {
+  return request('/study-plan/check', planFeedbackSchema, {
     ...transport,
     method: 'POST',
     body: planCheckSchema.parse(input),
