@@ -21,6 +21,11 @@ export type {
 
 export { calendarDay, studyStreak, countLabel } from './model/activity';
 export {
+  learningProgressOptions,
+  learningHistoryOptions,
+} from './api/progress';
+export type { LearningProgress } from './model/progress-schema';
+export {
   bankSectionsOptions,
   bankTopicsOptions,
   sectionLabels,

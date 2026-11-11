@@ -25,14 +25,8 @@ import { Route as PublicExamsExamIdRouteImport } from './routes/_public.exams.$e
 import { Route as PublicOrtIndexRouteImport } from './routes/_public.ort.index'
 import { Route as PublicOrtReportDemoRouteImport } from './routes/_public.ort.report-demo'
 import { Route as PublicOrtStartRouteImport } from './routes/_public.ort.start'
-import { Route as PublicExamMathIndexRouteImport } from './routes/_public.exam.math.index'
-import { Route as PublicExamMathAttemptIdRouteImport } from './routes/_public.exam.math.$attemptId'
-import { Route as PublicExamOrtIndexRouteImport } from './routes/_public.exam.ort.index'
-import { Route as PublicExamOrtAttemptIdRouteImport } from './routes/_public.exam.ort.$attemptId'
 import { Route as PublicOrtExamAttemptIdRouteImport } from './routes/_public.ort.exam.$attemptId'
 import { Route as PublicOrtResultAttemptIdRouteImport } from './routes/_public.ort.result.$attemptId'
-import { Route as PublicExamMathAttemptIdResultRouteImport } from './routes/_public.exam.math.$attemptId_.result'
-import { Route as PublicExamOrtAttemptIdResultRouteImport } from './routes/_public.exam.ort.$attemptId_.result'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -113,26 +107,6 @@ const PublicOrtStartRoute = PublicOrtStartRouteImport.update({
   path: '/ort/start',
   getParentRoute: () => PublicRoute,
 } as any)
-const PublicExamMathIndexRoute = PublicExamMathIndexRouteImport.update({
-  id: '/exam/math/',
-  path: '/exam/math/',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicExamMathAttemptIdRoute = PublicExamMathAttemptIdRouteImport.update({
-  id: '/exam/math/$attemptId',
-  path: '/exam/math/$attemptId',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicExamOrtIndexRoute = PublicExamOrtIndexRouteImport.update({
-  id: '/exam/ort/',
-  path: '/exam/ort/',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicExamOrtAttemptIdRoute = PublicExamOrtAttemptIdRouteImport.update({
-  id: '/exam/ort/$attemptId',
-  path: '/exam/ort/$attemptId',
-  getParentRoute: () => PublicRoute,
-} as any)
 const PublicOrtExamAttemptIdRoute = PublicOrtExamAttemptIdRouteImport.update({
   id: '/ort/exam/$attemptId',
   path: '/ort/exam/$attemptId',
@@ -142,18 +116,6 @@ const PublicOrtResultAttemptIdRoute =
   PublicOrtResultAttemptIdRouteImport.update({
     id: '/ort/result/$attemptId',
     path: '/ort/result/$attemptId',
-    getParentRoute: () => PublicRoute,
-  } as any)
-const PublicExamMathAttemptIdResultRoute =
-  PublicExamMathAttemptIdResultRouteImport.update({
-    id: '/exam/math/$attemptId_/result',
-    path: '/exam/math/$attemptId/result',
-    getParentRoute: () => PublicRoute,
-  } as any)
-const PublicExamOrtAttemptIdResultRoute =
-  PublicExamOrtAttemptIdResultRouteImport.update({
-    id: '/exam/ort/$attemptId_/result',
-    path: '/exam/ort/$attemptId/result',
     getParentRoute: () => PublicRoute,
   } as any)
 
@@ -173,14 +135,8 @@ export interface FileRoutesByFullPath {
   '/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/ort/start': typeof PublicOrtStartRoute
   '/ort/': typeof PublicOrtIndexRoute
-  '/exam/math/$attemptId': typeof PublicExamMathAttemptIdRoute
-  '/exam/ort/$attemptId': typeof PublicExamOrtAttemptIdRoute
   '/ort/exam/$attemptId': typeof PublicOrtExamAttemptIdRoute
   '/ort/result/$attemptId': typeof PublicOrtResultAttemptIdRoute
-  '/exam/math/': typeof PublicExamMathIndexRoute
-  '/exam/ort/': typeof PublicExamOrtIndexRoute
-  '/exam/math/$attemptId/result': typeof PublicExamMathAttemptIdResultRoute
-  '/exam/ort/$attemptId/result': typeof PublicExamOrtAttemptIdResultRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -198,14 +154,8 @@ export interface FileRoutesByTo {
   '/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/ort/start': typeof PublicOrtStartRoute
   '/ort': typeof PublicOrtIndexRoute
-  '/exam/math/$attemptId': typeof PublicExamMathAttemptIdRoute
-  '/exam/ort/$attemptId': typeof PublicExamOrtAttemptIdRoute
   '/ort/exam/$attemptId': typeof PublicOrtExamAttemptIdRoute
   '/ort/result/$attemptId': typeof PublicOrtResultAttemptIdRoute
-  '/exam/math': typeof PublicExamMathIndexRoute
-  '/exam/ort': typeof PublicExamOrtIndexRoute
-  '/exam/math/$attemptId/result': typeof PublicExamMathAttemptIdResultRoute
-  '/exam/ort/$attemptId/result': typeof PublicExamOrtAttemptIdResultRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -225,14 +175,8 @@ export interface FileRoutesById {
   '/_public/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/_public/ort/start': typeof PublicOrtStartRoute
   '/_public/ort/': typeof PublicOrtIndexRoute
-  '/_public/exam/math/$attemptId': typeof PublicExamMathAttemptIdRoute
-  '/_public/exam/ort/$attemptId': typeof PublicExamOrtAttemptIdRoute
   '/_public/ort/exam/$attemptId': typeof PublicOrtExamAttemptIdRoute
   '/_public/ort/result/$attemptId': typeof PublicOrtResultAttemptIdRoute
-  '/_public/exam/math/': typeof PublicExamMathIndexRoute
-  '/_public/exam/ort/': typeof PublicExamOrtIndexRoute
-  '/_public/exam/math/$attemptId_/result': typeof PublicExamMathAttemptIdResultRoute
-  '/_public/exam/ort/$attemptId_/result': typeof PublicExamOrtAttemptIdResultRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -252,14 +196,8 @@ export interface FileRouteTypes {
     | '/ort/report-demo'
     | '/ort/start'
     | '/ort/'
-    | '/exam/math/$attemptId'
-    | '/exam/ort/$attemptId'
     | '/ort/exam/$attemptId'
     | '/ort/result/$attemptId'
-    | '/exam/math/'
-    | '/exam/ort/'
-    | '/exam/math/$attemptId/result'
-    | '/exam/ort/$attemptId/result'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -277,14 +215,8 @@ export interface FileRouteTypes {
     | '/ort/report-demo'
     | '/ort/start'
     | '/ort'
-    | '/exam/math/$attemptId'
-    | '/exam/ort/$attemptId'
     | '/ort/exam/$attemptId'
     | '/ort/result/$attemptId'
-    | '/exam/math'
-    | '/exam/ort'
-    | '/exam/math/$attemptId/result'
-    | '/exam/ort/$attemptId/result'
   id:
     | '__root__'
     | '/'
@@ -303,14 +235,8 @@ export interface FileRouteTypes {
     | '/_public/ort/report-demo'
     | '/_public/ort/start'
     | '/_public/ort/'
-    | '/_public/exam/math/$attemptId'
-    | '/_public/exam/ort/$attemptId'
     | '/_public/ort/exam/$attemptId'
     | '/_public/ort/result/$attemptId'
-    | '/_public/exam/math/'
-    | '/_public/exam/ort/'
-    | '/_public/exam/math/$attemptId_/result'
-    | '/_public/exam/ort/$attemptId_/result'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -441,34 +367,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicOrtStartRouteImport
       parentRoute: typeof PublicRoute
     }
-    '/_public/exam/math/': {
-      id: '/_public/exam/math/'
-      path: '/exam/math'
-      fullPath: '/exam/math/'
-      preLoaderRoute: typeof PublicExamMathIndexRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/exam/math/$attemptId': {
-      id: '/_public/exam/math/$attemptId'
-      path: '/exam/math/$attemptId'
-      fullPath: '/exam/math/$attemptId'
-      preLoaderRoute: typeof PublicExamMathAttemptIdRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/exam/ort/': {
-      id: '/_public/exam/ort/'
-      path: '/exam/ort'
-      fullPath: '/exam/ort/'
-      preLoaderRoute: typeof PublicExamOrtIndexRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/exam/ort/$attemptId': {
-      id: '/_public/exam/ort/$attemptId'
-      path: '/exam/ort/$attemptId'
-      fullPath: '/exam/ort/$attemptId'
-      preLoaderRoute: typeof PublicExamOrtAttemptIdRouteImport
-      parentRoute: typeof PublicRoute
-    }
     '/_public/ort/exam/$attemptId': {
       id: '/_public/ort/exam/$attemptId'
       path: '/ort/exam/$attemptId'
@@ -483,20 +381,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicOrtResultAttemptIdRouteImport
       parentRoute: typeof PublicRoute
     }
-    '/_public/exam/math/$attemptId_/result': {
-      id: '/_public/exam/math/$attemptId_/result'
-      path: '/exam/math/$attemptId/result'
-      fullPath: '/exam/math/$attemptId/result'
-      preLoaderRoute: typeof PublicExamMathAttemptIdResultRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/exam/ort/$attemptId_/result': {
-      id: '/_public/exam/ort/$attemptId_/result'
-      path: '/exam/ort/$attemptId/result'
-      fullPath: '/exam/ort/$attemptId/result'
-      preLoaderRoute: typeof PublicExamOrtAttemptIdResultRouteImport
-      parentRoute: typeof PublicRoute
-    }
   }
 }
 
@@ -506,14 +390,8 @@ interface PublicRouteChildren {
   PublicOrtReportDemoRoute: typeof PublicOrtReportDemoRoute
   PublicOrtStartRoute: typeof PublicOrtStartRoute
   PublicOrtIndexRoute: typeof PublicOrtIndexRoute
-  PublicExamMathAttemptIdRoute: typeof PublicExamMathAttemptIdRoute
-  PublicExamOrtAttemptIdRoute: typeof PublicExamOrtAttemptIdRoute
   PublicOrtExamAttemptIdRoute: typeof PublicOrtExamAttemptIdRoute
   PublicOrtResultAttemptIdRoute: typeof PublicOrtResultAttemptIdRoute
-  PublicExamMathIndexRoute: typeof PublicExamMathIndexRoute
-  PublicExamOrtIndexRoute: typeof PublicExamOrtIndexRoute
-  PublicExamMathAttemptIdResultRoute: typeof PublicExamMathAttemptIdResultRoute
-  PublicExamOrtAttemptIdResultRoute: typeof PublicExamOrtAttemptIdResultRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
@@ -522,14 +400,8 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicOrtReportDemoRoute: PublicOrtReportDemoRoute,
   PublicOrtStartRoute: PublicOrtStartRoute,
   PublicOrtIndexRoute: PublicOrtIndexRoute,
-  PublicExamMathAttemptIdRoute: PublicExamMathAttemptIdRoute,
-  PublicExamOrtAttemptIdRoute: PublicExamOrtAttemptIdRoute,
   PublicOrtExamAttemptIdRoute: PublicOrtExamAttemptIdRoute,
   PublicOrtResultAttemptIdRoute: PublicOrtResultAttemptIdRoute,
-  PublicExamMathIndexRoute: PublicExamMathIndexRoute,
-  PublicExamOrtIndexRoute: PublicExamOrtIndexRoute,
-  PublicExamMathAttemptIdResultRoute: PublicExamMathAttemptIdResultRoute,
-  PublicExamOrtAttemptIdResultRoute: PublicExamOrtAttemptIdResultRoute,
 }
 
 const PublicRouteWithChildren =

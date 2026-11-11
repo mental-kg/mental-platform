@@ -1,0 +1,145 @@
+.account-practice {
+  min-width: 0;
+}
+.account-practice__group {
+  margin-bottom: 36px;
+}
+.account-practice__group h2 {
+  font-size: 21px;
+  margin-bottom: 18px;
+}
+.account-practice__sets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.account-practice__set,
+.account-practice__question,
+.account-practice__result {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.account-practice__set h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.account-practice__set p {
+  margin: 12px 0 18px;
+  color: var(--muted-foreground);
+}
+.account-practice__meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.account-practice__unavailable {
+  font-size: 14px;
+}
+.account-practice__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  border: 0;
+  background: none;
+  color: var(--selection-text);
+  font: inherit;
+  cursor: pointer;
+}
+.account-practice__question {
+  max-width: 760px;
+}
+.account-practice__topic {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.account-practice__question h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.account-practice__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.account-practice__columns > div {
+  padding: 16px;
+  background: var(--muted);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.account-practice__question fieldset {
+  border: 0;
+  padding: 0;
+  margin-top: 22px;
+}
+.account-practice__question legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.account-practice__option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.account-practice__option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+.account-practice__option input {
+  margin-top: 4px;
+  accent-color: var(--primary);
+}
+.account-practice__review {
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  background: var(--muted);
+}
+.account-practice__review--correct {
+  background: var(--platform-primary-soft);
+}
+.account-practice__review p {
+  margin-top: 8px;
+}
+.account-practice__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.account-practice__error {
+  color: var(--destructive);
+  margin-top: 16px;
+}
+.account-practice__result strong {
+  display: block;
+  font-size: 40px;
+  font-weight: 600;
+}
+.account-practice__result p {
+  margin: 8px 0 22px;
+  color: var(--muted-foreground);
+}
+@media (max-width: 700px) {
+  .account-practice__sets,
+  .account-practice__columns {
+    grid-template-columns: 1fr;
+  }
+  .account-practice__set,
+  .account-practice__question,
+  .account-practice__result {
+    padding: 18px;
+  }
+}

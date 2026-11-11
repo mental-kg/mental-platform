@@ -8,6 +8,8 @@ import { courseLessonHandlers } from './course-lesson-handlers';
 import { studyPlanHandlers } from './study-plan-handlers';
 import { accountPreviewHandlers } from './account-preview-handlers';
 import { registrationHandlers } from './registration-handlers';
+import { goalsPracticeHandlers } from './goals-practice-handlers';
+import { learningProgressHandlers } from './learning-progress-handlers';
 let starting: Promise<void> | undefined;
 export function startMocks() {
   starting ??= initializeMocks().catch((error: unknown) => {
@@ -29,7 +31,13 @@ async function initializeMocks() {
     ...(env.coursePreview ? courseLessonHandlers : []),
     ...(env.mocks ? handlers : []),
     ...(env.authMocks
-      ? [...authHandlers, ...registrationHandlers, ...platformHandlers]
+      ? [
+          ...authHandlers,
+          ...registrationHandlers,
+          ...platformHandlers,
+          ...goalsPracticeHandlers,
+          ...learningProgressHandlers,
+        ]
       : []),
     ...(env.diagnosticMocks ? diagnosticHandlers : []),
   );

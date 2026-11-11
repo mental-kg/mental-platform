@@ -78,9 +78,9 @@ Web Lock ограничивает редактирование попытки о
 
 ## Routing и ошибки
 
-TanStack file routes в `src/app/routes`. Vite router plugin идёт **перед React plugin**, включён `autoCodeSplitting`. `routeTree.gen.ts` генерируется CLI/plugin, не редактируется вручную. Файл с `$attemptId_.result` использует соглашение non-nested route: результат не монтирует экран прохождения. URL остаётся `/exam/ort/:attemptId/result`. Navigation/params проверяются TypeScript.
+TanStack file routes в `src/app/routes`. Vite router plugin идёт **перед React plugin**, включён `autoCodeSplitting`. `routeTree.gen.ts` генерируется CLI/plugin, не редактируется вручную. Результат пробника доступен на `/ort/result/:attemptId`; удалённые `/exam/ort` и `/exam/math` не маршрутизируются. Navigation/params проверяются TypeScript.
 
-Root route рендерит только `Outlet` и задаёт обработку ошибок. Pathless layout `_public` объединяет каталог `/probniki`, `/ort`, `/exam/*` и `/exams/*` под собственной оболочкой `app/layout/public-exam-layout.tsx`. `/` перенаправляет на `/probniki` с replace; `/components` остаётся вне публичной оболочки. URL попыток и результатов, протокол API и локальное хранилище сохранены. Будущая платная платформа не должна наследовать `_public`: её layout и серверный контроль подписки подключаются отдельно. Необязательный `VITE_PLATFORM_URL` валидируется Zod и используется только как внешняя ссылка, без клиентской имитации доступа по подписке. Query errors отображаются локально, router boundary ловит ошибки страницы, React boundary защищает bootstrap. Глобальные `error` и `unhandledrejection` дают общий безопасный banner; сырые сообщения не показываются. Внешнего error-reporting endpoint пока нет.
+Root route рендерит `Outlet` и задаёт обработку ошибок. Pathless layout `_public` объединяет `/probniki`, `/ort` и `/exams/*` под оболочкой `app/layout/public-exam-layout.tsx`. Платформа использует отдельный layout с серверным контролем сессии. Query errors отображаются локально, router boundary ловит ошибки страницы, React boundary защищает bootstrap. Глобальные `error` и `unhandledrejection` дают безопасный banner без сырых сообщений.
 
 ## UI и performance
 

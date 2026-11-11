@@ -3,8 +3,10 @@ import { expect, test } from '@playwright/test';
 test('catalogue opens after the application service worker controls navigation', async ({
   page,
 }) => {
-  await page.goto('/exam/ort');
-  await expect(page.getByRole('checkbox')).toBeVisible();
+  await page.goto('/probniki');
+  await expect(
+    page.getByRole('heading', { name: 'С чего начать подготовку к ОРТ?' }),
+  ).toBeVisible();
   await page.goto('/components');
   await expect(
     page.getByRole('heading', { name: 'Компоненты mental' }),

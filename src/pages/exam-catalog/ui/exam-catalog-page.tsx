@@ -21,7 +21,7 @@ const exams = [
     title: 'Математика ОРТ',
     image: mathImage,
     meta: '30 заданий · 30 минут',
-    available: true,
+    available: false,
   },
   {
     id: 'kyrgyz',
@@ -97,10 +97,6 @@ export function ExamCatalogPage() {
           );
           return exam.id === 'ort' ? (
             <Link key={exam.id} to="/ort" className="exam-catalog-card">
-              {content}
-            </Link>
-          ) : exam.id === 'math' ? (
-            <Link key={exam.id} to="/exam/math" className="exam-catalog-card">
               {content}
             </Link>
           ) : (
