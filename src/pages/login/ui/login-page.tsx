@@ -37,6 +37,13 @@ export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
           <p className="auth-note">
             Войдите по телефону или почте и паролю вашего аккаунта.
           </p>
+          <Link
+            className="auth-catalog"
+            to="/register"
+            search={{ redirect: returnTo }}
+          >
+            Нет аккаунта? Зарегистрироваться <span aria-hidden="true">→</span>
+          </Link>
           <Link className="auth-catalog" to="/probniki">
             Попробовать экзамен без входа <span aria-hidden="true">→</span>
           </Link>

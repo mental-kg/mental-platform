@@ -11,7 +11,7 @@
 
 ## Выкладка (`.github/workflows/cd.yml`)
 
-Только вручную: **Actions → cd → Run workflow**, ветка `main`, галочка `deploy`. Без галочки workflow только собирает и сохраняет архив `app-dist`.
+После зелёного `ci` на push в `main` workflow `cd` автоматически собирает и выкатывает тот же коммит. Ручной запуск остаётся: **Actions → cd → Run workflow**, ветка `main`, галочка `deploy`. Без галочки workflow только собирает и сохраняет архив `app-dist`.
 
 Сборка берёт адреса из переменных репозитория (Settings → Variables), по умолчанию `https://api.mental.kg/api/v1`. Все `VITE_*` публичные, секреты туда не класть.
 
