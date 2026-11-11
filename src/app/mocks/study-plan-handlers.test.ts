@@ -30,7 +30,7 @@ afterAll(() => {
   server.close();
 });
 async function get() {
-  const response = await fetch(`${location.origin}/__study-plan`);
+  const response = await fetch(`${location.origin}/auth-api/study-plan`);
   expect(response.status).toBe(200);
   return studyPlanSchema.parse(await response.json());
 }
@@ -39,7 +39,7 @@ function post(
   taskId: string,
   answers: Record<string, string> = {},
 ) {
-  return fetch(`${location.origin}/__study-plan`, {
+  return fetch(`${location.origin}/auth-api/study-plan`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ revision, taskId, answers }),
@@ -114,7 +114,9 @@ it('does not acknowledge storage failure or erase corrupted progress', async () 
   write.mockRestore();
   expect(await get()).toEqual(initial);
   localStorage.setItem('mental-study-plan-preview:v1', 'broken');
-  expect((await fetch(`${location.origin}/__study-plan`)).status).toBe(503);
+  expect((await fetch(`${location.origin}/auth-api/study-plan`)).status).toBe(
+    503,
+  );
   expect(localStorage.getItem('mental-study-plan-preview:v1')).toBe('broken');
 });
 it('prioritizes overdue work and shares the same task IDs when filtering by subject', async () => {
@@ -138,7 +140,7 @@ it('checks one answer without changing progress, rejects foreign questions, and 
     initial.tasks.find((task) => task.kind === 'theory')?.theory,
   ).toHaveLength(3);
   const check = (questionId: string, answer: string) =>
-    fetch(`${location.origin}/__study-plan/check`, {
+    fetch(`${location.origin}/auth-api/study-plan/check`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -24,7 +24,7 @@ async function initializeMocks() {
     document.cookie = `mental_demo_session=${crypto.randomUUID()}; SameSite=Lax; Path=/`;
   const worker = setupWorker(
     ...(env.accountPreview ? accountPreviewHandlers : []),
-    ...(env.studyPlanPreview ? studyPlanHandlers : []),
+    ...(env.studyPlanMocks ? studyPlanHandlers : []),
     ...(env.coursePreview ? courseLessonHandlers : []),
     ...(env.mocks ? handlers : []),
     ...(env.authMocks ? [...authHandlers, ...platformHandlers] : []),

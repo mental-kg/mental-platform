@@ -89,12 +89,20 @@ export function AccountCourses({ section }: { section?: string }) {
   if (section && selected)
     return (
       <div className="account-courses">
+        <p className="courses-demo-note">
+          Демо каталога: полные курсы пока не подключены. Темы и задания
+          загружаются из банка ОРТ.
+        </p>
         <CourseDetail key={selected.id} direction={selected} />
       </div>
     );
   if (section && sections.isSuccess && !selected)
     return (
       <div className="account-courses">
+        <p className="courses-demo-note">
+          Демо каталога: полные курсы пока не подключены. Темы и задания
+          загружаются из банка ОРТ.
+        </p>
         <Link className="courses-back" to="/assignments">
           <ArrowLeft size={18} aria-hidden="true" /> Все направления
         </Link>
@@ -116,6 +124,10 @@ export function AccountCourses({ section }: { section?: string }) {
   };
   return (
     <div className="account-courses">
+      <p className="courses-demo-note">
+        Демо каталога: полные курсы пока не подключены. Темы и задания
+        загружаются из банка ОРТ.
+      </p>
       <header className="courses-heading">
         <h1>Курсы</h1>
         <p>

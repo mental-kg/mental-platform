@@ -9,6 +9,7 @@ import {
   type StudyPlan,
 } from '@/entities/study-plan';
 import { Button, Dropdown, LoadingState } from '@/shared/ui';
+import { errorMessage } from '@/shared/api';
 import { PlanIcon } from './plan-art';
 import { PlanOverview } from './plan-overview';
 import { PlanQueue } from './plan-queue';
@@ -41,10 +42,7 @@ export function StudyPlanPage({
       <div className="study-plan plan-empty">
         <PlanIcon name="flag" size={44} />
         <h1>Не удалось открыть план</h1>
-        <p role="alert">
-          Проверьте соединение и доступ к хранилищу браузера, затем попробуйте
-          ещё раз.
-        </p>
+        <p role="alert">{errorMessage(query.error)}</p>
         <Button onClick={() => void query.refetch()}>Попробовать снова</Button>
       </div>
     ) : (

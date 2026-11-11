@@ -87,6 +87,12 @@ async function backend(page: Page) {
       await route.fulfill({ json: { attempt: activeAttempt } });
       return;
     }
+    if (path === '/study-plan' && req.method() === 'GET') {
+      await route.fulfill({
+        json: { revision: 0, today: '2026-11-11', units: [], tasks: [] },
+      });
+      return;
+    }
     if (path === '/mock-exam/attempts') {
       if (historyFail) {
         await route.fulfill({
@@ -224,6 +230,14 @@ test('account uses server identity and history, with a shared responsive layout'
   ]) {
     await page.goto(path);
     await expect(page.locator('#platform-main h1')).toBeVisible();
+    if (path === '/homework') {
+      await expect(
+        page.getByRole('heading', { name: 'Мой план', exact: true }),
+      ).toBeVisible();
+      expect(
+        api.requests.some((request) => request.path === '/study-plan'),
+      ).toBe(true);
+    }
     await expect(
       page.locator('.platform-topbar__profile .ui-avatar'),
     ).toHaveAttribute('aria-label', 'Алия Тестовая');

@@ -12,7 +12,7 @@ export const Route = createFileRoute('/homework')({
     subject: z.string().max(100).optional().catch(undefined),
   }),
   beforeLoad: async () => {
-    if (import.meta.env.DEV && env.studyPlanPreview && !env.learningDemo) {
+    if (import.meta.env.DEV && env.studyPlanMocks && !env.learningDemo) {
       const { startMocks } = await import('../mocks/browser');
       await startMocks();
     }
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/homework')({
 
 function Page() {
   const { item, view, mission, subject } = Route.useSearch();
-  if (env.studyPlanPreview && !env.learningDemo)
+  if (!env.learningDemo)
     return (
       <StudyPlanPage
         {...(view ? { view } : {})}

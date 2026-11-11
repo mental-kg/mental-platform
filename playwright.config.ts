@@ -69,7 +69,7 @@ export default defineConfig({
         VITE_ENABLE_LEARNING_DEMO: 'false',
         VITE_ENABLE_AUTH_MOCKS: 'true',
         VITE_ENABLE_DIAGNOSTIC_MOCKS: 'false',
-        VITE_ENABLE_STUDY_PLAN_PREVIEW: 'true',
+        VITE_ENABLE_STUDY_PLAN_MOCKS: 'true',
         VITE_ENABLE_ACCOUNT_PREVIEW: 'true',
         VITE_AUTH_API_URL: '/auth-api',
       },
@@ -95,7 +95,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       env: {
         VITE_ENABLE_MOCKS: 'false',
-        VITE_ENABLE_STUDY_PLAN_PREVIEW: 'false',
+        VITE_ENABLE_STUDY_PLAN_MOCKS: 'false',
         VITE_ENABLE_ACCOUNT_PREVIEW: 'false',
         VITE_ENABLE_AUTH_MOCKS: 'false',
         VITE_ENABLE_DIAGNOSTIC_MOCKS: 'false',

@@ -29,11 +29,11 @@ export function AccountPreviewPage() {
   const data = query.data;
   return (
     <div className="account-preview">
-      <PreviewProgressPage data={data} session={session.data} />
       <p className="ap-demo-note">
         Имя и класс — из вашего аккаунта. Учебные показатели — демонстрационные
         данные.
       </p>
+      <PreviewProgressPage data={data} session={session.data} />
     </div>
   );
 }
