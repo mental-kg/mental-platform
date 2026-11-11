@@ -32,6 +32,7 @@ function topicCountLabel(count: number) {
 
 export function CourseDetail({ direction }: { direction: CourseDirection }) {
   const hasPreview = env.coursePreview && direction.id === 'math_choice';
+  const isSubject = direction.examKind === 'subject';
   const topics = useQuery(bankTopicsOptions(direction.id));
   const [expanded, setExpanded] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
@@ -159,7 +160,7 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
                 <FolderOpen size={20} aria-hidden="true" />
                 Направление
               </dt>
-              <dd>Подготовка к ОРТ</dd>
+              <dd>{isSubject ? 'Предметный тест ОРТ' : 'Основной ОРТ'}</dd>
             </div>
             <div>
               <dt>
@@ -177,7 +178,11 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
                 <ListChecks size={20} aria-hidden="true" />
                 Практика
               </dt>
-              <dd>В пробниках ОРТ</dd>
+              <dd>
+                {isSubject
+                  ? 'Предметный пробник пока не подключён'
+                  : 'В пробниках ОРТ'}
+              </dd>
             </div>
           </dl>
         </section>
@@ -245,8 +250,9 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
           ) : topics.data.length ? (
             <>
               <p className="course-detail__topic-status">
-                Опубликованные темы банка заданий. Практика доступна в
-                пробниках.
+                {isSubject
+                  ? 'Опубликованные темы банка заданий. Предметный пробник пока не подключён.'
+                  : 'Опубликованные темы банка заданий. Практика доступна в пробниках.'}
               </p>
               <ul className="course-detail__topic-list">
                 {topics.data.map((topic) => (
@@ -288,7 +294,9 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
             <p>
               {hasPreview
                 ? 'Разберите доли и проценты на примерах, решите задания и закрепите сложные моменты.'
-                : 'Уроки этого направления готовятся. Пока можно проверить свои знания в пробнике ОРТ.'}
+                : isSubject
+                  ? 'Темы предметного банка опубликованы. Уроки и предметный пробник пока готовятся.'
+                  : 'Уроки этого направления готовятся. Пока можно проверить свои знания в пробнике ОРТ.'}
             </p>
             <div className="course-detail__learning-status">
               <span>Прогресс обучения</span>
@@ -302,11 +310,11 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
               >
                 Начать обучение
               </Button>
-            ) : (
+            ) : !isSubject ? (
               <Link to="/probniki" className="ui-button ui-button-primary">
                 Перейти к пробникам
               </Link>
-            )}
+            ) : null}
           </div>
         </section>
         <section
@@ -326,7 +334,7 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
             </li>
             <li>
               <BookOpen size={19} aria-hidden="true" />
-              <span>Пять направлений ОРТ</span>
+              <span>Разделы ОРТ и предметные темы</span>
             </li>
           </ul>
           <Link to="/progress" className="ui-button ui-button-outline">
