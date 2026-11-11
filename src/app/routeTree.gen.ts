@@ -17,9 +17,13 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as HomeworkRouteImport } from './routes/homework'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as RankingRouteImport } from './routes/ranking'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as PublicProbnikiRouteImport } from './routes/_public.probniki'
+import { Route as CoursesLessonPreviewRouteImport } from './routes/courses.lesson-preview'
 import { Route as PublicExamsExamIdRouteImport } from './routes/_public.exams.$examId'
 import { Route as PublicOrtIndexRouteImport } from './routes/_public.ort.index'
 import { Route as PublicOrtReportDemoRouteImport } from './routes/_public.ort.report-demo'
@@ -72,9 +76,24 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankingRoute = RankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -86,6 +105,11 @@ const PublicProbnikiRoute = PublicProbnikiRouteImport.update({
   id: '/probniki',
   path: '/probniki',
   getParentRoute: () => PublicRoute,
+} as any)
+const CoursesLessonPreviewRoute = CoursesLessonPreviewRouteImport.update({
+  id: '/courses/lesson-preview',
+  path: '/courses/lesson-preview',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PublicExamsExamIdRoute = PublicExamsExamIdRouteImport.update({
   id: '/exams/$examId',
@@ -159,9 +183,13 @@ export interface FileRoutesByFullPath {
   '/homework': typeof HomeworkRoute
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
+  '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
+  '/ranking': typeof RankingRoute
+  '/saved': typeof SavedRoute
   '/settings': typeof SettingsRoute
   '/probniki': typeof PublicProbnikiRoute
+  '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
   '/exams/$examId': typeof PublicExamsExamIdRoute
   '/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/ort/start': typeof PublicOrtStartRoute
@@ -183,9 +211,13 @@ export interface FileRoutesByTo {
   '/homework': typeof HomeworkRoute
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
+  '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
+  '/ranking': typeof RankingRoute
+  '/saved': typeof SavedRoute
   '/settings': typeof SettingsRoute
   '/probniki': typeof PublicProbnikiRoute
+  '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
   '/exams/$examId': typeof PublicExamsExamIdRoute
   '/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/ort/start': typeof PublicOrtStartRoute
@@ -209,9 +241,13 @@ export interface FileRoutesById {
   '/homework': typeof HomeworkRoute
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
+  '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
+  '/ranking': typeof RankingRoute
+  '/saved': typeof SavedRoute
   '/settings': typeof SettingsRoute
   '/_public/probniki': typeof PublicProbnikiRoute
+  '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
   '/_public/exams/$examId': typeof PublicExamsExamIdRoute
   '/_public/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/_public/ort/start': typeof PublicOrtStartRoute
@@ -235,9 +271,13 @@ export interface FileRouteTypes {
     | '/homework'
     | '/login'
     | '/practice'
+    | '/profile'
     | '/progress'
+    | '/ranking'
+    | '/saved'
     | '/settings'
     | '/probniki'
+    | '/courses/lesson-preview'
     | '/exams/$examId'
     | '/ort/report-demo'
     | '/ort/start'
@@ -259,9 +299,13 @@ export interface FileRouteTypes {
     | '/homework'
     | '/login'
     | '/practice'
+    | '/profile'
     | '/progress'
+    | '/ranking'
+    | '/saved'
     | '/settings'
     | '/probniki'
+    | '/courses/lesson-preview'
     | '/exams/$examId'
     | '/ort/report-demo'
     | '/ort/start'
@@ -284,9 +328,13 @@ export interface FileRouteTypes {
     | '/homework'
     | '/login'
     | '/practice'
+    | '/profile'
     | '/progress'
+    | '/ranking'
+    | '/saved'
     | '/settings'
     | '/_public/probniki'
+    | '/courses/lesson-preview'
     | '/_public/exams/$examId'
     | '/_public/ort/report-demo'
     | '/_public/ort/start'
@@ -310,8 +358,12 @@ export interface RootRouteChildren {
   HomeworkRoute: typeof HomeworkRoute
   LoginRoute: typeof LoginRoute
   PracticeRoute: typeof PracticeRoute
+  ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
+  RankingRoute: typeof RankingRoute
+  SavedRoute: typeof SavedRoute
   SettingsRoute: typeof SettingsRoute
+  CoursesLessonPreviewRoute: typeof CoursesLessonPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -372,11 +424,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/progress': {
       id: '/progress'
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ranking': {
+      id: '/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -392,6 +465,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/probniki'
       preLoaderRoute: typeof PublicProbnikiRouteImport
       parentRoute: typeof PublicRoute
+    }
+    '/courses/lesson-preview': {
+      id: '/courses/lesson-preview'
+      path: '/courses/lesson-preview'
+      fullPath: '/courses/lesson-preview'
+      preLoaderRoute: typeof CoursesLessonPreviewRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_public/exams/$examId': {
       id: '/_public/exams/$examId'
@@ -524,8 +604,12 @@ const rootRouteChildren: RootRouteChildren = {
   HomeworkRoute: HomeworkRoute,
   LoginRoute: LoginRoute,
   PracticeRoute: PracticeRoute,
+  ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
+  RankingRoute: RankingRoute,
+  SavedRoute: SavedRoute,
   SettingsRoute: SettingsRoute,
+  CoursesLessonPreviewRoute: CoursesLessonPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

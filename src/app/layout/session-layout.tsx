@@ -62,7 +62,13 @@ function RequireSession() {
         />
       </main>
     );
-  return <PlatformLayout />;
+  return href.split('?')[0]?.split('#')[0] === '/courses/lesson-preview' ? (
+    <div className="platform-home-scope">
+      <Outlet />
+    </div>
+  ) : (
+    <PlatformLayout />
+  );
 }
 
 export function SessionLayout() {

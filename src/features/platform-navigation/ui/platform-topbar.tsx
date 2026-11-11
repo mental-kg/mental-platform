@@ -32,7 +32,7 @@ export function PlatformTopbar({
           ...data.homework.map((item) => ({
             ...item,
             to: '/homework' as const,
-            kind: 'Домашка',
+            kind: 'Мой план',
           })),
           ...data.practice.map((item) => ({
             ...item,
@@ -148,7 +148,7 @@ export function PlatformTopbar({
         )}
       </div>
       {env.learningDemo && data ? (
-        <HomeTopbarActions data={data} />
+        <HomeTopbarActions data={data} profileName={profileName} />
       ) : (
         <AccountTopbarActions profileName={profileName} />
       )}

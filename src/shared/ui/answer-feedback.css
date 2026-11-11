@@ -1,0 +1,104 @@
+.answer-feedback {
+  display: grid;
+  gap: 5px;
+  animation: answer-feedback-enter 220ms var(--ease-out);
+}
+.answer-feedback[data-result='correct'] {
+  color: var(--success);
+}
+.answer-feedback[data-result='incorrect'] {
+  color: var(--error-text);
+}
+.answer-feedback__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.answer-feedback__badge svg {
+  flex-shrink: 0;
+  animation: answer-feedback-pop 350ms var(--ease-out);
+}
+.answer-feedback__description {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.answer-feedback-surface[data-answer-result='correct'],
+.answer-feedback-option[data-answer-result='correct'] {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+.answer-feedback-surface[data-answer-result='incorrect'],
+.answer-feedback-option[data-answer-result='incorrect'] {
+  background: var(--error-soft);
+  border-color: var(--error-text);
+}
+.answer-feedback-surface[data-answer-result] {
+  border-color: transparent;
+  transition:
+    background-color 180ms,
+    border-color 180ms;
+}
+.answer-feedback-option[data-answer-result='correct'] {
+  animation: answer-feedback-success 360ms var(--ease-out);
+}
+.answer-feedback-option[data-answer-result='incorrect'] {
+  animation: answer-feedback-mistake 280ms ease-out;
+}
+@keyframes answer-feedback-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes answer-feedback-pop {
+  from {
+    transform: scale(0.65);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes answer-feedback-success {
+  40% {
+    transform: scale(1.015);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes answer-feedback-mistake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (max-width: 640px) {
+  .answer-feedback__badge {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer-feedback,
+  .answer-feedback *,
+  .answer-feedback-option[data-answer-result] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,315 @@
+.plan-path-view {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(40px, 5vw, 90px);
+  align-items: start;
+  max-width: 1180px;
+  padding: 32px 24px 40px;
+  margin-inline: auto;
+}
+.plan-road {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.plan-road__track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: plan-road-unfold 650ms var(--ease-out);
+}
+.plan-road__surface {
+  stroke: #ededee;
+}
+.plan-road__edge {
+  stroke: #a5a7aa;
+}
+.plan-road__step {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.plan-road__node {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 #999ca0;
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    background 200ms;
+}
+.plan-road__node.is-new {
+  background: #d2d3d5;
+  color: #5f636a;
+}
+.plan-road__node.is-proficient,
+.plan-road__node.is-mastered {
+  background: #bce7bb;
+  color: #286341;
+  box-shadow: 0 5px 0 #8bb58b;
+}
+.plan-road__node.is-familiar,
+.plan-road__node.is-attempted {
+  box-shadow: 0 5px 0 #c7af70;
+}
+.plan-road__node:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 #999ca0;
+}
+.plan-road__node:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #999ca0;
+}
+.plan-road__node.is-current .plan-glyph {
+  opacity: 0;
+}
+.plan-road__traveler {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  transform: translate(-50%, -88%);
+  transition:
+    left 420ms var(--ease-out),
+    top 420ms var(--ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+.plan-traveler {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plan-traveler__float {
+  transform-origin: 50px 92px;
+  animation: plan-traveler-idle 3.6s ease-in-out infinite;
+  animation-play-state: var(--plan-art-play-state, paused);
+}
+.plan-task-stack {
+  min-width: 0;
+}
+.plan-selected {
+  padding: 24px;
+  margin: 8px 0;
+  min-height: 250px;
+  border: 1px solid var(--selection-border);
+  border-radius: 12px;
+  background: var(--plan-ground);
+  animation: plan-task-expand 300ms var(--ease-out);
+}
+.plan-selected__type {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.plan-selected__due {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.plan-selected h2 {
+  font-size: clamp(23px, 2.1vw, 29px);
+  line-height: 1.3;
+  margin: 20px 0 10px;
+  text-wrap: balance;
+}
+.plan-selected > p {
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.plan-selected__action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 44px;
+}
+.plan-selected__action .ui-button {
+  min-width: 150px;
+}
+.plan-selected__action > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.plan-task-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 20px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--plan-border);
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  transition:
+    background 180ms,
+    color 180ms;
+}
+.plan-task-row:hover,
+.plan-task-row:focus-visible {
+  background: var(--plan-ground);
+  color: var(--selection-text);
+}
+.plan-task-row strong {
+  font-weight: 500;
+  font-size: 15px;
+  flex: 1;
+}
+.plan-task-row .plan-status-symbol {
+  width: 25px;
+  height: 25px;
+}
+.plan-overdue {
+  display: inline-flex;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--error-text);
+  background: var(--error-soft);
+  font-size: 11px;
+}
+@keyframes plan-road-unfold {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 -10px);
+  }
+}
+@keyframes plan-traveler-idle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  45% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(0);
+  }
+}
+@keyframes plan-task-expand {
+  from {
+    clip-path: inset(0 0 12%);
+    transform: translateY(3px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1100px) {
+  .plan-path-view {
+    grid-template-columns: minmax(180px, 0.75fr) minmax(0, 1.25fr);
+    gap: 28px;
+    padding-inline: 0;
+  }
+  .plan-road {
+    width: 240px;
+  }
+  .plan-selected {
+    padding: 22px;
+  }
+  .plan-task-row {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .plan-path-view {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 14px;
+    padding: 24px 0 30px;
+  }
+  .plan-road {
+    width: 62px;
+  }
+  .plan-road__track {
+    display: none;
+  }
+  .plan-road::before {
+    content: '';
+    position: absolute;
+    top: 62px;
+    bottom: 70px;
+    width: 16px;
+    left: 23px;
+    background: #ededee;
+    box-shadow: 0 4px 0 #a5a7aa;
+  }
+  .plan-road .plan-road__step,
+  .plan-road .plan-road__traveler {
+    left: 50% !important;
+  }
+  .plan-road__node {
+    width: 46px;
+    height: 46px;
+  }
+  .plan-road__node .plan-glyph {
+    width: 23px;
+    height: 23px;
+  }
+  .plan-road__traveler {
+    width: 62px;
+    height: 62px;
+  }
+  .plan-selected {
+    padding: 17px;
+    min-height: 0;
+  }
+  .plan-selected__type {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .plan-selected__due {
+    font-size: 10px;
+  }
+  .plan-selected h2 {
+    font-size: 21px;
+    margin-top: 18px;
+    text-wrap: initial;
+  }
+  .plan-selected > p {
+    font-size: 13px;
+  }
+  .plan-selected__action {
+    gap: 12px;
+    margin-top: 30px;
+  }
+  .plan-selected__action .ui-button {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .plan-task-row {
+    gap: 9px;
+    padding: 18px 8px;
+    flex-wrap: wrap;
+  }
+  .plan-task-row strong {
+    font-size: 13px;
+  }
+  .plan-task-row .plan-overdue {
+    margin-left: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-road *,
+  .plan-task-stack * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -105,7 +105,7 @@ test('activity navigation follows URL and a repeat regrades without duplicate pr
   await expect(page).toHaveURL(/\/homework$/);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Домашние задания', exact: true }),
+    page.getByRole('heading', { name: 'Мой план', exact: true }),
   ).toBeVisible();
   await page
     .getByRole('button', { name: 'Сделать задание', exact: true })

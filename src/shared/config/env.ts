@@ -1,5 +1,8 @@
 import { z } from 'zod';
 const schema = z.object({
+  VITE_ENABLE_ACCOUNT_PREVIEW: z.enum(['true', 'false']).default('true'),
+  VITE_ENABLE_STUDY_PLAN_PREVIEW: z.enum(['true', 'false']).default('true'),
+  VITE_ENABLE_COURSE_PREVIEW: z.enum(['true', 'false']).default('true'),
   VITE_API_URL: z
     .string()
     .refine(
@@ -32,6 +35,13 @@ if (!parsed.success)
     'Некорректная конфигурация приложения. Проверьте переменные окружения.',
   );
 export const env = {
+  accountPreview:
+    import.meta.env.DEV && parsed.data.VITE_ENABLE_ACCOUNT_PREVIEW === 'true',
+  studyPlanPreview:
+    import.meta.env.DEV &&
+    parsed.data.VITE_ENABLE_STUDY_PLAN_PREVIEW === 'true',
+  coursePreview:
+    import.meta.env.DEV && parsed.data.VITE_ENABLE_COURSE_PREVIEW === 'true',
   apiUrl: parsed.data.VITE_API_URL.replace(/\/$/, ''),
   mocks: import.meta.env.DEV && parsed.data.VITE_ENABLE_MOCKS === 'true',
   authMocks:

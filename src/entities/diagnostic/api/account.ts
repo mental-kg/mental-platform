@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { request, retryQuery } from '@/shared/api';
 import { env } from '@/shared/config';
+import { snapshotSchema } from '../model/schema';
 const timestamp = z.iso.datetime({ offset: true });
 export const attemptHistorySchema = z.object({
   items: z.array(
@@ -29,6 +30,22 @@ export const entitlementsSchema = z.object({
   server_now: timestamp,
 });
 const transport = { baseUrl: env.authApiUrl, requestedWith: false };
+export function accountActiveOptions() {
+  return queryOptions({
+    queryKey: ['account-active-attempt'],
+    queryFn: ({ signal }) =>
+      request(
+        '/mock-exam/attempts/active',
+        z.object({ attempt: snapshotSchema.nullable() }),
+        {
+          ...transport,
+          signal,
+        },
+      ),
+    staleTime: 0,
+    retry: retryQuery,
+  });
+}
 // Account views use only the authenticated cookie: never fall back to a saved guest ID.
 export function accountHistoryOptions() {
   return infiniteQueryOptions({

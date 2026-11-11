@@ -5,7 +5,13 @@ import { Avatar } from '@/shared/ui';
 import { countLabel, studyStreak } from '@/entities/learning';
 import lightning from './lightning-streak.svg';
 
-export function HomeTopbarActions({ data }: { data: LearningOverview }) {
+export function HomeTopbarActions({
+  data,
+  profileName = data.profile.name,
+}: {
+  data: LearningOverview;
+  profileName?: string;
+}) {
   const streak = studyStreak(data, new Date());
   const completed = data.lessons.filter((lesson) => lesson.completed).length;
   const homework = data.homework.filter((item) => !item.completed).slice(0, 3);
@@ -70,11 +76,11 @@ export function HomeTopbarActions({ data }: { data: LearningOverview }) {
         </div>
       </details>
       <Link
-        to="/settings"
+        to="/profile"
         className="platform-topbar__profile"
-        aria-label={`Профиль: ${data.profile.name}`}
+        aria-label={`Профиль: ${profileName}`}
       >
-        <Avatar name={data.profile.name} size={36} />
+        <Avatar name={profileName} size={36} />
       </Link>
     </div>
   );

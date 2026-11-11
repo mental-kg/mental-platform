@@ -11,23 +11,35 @@ import {
   House,
   Menu,
   Settings,
+  UserRound,
   Target,
   X,
 } from 'lucide-react';
+import { env } from '@/shared/config';
 import { brandLogo } from '@/shared/branding';
 import './platform-sidebar.css';
 
 const homeLinks = [
   { label: 'Главная', to: '/', Icon: House, group: '' },
-  { label: 'Сохраненные', to: null, Icon: Bookmark, group: '' },
-  { label: 'Рейтинг', to: null, Icon: Trophy, group: '' },
   {
-    label: 'Курсы',
-    to: '/assignments',
-    Icon: GraduationCap,
+    label: 'Сохранённые',
+    to: env.accountPreview ? '/saved' : null,
+    Icon: Bookmark,
+    group: '',
+  },
+  {
+    label: 'Рейтинг',
+    to: env.accountPreview ? '/ranking' : null,
+    Icon: Trophy,
+    group: '',
+  },
+  {
+    label: 'Мой план',
+    to: '/homework',
+    Icon: ClipboardList,
     group: 'Обучение',
   },
-  { label: 'Домашка', to: '/homework', Icon: ClipboardList, group: '' },
+  { label: 'Курсы', to: '/assignments', Icon: GraduationCap, group: '' },
   { label: 'Практика', to: '/practice', Icon: Target, group: '' },
   { label: 'Пробные тесты', to: '/probniki', Icon: BookOpen, group: '' },
   {
@@ -36,6 +48,7 @@ const homeLinks = [
     Icon: ChartNoAxesCombined,
     group: 'Личный кабинет',
   },
+  { label: 'Профиль', to: '/profile', Icon: UserRound, group: '' },
   { label: 'Настройки', to: '/settings', Icon: Settings, group: '' },
 ] as const;
 

@@ -1,0 +1,284 @@
+.video-lesson {
+  width: 100%;
+  min-width: 0;
+}
+.video-player {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: clip;
+  outline-offset: 4px;
+}
+.video-player__screen {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  background: #f3f8fa;
+}
+.video-player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.video-player video::cue {
+  background: rgb(18 29 34 / 90%);
+  color: white;
+  font-family: inherit;
+}
+.video-player__big-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--primary);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    background-color 180ms;
+}
+.video-player__big-play svg {
+  margin-left: 4px;
+}
+.video-player__big-play:hover {
+  transform: scale(1.06);
+  background: var(--primary-hover);
+}
+.video-player__loading {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  padding: 8px 12px;
+  background: var(--background);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.video-player__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--muted);
+}
+.video-player__controls {
+  padding: 10px 16px 12px;
+}
+.video-player input[type='range'] {
+  accent-color: var(--primary);
+  cursor: pointer;
+  height: 20px;
+}
+.video-player input[type='range']:disabled {
+  cursor: default;
+}
+.video-player__seek {
+  width: 100%;
+  display: block;
+  margin: 0 0 4px;
+}
+.video-player__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.video-player__control {
+  min-width: 40px;
+  height: 40px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  color: var(--foreground);
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.video-player__control:hover {
+  background: var(--muted);
+}
+.video-player__control[aria-pressed='true'],
+.video-player__control[aria-expanded='true'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+}
+.video-player__control:disabled {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+.video-player__skip {
+  position: relative;
+}
+.video-player__skip svg {
+  width: 26px;
+  height: 26px;
+}
+.video-player__skip span {
+  position: absolute;
+  font-size: 9px;
+  top: 16px;
+  left: 15px;
+  background: var(--background);
+}
+.video-player__time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin: 0 auto 0 8px;
+}
+.video-player__time > span {
+  color: var(--muted-foreground);
+}
+.video-player__volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.video-player__volume input {
+  width: 60px;
+}
+.video-player__speed {
+  position: relative;
+}
+.video-player__rates {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 3;
+  display: grid;
+  min-width: 94px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 8px;
+}
+.video-player__rates button {
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  padding: 9px 14px;
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: 14px;
+}
+.video-player__rates button:hover,
+.video-player__rates button[aria-pressed='true'] {
+  background: var(--selection-soft);
+  color: var(--selection-text);
+}
+.video-player__notice {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--error-text);
+}
+.video-player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+}
+.video-player:fullscreen .video-player__screen {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.video-player:fullscreen .video-player__controls {
+  flex-shrink: 0;
+}
+.video-lesson__chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.video-lesson__chapters button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+.video-lesson__chapters button span {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.video-lesson__chapters button:hover:not([aria-current]) {
+  background: var(--muted);
+}
+.video-lesson__chapters button[aria-current] {
+  border-color: var(--selection-border);
+  background: var(--selection-soft);
+  color: var(--selection-text);
+}
+.video-lesson__transcript {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.video-lesson__transcript summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--foreground);
+  padding: 8px 0;
+}
+.video-lesson__transcript p {
+  white-space: pre-line;
+  line-height: 1.75;
+  max-width: 75ch;
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .video-player__controls {
+    padding: 6px 8px 8px;
+  }
+  .video-player__toolbar {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .video-player__skip,
+  .video-player__volume input {
+    display: none;
+  }
+  .video-player__time {
+    font-size: 12px;
+    margin-left: 2px;
+  }
+  .video-player__control {
+    min-width: 36px;
+    height: 40px;
+  }
+  .video-player__big-play {
+    width: 56px;
+    height: 56px;
+  }
+  .video-lesson__chapters {
+    gap: 6px;
+  }
+  .video-lesson__chapters button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-player * {
+    transition: none !important;
+  }
+}

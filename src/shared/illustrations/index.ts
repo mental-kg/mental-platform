@@ -1,0 +1,20 @@
+export { default as balanceIllustration } from './balance.svg';
+export { default as calculatorIllustration } from './calculator.svg';
+export { default as openBookIllustration } from './open-book.svg';
+export { default as connectionsIllustration } from './connections.svg';
+export { default as letterCardsIllustration } from './letter-cards.svg';
+export { default as stopwatchIllustration } from './stopwatch.svg';
+export { default as examPaperIllustration } from './exam-paper.svg';
+export { default as targetIllustration } from './target.svg';
+export { default as emptyBookIllustration } from './empty-book.svg';
+export { default as searchIllustration } from './search.svg';
+export { default as completedIllustration } from './completed.svg';
+export { default as badgeFirstIllustration } from './badge-first.svg';
+export { default as badgeStreakIllustration } from './badge-streak.svg';
+export { default as badgeMasteryIllustration } from './badge-mastery.svg';
+
+export { default as courseBlocksIllustration } from './course-blocks.svg';
+export { default as courseConnectionsIllustration } from './course-connections.svg';
+export { default as courseBalanceIllustration } from './course-balance.svg';
+export { default as courseReadingIllustration } from './course-reading.svg';
+export { default as courseGrammarIllustration } from './course-grammar.svg';

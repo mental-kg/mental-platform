@@ -68,6 +68,9 @@ test('sidebar and keyboard trapped mobile menu navigate between real routes', as
     await trigger.click();
     const dialog = page.getByRole('dialog', { name: 'Меню платформы' });
     await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole('link').filter({ hasText: /^(Мой план|Курсы)$/ }),
+    ).toHaveText(['Мой план', 'Курсы']);
     await dialog.getByRole('link', { name: 'Настройки', exact: true }).focus();
     await page.keyboard.press('Tab');
     await expect(
@@ -77,16 +80,25 @@ test('sidebar and keyboard trapped mobile menu navigate between real routes', as
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
     await trigger.click();
-    await dialog.getByRole('link', { name: 'Домашка', exact: true }).click();
+    await dialog.getByRole('link', { name: 'Мой план', exact: true }).click();
   } else {
     const nav = page.getByRole('navigation', { name: 'Разделы платформы' });
-    await expect(nav.getByRole('link')).toHaveCount(7);
+    await expect(nav.getByRole('link')).toHaveCount(8);
+    await expect(
+      nav.getByRole('link', { name: 'Профиль', exact: true }),
+    ).toHaveAttribute('href', '/profile');
+    await expect(
+      nav.getByRole('link').filter({ hasText: /^(Мой план|Курсы)$/ }),
+    ).toHaveText(['Мой план', 'Курсы']);
     await expect(
       nav.getByRole('link', { name: 'Главная', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
-    await nav.getByRole('link', { name: 'Домашка', exact: true }).click();
+    await nav.getByRole('link', { name: 'Мой план', exact: true }).click();
   }
   await expect(page).toHaveURL(/\/homework$/);
+  await expect(
+    page.getByRole('heading', { name: 'Мой план', exact: true }),
+  ).toBeVisible();
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of [
     '/',

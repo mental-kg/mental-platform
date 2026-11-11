@@ -4,7 +4,18 @@ import { authHandlers } from './auth-handlers';
 import { diagnosticHandlers } from './diagnostic-handlers';
 import { platformHandlers } from './platform-handlers';
 import { env } from '@/shared/config';
-export async function startMocks() {
+import { courseLessonHandlers } from './course-lesson-handlers';
+import { studyPlanHandlers } from './study-plan-handlers';
+import { accountPreviewHandlers } from './account-preview-handlers';
+let starting: Promise<void> | undefined;
+export function startMocks() {
+  starting ??= initializeMocks().catch((error: unknown) => {
+    starting = undefined;
+    throw error;
+  });
+  return starting;
+}
+async function initializeMocks() {
   if (
     !document.cookie
       .split('; ')
@@ -12,6 +23,9 @@ export async function startMocks() {
   )
     document.cookie = `mental_demo_session=${crypto.randomUUID()}; SameSite=Lax; Path=/`;
   const worker = setupWorker(
+    ...(env.accountPreview ? accountPreviewHandlers : []),
+    ...(env.studyPlanPreview ? studyPlanHandlers : []),
+    ...(env.coursePreview ? courseLessonHandlers : []),
     ...(env.mocks ? handlers : []),
     ...(env.authMocks ? [...authHandlers, ...platformHandlers] : []),
     ...(env.diagnosticMocks ? diagnosticHandlers : []),

@@ -14,6 +14,7 @@ export {
 
 export {
   accountHistoryOptions,
+  accountActiveOptions,
   entitlementsOptions,
   attemptHistorySchema,
   type AccountAttempt,

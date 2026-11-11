@@ -20,7 +20,7 @@ export function AccountTopbarActions({ profileName }: { profileName: string }) {
         <span>Пробный тест</span>
       </Link>
       <Link
-        to="/settings"
+        to="/profile"
         className="platform-topbar__profile"
         aria-label={`Профиль: ${profileName}`}
       >

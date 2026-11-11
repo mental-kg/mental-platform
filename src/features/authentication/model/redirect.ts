@@ -6,6 +6,10 @@ const platformPaths = new Set([
   '/practice',
   '/progress',
   '/settings',
+  '/profile',
+  '/saved',
+  '/ranking',
+  '/courses/lesson-preview',
 ]);
 
 export function isPlatformPath(path: string) {

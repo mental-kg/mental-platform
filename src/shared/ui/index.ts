@@ -32,3 +32,10 @@ export {
   type KimiShape,
   type KimiEmotion,
 } from './kimi';
+
+export { MathText } from './math-text';
+export { AnswerFeedback } from './answer-feedback';
+export { VideoPlayer } from './video-player';
+
+export { MathExplanation, type MathExplanationProps } from './math-explanation';
+export { EqualGroups } from './equal-groups';

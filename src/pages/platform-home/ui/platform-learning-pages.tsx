@@ -416,7 +416,7 @@ function ActivityRunner({
 function LearningHeader({ kind }: { kind: ActivityKind }) {
   const content = {
     homework: {
-      title: 'Домашние задания',
+      title: 'Мой план',
       description: 'Закрепляйте темы и разбирайте каждый ответ.',
       Icon: NotebookPen,
       color: 'blue',
