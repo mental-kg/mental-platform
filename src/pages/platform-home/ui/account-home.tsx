@@ -271,9 +271,6 @@ function PreparationRail({ profile }: { profile: Session }) {
             ))}
           </ul>
         )}
-        <Link to="/settings" className="home-rail-link">
-          Изменить профиль <ChevronRight size={16} aria-hidden="true" />
-        </Link>
       </section>
       <section
         className="home-rail-card home-access"

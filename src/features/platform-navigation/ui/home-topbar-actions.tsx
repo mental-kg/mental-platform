@@ -76,13 +76,9 @@ export function HomeTopbarActions({
           {homework.length === 0 && <p>Все задания выполнены.</p>}
         </div>
       </details>
-      <Link
-        to="/profile"
-        className="platform-topbar__profile"
-        aria-label={`Профиль: ${profileName}`}
-      >
+      <span className="platform-topbar__profile">
         <Avatar name={profileName} size={36} />
-      </Link>
+      </span>
     </div>
   );
 }

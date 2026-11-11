@@ -170,7 +170,6 @@ function ProgressContent({ data }: { data: LearningOverview }) {
             max={data.profile.targetScore}
             label={`Последний тест: ${String(data.lastTest.score)} баллов. Цель: ${String(data.profile.targetScore)}`}
           />
-          <Link to="/settings">Изменить цель</Link>
         </section>
         <section
           className="platform-progress__training"

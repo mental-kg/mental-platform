@@ -9,7 +9,7 @@ it.each([
   '/unknown',
   '/%2f%2fevil.example',
   null,
-  ['/settings'],
+  ['/progress'],
 ])('rejects unsafe return address %s', (value) => {
   expect(safeReturnTo(value)).toBe('/');
 });

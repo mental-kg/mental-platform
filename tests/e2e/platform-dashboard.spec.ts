@@ -13,9 +13,6 @@ test('dashboard shows confirmed lesson progress and opens the next lesson', asyn
     await expect(
       goal.getByRole('progressbar', { name: 'Пройденные уроки', exact: true }),
     ).toHaveAttribute('max', '8');
-    await expect(
-      goal.getByRole('link', { name: 'Изменить цель' }),
-    ).toHaveAttribute('href', '/settings');
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -71,7 +68,9 @@ test('sidebar and keyboard trapped mobile menu navigate between real routes', as
     await expect(
       dialog.getByRole('link').filter({ hasText: /^(Мой план|Курсы)$/ }),
     ).toHaveText(['Мой план', 'Курсы']);
-    await dialog.getByRole('link', { name: 'Настройки', exact: true }).focus();
+    await dialog
+      .getByRole('link', { name: 'Мой прогресс', exact: true })
+      .focus();
     await page.keyboard.press('Tab');
     await expect(
       page.getByRole('button', { name: 'Закрыть меню' }),
@@ -83,10 +82,16 @@ test('sidebar and keyboard trapped mobile menu navigate between real routes', as
     await dialog.getByRole('link', { name: 'Мой план', exact: true }).click();
   } else {
     const nav = page.getByRole('navigation', { name: 'Разделы платформы' });
-    await expect(nav.getByRole('link')).toHaveCount(8);
+    await expect(nav.getByRole('link')).toHaveCount(6);
     await expect(
-      nav.getByRole('link', { name: 'Профиль', exact: true }),
-    ).toHaveAttribute('href', '/profile');
+      nav.getByRole('button', { name: 'Настройки', exact: true }),
+    ).toBeDisabled();
+    await expect(
+      nav.getByRole('button', { name: 'Сохранённые', exact: true }),
+    ).toBeDisabled();
+    await expect(
+      nav.getByRole('button', { name: 'Рейтинг', exact: true }),
+    ).toBeDisabled();
     await expect(
       nav.getByRole('link').filter({ hasText: /^(Мой план|Курсы)$/ }),
     ).toHaveText(['Мой план', 'Курсы']);
@@ -106,7 +111,6 @@ test('sidebar and keyboard trapped mobile menu navigate between real routes', as
     '/assignments',
     '/practice',
     '/progress',
-    '/settings',
     '/probniki',
     '/ort',
   ]) {
@@ -118,7 +122,7 @@ test('sidebar and keyboard trapped mobile menu navigate between real routes', as
       ),
     ).toBe(true);
   }
-  for (const path of ['/learning', '/mock-exams']) {
+  for (const path of ['/learning', '/mock-exams', '/settings']) {
     await page.goto(path);
     await expect(
       page.getByText('Страница не найдена. Проверьте адрес.'),

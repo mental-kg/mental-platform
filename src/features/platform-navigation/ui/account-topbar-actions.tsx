@@ -19,13 +19,9 @@ export function AccountTopbarActions({ profileName }: { profileName: string }) {
         <Gift size={20} aria-hidden="true" />
         <span>Пробный тест</span>
       </Link>
-      <Link
-        to="/profile"
-        className="platform-topbar__profile"
-        aria-label={`Профиль: ${profileName}`}
-      >
+      <span className="platform-topbar__profile">
         <Avatar name={profileName} size={36} />
-      </Link>
+      </span>
     </div>
   );
 }

@@ -443,7 +443,8 @@
     .platform-learning,
     .platform-progress,
     .platform-profile,
-    .account-platform
+    .account-platform,
+    .account-preview
   ) {
   width: 100%;
   max-width: none;
@@ -456,6 +457,9 @@
 @media (max-width: 600px) {
   .platform-home-scope .platform-topbar {
     gap: 12px;
+  }
+  .platform-home-scope .platform-landing__main > .account-preview {
+    padding: 20px;
   }
 }
 

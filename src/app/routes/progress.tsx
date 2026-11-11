@@ -13,6 +13,6 @@ export const Route = createFileRoute('/progress')({
   component: Page,
 });
 function Page() {
-  if (env.accountPreview) return <AccountPreviewPage view="progress" />;
+  if (env.accountPreview) return <AccountPreviewPage />;
   return <PlatformHomePage view="progress" />;
 }

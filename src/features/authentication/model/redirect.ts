@@ -5,10 +5,6 @@ const platformPaths = new Set([
   '/assignments',
   '/practice',
   '/progress',
-  '/settings',
-  '/profile',
-  '/saved',
-  '/ranking',
   '/courses/lesson-preview',
 ]);
 

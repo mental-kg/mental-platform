@@ -5,7 +5,6 @@ import { LoadingState } from '@/shared/ui';
 import { AccountHome } from './account-home';
 import { AccountCourses } from './account-courses';
 import { AttemptHistory } from './attempt-history';
-import { AccountProfile } from './account-profile';
 import type { PlatformView } from '../model/view';
 import './account-platform.css';
 
@@ -21,7 +20,6 @@ export function AccountPlatformPage({
     return <LoadingState text="Загружаем аккаунт…" />;
   const profile = session.data;
   if (view === 'dashboard') return <AccountHome profile={profile} />;
-  if (view === 'settings') return <AccountProfile profile={profile} />;
   return (
     <div className="account-platform">
       {view === 'progress' && (

@@ -31,7 +31,7 @@ function renderForm() {
   });
   const result = render(
     <QueryClientProvider client={client}>
-      <SignInForm returnTo="/settings" />
+      <SignInForm returnTo="/progress" />
     </QueryClientProvider>,
   );
   fireEvent.change(screen.getByRole('textbox', { name: 'Номер телефона' }), {
@@ -90,7 +90,7 @@ describe('sign-in feedback', () => {
     confirm?.(profile);
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({
-        href: '/settings',
+        href: '/progress',
         replace: true,
       });
     });

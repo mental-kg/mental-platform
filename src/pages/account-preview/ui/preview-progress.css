@@ -47,7 +47,6 @@
 }
 
 .ap-progress__action,
-.ap-progress__profile-link,
 .ap-progress__text-link {
   display: inline-flex;
   align-items: center;
@@ -256,22 +255,6 @@
   height: 100%;
   border-radius: inherit;
   background: var(--brand-primary);
-}
-
-.ap-progress__profile-link {
-  width: 100%;
-  min-height: 43px;
-  margin-top: 25px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--muted);
-  color: var(--foreground);
-}
-
-.ap-progress__profile-link:hover {
-  border-color: var(--selection-border);
-  background: var(--selection-soft);
-  color: var(--platform-primary-dark);
 }
 
 .ap-progress__analysis {

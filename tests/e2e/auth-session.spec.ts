@@ -4,9 +4,7 @@ test.beforeEach(async ({ context }) => {
   await context.clearCookies({ name: 'mental_auth_demo' });
 });
 
-test('protected deep link survives sign-in and reload; logout closes access', async ({
-  page,
-}) => {
+test('protected deep link survives sign-in and reload', async ({ page }) => {
   await page.goto('/assignments?item=math-lesson-2');
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await page
@@ -21,14 +19,6 @@ test('protected deep link survives sign-in and reload; logout closes access', as
   await page.reload();
   await expect(
     page.getByRole('button', { name: 'Перейти к вопросам' }),
-  ).toBeVisible();
-  await page.goto('/settings');
-  await page.getByRole('button', { name: 'Выйти', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await page.goto('/settings');
-  await expect(page).toHaveURL(/\/login\?redirect=/);
-  await expect(
-    page.getByRole('heading', { name: 'Войти в аккаунт' }),
   ).toBeVisible();
   const storage = await page.evaluate(() =>
     [localStorage, sessionStorage].map((store) =>
@@ -68,9 +58,9 @@ test('expired session is checked on focus without showing protected content', as
       url: 'http://127.0.0.1:4173',
     },
   ]);
-  await page.goto('/settings');
+  await page.goto('/progress');
   await expect(
-    page.getByRole('button', { name: 'Выйти', exact: true }),
+    page.getByRole('heading', { name: 'Мой прогресс', exact: true }),
   ).toBeVisible();
   await context.clearCookies({ name: 'mental_auth_demo' });
   await page.evaluate(() => {
@@ -87,7 +77,7 @@ test('expired session is checked on focus without showing protected content', as
   });
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await expect(
-    page.getByRole('button', { name: 'Сохранить изменения' }),
+    page.getByRole('heading', { name: 'Мой прогресс', exact: true }),
   ).toHaveCount(0);
 });
 
@@ -115,13 +105,13 @@ test('email login carries the guest identifier and verifies the cookie across re
   });
   expect(sent.headers()['x-guest-id']).toBe(guestId);
   await expect(page).toHaveURL('/');
-  await page.goto('/settings');
+  await page.goto('/progress');
   await expect(
-    page.getByRole('button', { name: 'Выйти', exact: true }),
+    page.getByRole('heading', { name: 'Мой прогресс', exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole('button', { name: 'Выйти', exact: true }),
+    page.getByRole('heading', { name: 'Мой прогресс', exact: true }),
   ).toBeVisible();
 });
 

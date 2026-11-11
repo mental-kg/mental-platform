@@ -160,7 +160,6 @@ export function PlatformToday({ data }: { data: LearningOverview }) {
                 );
               })}
             </div>
-            <Link to="/settings">Изменить цель</Link>
           </section>
           <section className="today-homework">
             <h2>Ближайшие задания</h2>
