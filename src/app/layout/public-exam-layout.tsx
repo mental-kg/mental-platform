@@ -112,7 +112,10 @@ function GuestExamLayout() {
         </nav>
         <div className="header-actions">
           {
-            <a className="public-platform-link" href={env.platformUrl ?? '/'}>
+            <a
+              className="public-platform-link"
+              href={env.platformUrl ?? import.meta.env.BASE_URL}
+            >
               Войти в платформу
             </a>
           }

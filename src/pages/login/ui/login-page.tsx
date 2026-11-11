@@ -3,6 +3,12 @@ import { brandLogo } from '@/shared/branding';
 import { SignInForm } from './sign-in-form';
 import './login-page.css';
 
+// Вымышленный аккаунт демо-версии (моки). В боевой сборке ветка не попадает в бандл.
+const demoAccount =
+  import.meta.env.MODE === 'demo'
+    ? { email: 'student@example.com', password: '200x30003x' }
+    : undefined;
+
 export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
   return (
     <div className="auth-page">
@@ -20,7 +26,14 @@ export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
           <p className="auth-description">
             Продолжите подготовку вместе с mental.
           </p>
-          <SignInForm returnTo={returnTo} />
+          {import.meta.env.MODE === 'demo' && demoAccount && (
+            <p className="auth-demo-hint">
+              Демо-ученик: почта <b>{demoAccount.email}</b>, пароль{' '}
+              <b>{demoAccount.password}</b>. Нажмите «Заполнить демо-данными» и
+              затем «Войти».
+            </p>
+          )}
+          <SignInForm returnTo={returnTo} demoAccount={demoAccount} />
           <p className="auth-note">
             Войдите по телефону или почте и паролю вашего аккаунта.
           </p>

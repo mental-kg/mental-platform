@@ -92,3 +92,17 @@
     animation: none;
   }
 }
+.auth-demo-hint {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--platform-primary-dark);
+  background: var(--platform-primary-soft);
+  border: 1px solid var(--platform-primary-border);
+}
+.auth-demo-fill {
+  width: 100%;
+  margin-top: 12px;
+}

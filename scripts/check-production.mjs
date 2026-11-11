@@ -1,7 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
-const files = readdirSync('dist', { recursive: true });
+// dist/demo/ собирается отдельно (pnpm build:demo) и проверяется в check-demo.mjs.
+const isDemoOutput = (file) => file.split(/[\\/]/)[0] === 'demo';
+const files = readdirSync('dist', { recursive: true }).filter(
+  (file) => !isDemoOutput(file),
+);
 const forbidden =
-  /mental-account-preview:v1|ACCOUNT_PREVIEW_STORAGE_UNAVAILABLE|saved-fractions|mental-study-plan-preview:v1|plan-fraction-theory|PLAN_STORAGE_UNAVAILABLE|mental-course-preview:v1|fraction-quarter|PREVIEW_STORAGE_UNAVAILABLE|mental-diagnostic-mock-server|test-consent-v1|ma-ort-main-demo-ru-2026|mental_auth_demo|200x30003x|mockServiceWorker|mental-demo-server|mental_demo_session|Mock Service Worker|mental-math-demo-server|mental-learning-demo|math-percent-1|ort-math-comparison-demo-01|3\/5 = 0,60|ReactQueryDevtools|Компоненты Mental Academy|Проценты без сложностей|Айжан каждый день/;
+  /mental-account-preview:v1|ACCOUNT_PREVIEW_STORAGE_UNAVAILABLE|saved-fractions|mental-study-plan-preview:v1|plan-fraction-theory|PLAN_STORAGE_UNAVAILABLE|mental-course-preview:v1|fraction-quarter|PREVIEW_STORAGE_UNAVAILABLE|mental-diagnostic-mock-server|test-consent-v1|ma-ort-main-demo-ru-2026|mental_auth_demo|200x30003x|mockServiceWorker|mental-demo-server|mental_demo_session|Mock Service Worker|mental-math-demo-server|mental-learning-demo|math-percent-1|ort-math-comparison-demo-01|3\/5 = 0,60|ReactQueryDevtools|Компоненты Mental Academy|Проценты без сложностей|Айжан каждый день|Демо-версия: данные вымышленные|Заполнить демо-данными/;
 for (const file of files) {
   if (
     /\.(js|html)$/.test(file) &&

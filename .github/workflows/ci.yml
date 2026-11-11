@@ -62,6 +62,10 @@ jobs:
         env:
           VITE_API_URL: https://api.mental.kg/api/v1
 
+      # Демо-сборка: моки внутри, ходит только на /demo/, боевой API не вызывает (проверяет scripts/check-demo.mjs).
+      - name: Демо-сборка
+        run: pnpm build:demo
+
   e2e:
     name: Браузерные тесты (Playwright) ${{ matrix.shard }}/4
     runs-on: ubuntu-latest

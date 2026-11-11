@@ -34,6 +34,13 @@ if (!parsed.success)
   throw new Error(
     'Некорректная конфигурация приложения. Проверьте переменные окружения.',
   );
+// Демо-сборка (`vite build --mode demo`) живёт на /demo/ и работает только на моках.
+// Её адреса API и флаги моков зафиксированы здесь, а не берутся из VITE_*,
+// чтобы CI-переменные боевой сборки не утекли в демо.
+// Литералы MODE и DEV подставляются при сборке, поэтому в боевом бандле ветки моков уходят целиком.
+const demo = import.meta.env.MODE === 'demo';
+const mockable = import.meta.env.DEV || demo;
+export const routerBasepath = demo ? '/demo' : '/';
 export const env = {
   accountPreview:
     import.meta.env.DEV && parsed.data.VITE_ENABLE_ACCOUNT_PREVIEW === 'true',
@@ -42,23 +49,28 @@ export const env = {
     parsed.data.VITE_ENABLE_STUDY_PLAN_PREVIEW === 'true',
   coursePreview:
     import.meta.env.DEV && parsed.data.VITE_ENABLE_COURSE_PREVIEW === 'true',
-  apiUrl: parsed.data.VITE_API_URL.replace(/\/$/, ''),
-  mocks: import.meta.env.DEV && parsed.data.VITE_ENABLE_MOCKS === 'true',
+  apiUrl: demo ? '/api' : parsed.data.VITE_API_URL.replace(/\/$/, ''),
+  mocks: mockable && (demo || parsed.data.VITE_ENABLE_MOCKS === 'true'),
   authMocks:
-    import.meta.env.DEV && parsed.data.VITE_ENABLE_AUTH_MOCKS === 'true',
-  authApiUrl: (
-    parsed.data.VITE_AUTH_API_URL ??
-    (import.meta.env.DEV ? '/auth-api' : 'https://api.mental.kg/api/v1')
-  ).replace(/\/$/, ''),
+    mockable && (demo || parsed.data.VITE_ENABLE_AUTH_MOCKS === 'true'),
+  authApiUrl: demo
+    ? '/auth-api'
+    : (
+        parsed.data.VITE_AUTH_API_URL ??
+        (import.meta.env.DEV ? '/auth-api' : 'https://api.mental.kg/api/v1')
+      ).replace(/\/$/, ''),
   learningDemo:
-    import.meta.env.DEV &&
-    parsed.data.VITE_ENABLE_LEARNING_DEMO === 'true' &&
-    parsed.data.VITE_ENABLE_AUTH_MOCKS === 'true' &&
-    parsed.data.VITE_ENABLE_MOCKS === 'true',
-  platformUrl: parsed.data.VITE_PLATFORM_URL || undefined,
+    mockable &&
+    (demo ||
+      (parsed.data.VITE_ENABLE_LEARNING_DEMO === 'true' &&
+        parsed.data.VITE_ENABLE_AUTH_MOCKS === 'true' &&
+        parsed.data.VITE_ENABLE_MOCKS === 'true')),
+  platformUrl: demo ? undefined : parsed.data.VITE_PLATFORM_URL || undefined,
   diagnosticMocks:
-    import.meta.env.DEV && parsed.data.VITE_ENABLE_DIAGNOSTIC_MOCKS === 'true',
-  diagnosticApiUrl: import.meta.env.DEV
+    mockable && (demo || parsed.data.VITE_ENABLE_DIAGNOSTIC_MOCKS === 'true'),
+  diagnosticApiUrl: demo
     ? '/backend-api'
-    : 'https://api.mental.kg/api/v1',
+    : import.meta.env.DEV
+      ? '/backend-api'
+      : 'https://api.mental.kg/api/v1',
 };

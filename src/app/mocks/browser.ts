@@ -30,5 +30,10 @@ async function initializeMocks() {
     ...(env.authMocks ? [...authHandlers, ...platformHandlers] : []),
     ...(env.diagnosticMocks ? diagnosticHandlers : []),
   );
-  await worker.start({ onUnhandledFrame: 'bypass', quiet: true });
+  await worker.start({
+    onUnhandledFrame: 'bypass',
+    quiet: true,
+    // В демо сайт живёт на /demo/, worker лежит рядом с index.html и управляет этим путём.
+    serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },
+  });
 }
