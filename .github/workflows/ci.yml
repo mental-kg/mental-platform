@@ -69,6 +69,8 @@ jobs:
   e2e:
     name: Браузерные тесты (Playwright) ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    # Версия контейнера совпадает с pnpm-lock.yaml; браузер и системные библиотеки уже внутри.
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
     timeout-minutes: 20
     # Тесты делятся на 4 машины, которые идут одновременно: ~2–3 мин вместо ~8.
     strategy:
@@ -81,20 +83,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: pnpm
-        run: corepack enable
-
       - name: Node 22
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: pnpm
+
+      - name: pnpm
+        run: corepack enable
 
       - name: Зависимости
         run: pnpm install --frozen-lockfile
-
-      - name: Chromium
-        run: pnpm exec playwright install --with-deps chromium
 
       # Playwright сам поднимает dev-сервер с моками (см. playwright.config.ts), сеть к боевому API не нужна.
       - name: Тесты
