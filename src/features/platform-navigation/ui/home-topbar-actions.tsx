@@ -4,6 +4,7 @@ import type { LearningOverview } from '@/entities/learning';
 import { Avatar } from '@/shared/ui';
 import { countLabel, studyStreak } from '@/entities/learning';
 import lightning from './lightning-streak.svg';
+import { GemBalance } from './gem-balance';
 
 export function HomeTopbarActions({
   data,
@@ -17,6 +18,7 @@ export function HomeTopbarActions({
   const homework = data.homework.filter((item) => !item.completed).slice(0, 3);
   return (
     <div className="home-topbar-actions">
+      <GemBalance />
       <a
         className="home-upgrade"
         href="https://www.mental.kg/ru#pricing"

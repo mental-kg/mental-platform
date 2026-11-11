@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { brandLogo } from '@/shared/branding';
+import { GemBalance } from './gem-balance';
 import './platform-sidebar.css';
 
 const homeLinks = [
@@ -131,38 +132,41 @@ export function PlatformSidebar({ home = true }: { home?: boolean }) {
           <img src={brandLogo} alt="" width={36} height={36} />
           {home && <span className="home-brand-name">mental.kg</span>}
         </Link>
-        <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger
-            className="platform-mobile-header__menu"
-            aria-label="Открыть меню"
-          >
-            <Menu size={22} aria-hidden="true" />
-          </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Overlay className="platform-sidebar__scrim" />
-            <Dialog.Content
-              className="platform-sidebar-drawer"
-              data-home={home}
-              aria-describedby={undefined}
+        <div className="platform-mobile-header__end">
+          <GemBalance />
+          <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger
+              className="platform-mobile-header__menu"
+              aria-label="Открыть меню"
             >
-              <Dialog.Title className="platform-learning__sr-only">
-                Меню платформы
-              </Dialog.Title>
-              <Dialog.Close
-                className="platform-sidebar__close"
-                aria-label="Закрыть меню"
+              <Menu size={22} aria-hidden="true" />
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="platform-sidebar__scrim" />
+              <Dialog.Content
+                className="platform-sidebar-drawer"
+                data-home={home}
+                aria-describedby={undefined}
               >
-                <X size={21} aria-hidden="true" />
-              </Dialog.Close>
-              <SidebarContent
-                home={home}
-                onNavigate={() => {
-                  setOpen(false);
-                }}
-              />
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
+                <Dialog.Title className="platform-learning__sr-only">
+                  Меню платформы
+                </Dialog.Title>
+                <Dialog.Close
+                  className="platform-sidebar__close"
+                  aria-label="Закрыть меню"
+                >
+                  <X size={21} aria-hidden="true" />
+                </Dialog.Close>
+                <SidebarContent
+                  home={home}
+                  onNavigate={() => {
+                    setOpen(false);
+                  }}
+                />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
       </header>
     </>
   );
