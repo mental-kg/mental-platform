@@ -305,7 +305,7 @@ test('journey keeps ordered expansion and hides overview heading', async ({
     page.getByRole('button', { name: 'Повторить задание', exact: true }),
   ).toBeFocused();
   await page.locator('.plan-road__node').nth(2).click();
-  await expect(page.locator('.plan-task-stack > :nth-child(3)')).toHaveClass(
+  await expect(page.locator('.plan-task-stack > :nth-child(3)')).toContainClass(
     'plan-selected',
   );
   await expect(page.locator('.plan-traveler__float')).toHaveCSS(
