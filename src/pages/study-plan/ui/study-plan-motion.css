@@ -1,7 +1,7 @@
 /* One living focal scene; smaller symbols respond to the learner's actions. */
-.plan-companion__kimi {
+.plan-companion__miki {
   transform-origin: 118px 210px;
-  animation: plan-kimi-greet 5.6s var(--ease-out) infinite;
+  animation: plan-miki-greet 5.6s var(--ease-out) infinite;
   animation-play-state: var(--plan-art-play-state, paused);
 }
 .plan-companion__hat {
@@ -34,7 +34,7 @@
 .plan-companion * {
   animation-play-state: var(--plan-art-play-state, paused);
 }
-@keyframes plan-kimi-greet {
+@keyframes plan-miki-greet {
   0%,
   58%,
   100% {

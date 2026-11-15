@@ -87,6 +87,11 @@
 .plan-learning__top > span {
   white-space: nowrap;
 }
+.plan-learning__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .plan-learning__progress {
   height: 7px;
   flex: 1;

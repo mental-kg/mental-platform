@@ -29,6 +29,9 @@ async function start(page: Page, variant = 'short') {
       exact: true,
     }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Ошибка в задании?' }),
+  ).toHaveCount(0);
 }
 test('two guest variants expose their real duration and profile requires consent', async ({
   page,
@@ -144,7 +147,7 @@ test('short exam resumes answers after reload, completes all sections and shows 
         name: 'Переходим к следующему разделу',
       });
       await expect(transition).toBeVisible();
-      await expect(transition.getByRole('img', { name: 'Кими' })).toBeVisible();
+      await expect(transition.getByRole('img', { name: 'Мики' })).toBeVisible();
       await expect(transition).toContainText('Загружаем следующий раздел…');
       await expect(transition).toHaveCSS('opacity', '1');
       await expect(page.getByRole('dialog')).toHaveCount(0);

@@ -7,7 +7,7 @@ import planIcon from './assets/practice/bolt.svg';
 import timeIcon from './assets/practice/timer.svg';
 import practiceIcon from './assets/practice/target.svg';
 import './practice-daily-goals.css';
-import { KimiCompanion } from '@/shared/ui/animated-kimi';
+import { MikiCompanion } from '@/shared/ui/miki';
 
 function DailyGoal({
   title,
@@ -126,8 +126,8 @@ export function PracticeDailyGoals() {
         )}
       </ul>
       {allComplete && (
-        <KimiCompanion
-          className="kimi-result"
+        <MikiCompanion
+          className="miki-result"
           size={72}
           decorative
           persistent

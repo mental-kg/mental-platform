@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { AlertCircle, LoaderCircle } from 'lucide-react';
 import { errorMessage } from '@/shared/api';
 import { Button } from './button';
+import { ErrorRecoveryContext } from './error-recovery';
 export function LoadingState({
   text = 'Загружаем экзамен…',
 }: {
@@ -25,6 +26,8 @@ export function ErrorState({
   onRetry?: () => void;
   recovery?: ReactNode;
 }) {
+  const resolved = useContext(ErrorRecoveryContext)(error);
+  if (resolved) return resolved;
   return (
     <div role="alert" className="state-panel">
       <AlertCircle aria-hidden="true" />

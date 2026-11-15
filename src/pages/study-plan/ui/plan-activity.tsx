@@ -25,6 +25,8 @@ import {
   VideoPlayer,
 } from '@/shared/ui';
 import { PlanDialog } from './plan-dialog';
+import { SaveButton } from '@/features/save-item';
+import { ReportItem } from '@/features/report-item';
 import { PlanIcon, PlanTraveler } from './plan-art';
 import { PlanTheory } from './plan-theory';
 
@@ -141,6 +143,7 @@ export function PlanActivity({
   const error = mutation.isError || checkError;
   return (
     <PlanDialog
+      toolbar={<SaveButton kind="plan_task" id={task.id} />}
       title={topicTitle}
       description={started ? task.title : 'Теория, практика и понятный разбор'}
       immersive={started}
@@ -239,14 +242,19 @@ export function PlanActivity({
                 }}
               />
             </div>
-            <button
-              className="plan-icon-button"
-              onClick={sounds.toggle}
-              aria-label={sounds.enabled ? 'Выключить звук' : 'Включить звук'}
-              aria-pressed={sounds.enabled}
-            >
-              {sounds.enabled ? <Volume2 size={21} /> : <VolumeX size={21} />}
-            </button>
+            <div className="plan-learning__tools">
+              {question && !theory && !complete && (
+                <SaveButton kind="plan_question" id={question.id} />
+              )}
+              <button
+                className="plan-icon-button"
+                onClick={sounds.toggle}
+                aria-label={sounds.enabled ? 'Выключить звук' : 'Включить звук'}
+                aria-pressed={sounds.enabled}
+              >
+                {sounds.enabled ? <Volume2 size={21} /> : <VolumeX size={21} />}
+              </button>
+            </div>
           </div>
           <div className="plan-learning__content" ref={focusRef} tabIndex={-1}>
             {exit && (
@@ -469,6 +477,7 @@ export function PlanActivity({
                     description={text(feedback.explanation)}
                   />
                 )}
+                {feedback && question && <ReportItem itemId={question.id} />}
                 {error && (
                   <p role="alert">
                     {mutation.error instanceof ApiError &&

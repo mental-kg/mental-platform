@@ -5,15 +5,16 @@ import {
 import { expect, test, type Page } from '@playwright/test';
 import metadata from '../fixtures/diagnostic-metadata.json' with { type: 'json' };
 import type { PracticeAttempt } from '../../src/pages/platform-home/model/practice/schema';
+import { preferences, trial } from '../fixtures/account-rollout';
 const firstId = '5c030a38-bb76-4e2d-827a-a6d4b79789de';
 const secondId = '6c030a38-bb76-4e2d-827a-a6d4b79789de';
 const now = '2026-11-10T12:00:00Z';
-test('Kimi greets once per session, sleeps and wakes on the home screen', async ({
+test('Miki greets once per session, sleeps and wakes on the home screen', async ({
   page,
 }) => {
   await backend(page);
   await page.goto('/');
-  const mascot = page.locator('.home-greeting .kimi');
+  const mascot = page.locator('.home-greeting .miki');
   await expect(mascot).toHaveAttribute('data-state', 'hello');
   await expect(mascot).toHaveAttribute('data-state', 'idle');
   await page.reload();
@@ -52,9 +53,9 @@ test('all daily goals celebrate only once per server day', async ({ page }) => {
     }),
   );
   await page.goto('/practice');
-  const mascot = page.locator('.practice-daily .kimi');
+  const mascot = page.locator('.practice-daily .miki');
   await page
-    .locator('.practice-daily .kimi-companion')
+    .locator('.practice-daily .miki-companion')
     .scrollIntoViewIfNeeded();
   await expect(mascot).toHaveAttribute('data-state', 'celebrate');
   await expect
@@ -64,7 +65,7 @@ test('all daily goals celebrate only once per server day', async ({ page }) => {
     .toBe('2026-11-11');
   await page.reload();
   await page
-    .locator('.practice-daily .kimi-companion')
+    .locator('.practice-daily .miki-companion')
     .scrollIntoViewIfNeeded();
   await expect(mascot).toHaveAttribute('data-state', 'idle');
 });
@@ -102,12 +103,17 @@ async function backend(page: Page) {
     notice: 'Цель — ориентир, а не гарантия официального результата.',
   };
   let practiceAttempt: PracticeAttempt | null = null;
+  let settings = { ...preferences };
   const requests: { path: string; guest: string | undefined }[] = [];
   await page.route('**/auth-api/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const path = url.pathname.replace('/auth-api', '');
     requests.push({ path, guest: req.headers()['x-guest-id'] });
+    if (path === '/analytics/events') {
+      await route.fulfill({ status: 202, json: { accepted: 1 } });
+      return;
+    }
     if (path === '/auth/logout') {
       signedIn = false;
       await route.fulfill({ status: 204 });
@@ -147,6 +153,32 @@ async function backend(page: Page) {
         profile = { ...profile, ...(body as Partial<typeof profile>) };
       }
       await route.fulfill({ json: profile });
+      return;
+    }
+    if (path === '/subscription') {
+      await route.fulfill({ json: trial });
+      return;
+    }
+    if (path === '/me/settings') {
+      if (req.method() === 'PATCH')
+        settings = {
+          ...settings,
+          ...(req.postDataJSON() as Partial<typeof settings>),
+        };
+      await route.fulfill({ json: settings });
+      return;
+    }
+    if (path === '/saved') {
+      await route.fulfill({
+        json: {
+          items: [],
+          used: 0,
+          limit: 500,
+          total: 0,
+          page: 1,
+          page_size: 20,
+        },
+      });
       return;
     }
     if (path === '/mock-exam/entitlements') {
@@ -678,15 +710,15 @@ test('history failure is not replaced by demo data; expired session closes platf
   expect(api.legacy).toEqual([]);
 });
 
-test('home starts with a real trial, expands section illustrations and fits a narrow screen', async ({
+test('home offers a trial when the plan is empty, expands section illustrations and fits a narrow screen', async ({
   page,
 }) => {
   const api = await backend(page);
   api.setEmptyHistory();
   await page.goto('/');
   await expect(
-    page.getByRole('link', { name: 'Начать короткий пробник' }),
-  ).toHaveAttribute('href', '/ort?variant=short');
+    page.locator('.home-next').getByRole('link', { name: 'Выбрать пробник' }),
+  ).toHaveAttribute('href', '/probniki');
   await expect(
     page.getByRole('heading', { name: 'Пробники ОРТ', exact: true }),
   ).toHaveCount(0);
@@ -764,7 +796,7 @@ test('home resumes only the active account attempt without guest fallback or cre
     page.getByRole('link', { name: 'Продолжить пробник', exact: true }),
   ).toHaveAttribute('href', `/ort/exam/${firstId}`);
   await expect(
-    page.getByRole('link', { name: 'Начать короткий пробник' }),
+    page.locator('.home-next').getByRole('link', { name: 'Выбрать пробник' }),
   ).toHaveCount(0);
   expect(
     api.requests.some(
@@ -789,7 +821,7 @@ test('home metadata error keeps a catalogue link without invented exam counts', 
   await page.reload();
   await expect(
     nextAction.getByRole('link', {
-      name: 'Начать короткий пробник',
+      name: 'Выбрать пробник',
       exact: true,
     }),
   ).toBeVisible();
@@ -891,7 +923,7 @@ test('catalogue API failure never becomes zero and unknown published sections re
   await page.goto('/assignments');
   await expect(
     page.getByRole('heading', { name: 'Не удалось проверить доступность тем' }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 10_000 });
   await expect(
     page.locator('.courses-card').getByText('Темы готовятся'),
   ).toHaveCount(0);

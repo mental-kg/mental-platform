@@ -20,3 +20,16 @@ export {
   type Session,
   type Credentials,
 } from './model/schema';
+export {
+  startPasswordReset,
+  verifyPasswordReset,
+  completePasswordReset,
+  resendPasswordReset,
+} from './api/recovery';
+export { newPasswordIssue } from './model/password-rules';
+export {
+  accountSessionsOptions,
+  changePassword,
+  signOutEverywhere,
+  requestAccountDeletion,
+} from './api/security';

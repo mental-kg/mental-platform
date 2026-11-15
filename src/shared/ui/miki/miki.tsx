@@ -2,7 +2,6 @@ import {
   AnimatePresence,
   motion,
   useAnimationControls,
-  useReducedMotion,
   type TargetAndTransition,
 } from 'motion/react';
 import {
@@ -14,6 +13,7 @@ import {
   type RefObject,
 } from 'react';
 import { gameColors as c } from './tokens';
+import { useMikiReducedMotion } from './reduced-motion';
 import {
   MIKI_POSES,
   type MikiBrows,
@@ -33,6 +33,8 @@ export type MikiProps = {
   look?: MikiLook | undefined;
   /** Ширина: число — px, строка — любая CSS-величина. По умолчанию 160. */
   size?: number | string | undefined;
+  /** Кадр для прежних компактных позиций на платформе. */
+  frame?: 'platform' | undefined;
   /** Показывать рот. На логотипе рта нет; true по умолчанию только в игровых экранах. */
   mouth?: boolean | undefined;
   /** Глаза следят за курсором в idle. */
@@ -226,7 +228,7 @@ function usePointerLook(
   return enabled ? offset : undefined;
 }
 
-/** Убирает бесконечные повторы и оставляет последний кадр: режим reduced motion и пауза. */
+/** Фиксирует первый кадр в режиме reduced motion и на паузе. */
 function still(target: TargetAndTransition): TargetAndTransition {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(target)) {
@@ -240,6 +242,7 @@ export function Miki({
   state = 'idle',
   look,
   size = 160,
+  frame,
   mouth = false,
   trackPointer = false,
   replayKey,
@@ -247,10 +250,11 @@ export function Miki({
   paused = false,
   className,
   style,
-  label = 'Miki',
+  label = 'Мики',
 }: MikiProps) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useMikiReducedMotion();
   const calm = reduced || paused;
+  const compact = frame === 'platform';
   const pose = MIKI_POSES[state];
   const svgRef = useRef<SVGSVGElement>(null);
   const finish = useEffectEvent((done: MikiState) => {
@@ -259,7 +263,7 @@ export function Miki({
 
   useEffect(() => {
     const ms = pose.oneShotMs;
-    if (!ms) return;
+    if (!ms || paused) return;
     const timer = window.setTimeout(
       () => {
         finish(state);
@@ -269,7 +273,7 @@ export function Miki({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [pose.oneShotMs, state, replayKey, reduced]);
+  }, [pose.oneShotMs, state, replayKey, reduced, paused]);
 
   const openEyes =
     pose.eyes === 'pill' || pose.eyes === 'wide' || pose.eyes === 'small';
@@ -298,9 +302,10 @@ export function Miki({
       ref={svgRef}
       className={['miki', className].filter(Boolean).join(' ')}
       data-state={state}
-      viewBox="-60 -120 1374 1374"
-      width={size}
+      data-paused={calm}
+      viewBox={compact ? '0 0 1254 1254' : '-60 -120 1374 1374'}
       style={{
+        width: size,
         height: 'auto',
         overflow: 'visible',
         display: 'block',
@@ -312,11 +317,11 @@ export function Miki({
     >
       <motion.ellipse
         cx="627"
-        cy="1052"
-        rx="330"
-        ry="34"
-        fill="#13293D"
-        fillOpacity={0.08}
+        cy={compact ? 1110 : 1052}
+        rx={compact ? 300 : 330}
+        ry={compact ? 38 : 34}
+        fill={compact ? '#55263D' : '#000'}
+        fillOpacity={compact ? 0.12 : 0.08}
         style={{ originX: 0.5, originY: 0.5 }}
         animate={shadow}
       />
@@ -435,7 +440,7 @@ function Eye({
         width="90"
         height="218"
         rx="45"
-        fill={c.snow}
+        fill="#FDFDFF"
         style={{ originX: 0.5, originY: 0.5 }}
         initial={false}
         animate={
@@ -448,7 +453,7 @@ function Eye({
       <motion.path
         d={arcD}
         fill="none"
-        stroke={c.snow}
+        stroke="#FDFDFF"
         strokeWidth="58"
         strokeLinecap="round"
         style={{ originX: 0.5, originY: 0.5 }}

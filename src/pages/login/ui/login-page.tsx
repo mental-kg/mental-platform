@@ -1,9 +1,22 @@
 import { Link } from '@tanstack/react-router';
 import { brandLogo } from '@/shared/branding';
+import { Alert } from '@/shared/ui';
 import { SignInForm } from './sign-in-form';
 import './login-page.css';
 
-export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
+export function LoginPage({
+  returnTo = '/',
+  initialMethod,
+  initialContact,
+  resetDone,
+  accountClosed,
+}: {
+  returnTo?: string;
+  initialMethod?: 'phone' | 'email' | undefined;
+  initialContact?: string | undefined;
+  resetDone?: boolean | undefined;
+  accountClosed?: boolean | undefined;
+}) {
   return (
     <div className="auth-page">
       <a className="skip-link" href="#main">
@@ -20,7 +33,25 @@ export function LoginPage({ returnTo = '/' }: { returnTo?: string }) {
           <p className="auth-description">
             Продолжите подготовку вместе с mental.
           </p>
-          <SignInForm returnTo={returnTo} />
+          {resetDone && (
+            <Alert variant="success" title="Пароль изменён" role="status">
+              Войдите с новым паролем.
+            </Alert>
+          )}
+          {accountClosed && (
+            <Alert
+              variant="success"
+              title="Запрос на удаление принят"
+              role="status"
+            >
+              Аккаунт закрыт. Все сеансы завершены.
+            </Alert>
+          )}
+          <SignInForm
+            returnTo={returnTo}
+            initialMethod={initialMethod}
+            initialContact={initialContact}
+          />
           <p className="auth-note">
             Войдите по телефону или почте и паролю вашего аккаунта.
           </p>

@@ -1,0 +1,108 @@
+.miki-says {
+  --miki-bubble-border: #e5e5e5;
+  --miki-ink: #3c3c3c;
+  --miki-accent: #0593c6;
+  display: flex;
+  gap: 20px;
+  font-family: inherit;
+  color: var(--miki-ink);
+}
+.miki-says--side {
+  flex-direction: row;
+  align-items: center;
+}
+.miki-says--top {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+}
+.miki-says__mascot {
+  flex: none;
+}
+
+.miki-says__bubble {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--miki-bubble-border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 17px;
+  line-height: 1.45;
+  max-width: 420px;
+  animation: miki-bubble-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.miki-says__bubble::before,
+.miki-says__bubble::after {
+  content: '';
+  position: absolute;
+  border: solid transparent;
+}
+.miki-says--side .miki-says__bubble::before {
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-width: 10px 14px 10px 0;
+  border-right-color: var(--miki-bubble-border);
+}
+.miki-says--side .miki-says__bubble::after {
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-width: 8px 11px 8px 0;
+  border-right-color: #fff;
+}
+.miki-says--top .miki-says__bubble::before {
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 14px 10px 0 10px;
+  border-top-color: var(--miki-bubble-border);
+}
+.miki-says--top .miki-says__bubble::after {
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 11px 8px 0 8px;
+  border-top-color: #fff;
+}
+.miki-says__hl {
+  color: var(--miki-accent);
+  font-weight: 800;
+}
+.miki-says__ghost {
+  visibility: hidden;
+  display: block;
+}
+.miki-says__text {
+  position: relative;
+  display: block;
+}
+.miki-says__typed {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.miki-says__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes miki-bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miki-says__bubble {
+    animation: none;
+  }
+}

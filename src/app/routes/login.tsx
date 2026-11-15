@@ -1,16 +1,29 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { LoginPage } from '@/pages/login';
+import {
+  createFileRoute,
+  Outlet,
+  useRouterState,
+} from '@tanstack/react-router';
+import { LoginPage, loginSearch } from '@/pages/login';
 import { safeReturnTo } from '@/features/authentication';
 
 export const Route = createFileRoute('/login')({
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
-    search.redirect === undefined
-      ? {}
-      : { redirect: safeReturnTo(search.redirect) },
+  validateSearch: loginSearch,
   component: LoginRoute,
 });
 
 function LoginRoute() {
-  const { redirect } = Route.useSearch();
-  return <LoginPage returnTo={redirect ?? '/'} />;
+  const { redirect, method, contact } = Route.useSearch();
+  const { pathname, state } = useRouterState({
+    select: (router) => router.location,
+  });
+  if (pathname.replace(/\/+$/, '') !== '/login') return <Outlet />;
+  return (
+    <LoginPage
+      returnTo={safeReturnTo(redirect)}
+      initialMethod={method}
+      initialContact={contact}
+      resetDone={state.accountNotice === 'password-changed'}
+      accountClosed={state.accountNotice === 'deletion-requested'}
+    />
+  );
 }

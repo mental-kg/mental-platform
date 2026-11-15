@@ -1,0 +1,127 @@
+.premium-page {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 1080px);
+}
+.premium-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 16px clamp(16px, 4vw, 36px);
+  border: 1px solid var(--platform-primary-border);
+  border-radius: var(--radius);
+  background: var(--platform-primary-soft);
+}
+.premium-hero > div {
+  flex: 1 1 270px;
+}
+.premium-hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.2;
+}
+.premium-hero p,
+.premium-panel :is(h2, h3, p) {
+  margin: 0;
+}
+.premium-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.premium-panel {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  padding: clamp(14px, 2.5vw, 24px);
+  border: 1px solid var(--platform-border);
+  border-radius: var(--radius);
+  background: var(--platform-surface);
+}
+.premium-panel h2 {
+  font-size: 21px;
+}
+.premium-benefits,
+.premium-price {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.premium-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.premium-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.premium-benefits svg {
+  color: var(--selection-text);
+  flex: none;
+}
+.premium-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.premium-comparison :is(th, td) {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--platform-border);
+}
+.premium-comparison small {
+  display: block;
+  color: var(--selection-text);
+}
+.premium-tariffs {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+}
+.premium-tariff {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--radius-control);
+}
+.premium-price__amount strong {
+  font-size: 27px;
+}
+.premium-price__amount del {
+  color: var(--muted-foreground);
+}
+.premium-note {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.premium-price-jump {
+  display: none;
+}
+.premium-promo {
+  display: grid;
+  gap: 8px;
+}
+.premium-promo-toggle {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+@media (max-width: 770px) {
+  .premium-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .premium-price-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

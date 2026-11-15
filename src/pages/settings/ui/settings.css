@@ -1,0 +1,103 @@
+.settings-page > h1 {
+  margin: 0 0 20px;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(130px, 170px) minmax(0, 640px);
+  gap: 24px;
+  align-items: start;
+}
+.settings-nav {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 20px;
+}
+.settings-content,
+.settings-section,
+.settings-form {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.settings-content {
+  gap: 16px;
+}
+.settings-section,
+.settings-form {
+  width: 100%;
+}
+.settings-section {
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--platform-border);
+  border-radius: var(--radius);
+  scroll-margin-top: 16px;
+}
+.settings-section :is(h2, p) {
+  margin: 0;
+}
+.settings-section h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.settings-section > p {
+  color: var(--muted-foreground);
+}
+.settings-section details,
+.settings-form > :is(.text-field, fieldset) {
+  width: 100%;
+}
+.settings-section details summary {
+  cursor: pointer;
+  padding-block: 8px;
+}
+.settings-toggle,
+.settings-segments,
+.settings-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.settings-toggle {
+  width: 100%;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.settings-subjects {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.settings-subjects label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--radius-control);
+}
+.settings-sessions,
+.settings-reports {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+.settings-sessions li,
+.settings-reports li {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

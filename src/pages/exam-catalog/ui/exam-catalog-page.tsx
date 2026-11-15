@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Clock3 } from 'lucide-react';
 import ortImage from './images/ort.jpg';
+import ortWebp from './images/ort.webp';
 import mathImage from './images/math.jpg';
 import kyrgyzImage from './images/kyrgyz.jpg';
 import russianImage from './images/russian.jpg';
@@ -77,11 +78,14 @@ export function ExamCatalogPage() {
         {exams.map((exam) => {
           const content = (
             <>
-              <img
-                src={exam.image}
-                alt=""
-                loading={exam.id === 'ort' ? 'eager' : 'lazy'}
-              />
+              {exam.id === 'ort' ? (
+                <picture>
+                  <source srcSet={ortWebp} type="image/webp" />
+                  <img src={exam.image} alt="" />
+                </picture>
+              ) : (
+                <img src={exam.image} alt="" loading="lazy" />
+              )}
               <span className="exam-catalog-content">
                 <span className="exam-catalog-topline">
                   {exam.available ? 'Доступен' : 'Скоро'}

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { MikiSays } from '@/shared/ui/miki-onboarding';
+import { MikiSays } from '@/shared/ui/miki';
 import { firstLessonCopy } from '../model/copy.ru';
 
 export function FirstLessonGuide({

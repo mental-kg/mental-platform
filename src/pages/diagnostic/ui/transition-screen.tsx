@@ -1,4 +1,4 @@
-import { Kimi } from '@/shared/ui/animated-kimi';
+import { Miki } from '@/shared/ui/miki';
 
 export function DiagnosticTransitionScreen({
   active,
@@ -22,7 +22,13 @@ export function DiagnosticTransitionScreen({
       inert={!active}
     >
       <div className="diagnostic-section-transition__content">
-        <Kimi state="thinking" size={144} label="Кими" />
+        <Miki
+          state="thinking"
+          size={144}
+          frame="platform"
+          paused={!active}
+          label="Мики"
+        />
         <p>{result ? 'Загружаем результат…' : 'Загружаем следующий раздел…'}</p>
       </div>
     </div>

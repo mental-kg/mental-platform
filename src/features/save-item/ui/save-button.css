@@ -1,0 +1,18 @@
+.save-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.save-control__button {
+  width: 44px;
+  height: 44px;
+}
+.save-control__button[aria-pressed='true'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+}
+.save-control__error {
+  color: var(--error-text);
+  font-size: 13px;
+}

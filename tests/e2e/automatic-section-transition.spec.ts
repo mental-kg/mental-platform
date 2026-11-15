@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures/diagnostic-test';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('server deadline reconciliation fades through Kimi and reveals loading failures', async ({
+test('server deadline reconciliation fades through Miki and reveals loading failures', async ({
   page,
   context,
   diagnostic,
@@ -16,8 +16,10 @@ test('server deadline reconciliation fades through Kimi and reveals loading fail
     .fill('+996700123456');
   await page.getByRole('textbox', { name: 'Номер школы' }).fill('12');
   const region = page.getByRole('combobox', { name: 'Регион' });
-  await region.click();
-  await page.getByRole('option', { name: 'Бишкек', exact: true }).click();
+  await region.press('ArrowDown');
+  await page.getByRole('listbox').waitFor();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
   await expect(region).toContainText('Бишкек');
   await page.getByRole('checkbox').check();
   await page

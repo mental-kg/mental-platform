@@ -101,6 +101,19 @@ export const questionsSchema = z.object({
     )
     .default([]),
 });
+export const reviewsSchema = z.object({
+  items: z.array(
+    z.object({
+      question: questionSchema,
+      outcome: z.enum(['correct', 'incorrect', 'skipped']),
+      correct_option_id: answerSchema.shape.option_id,
+      explanation: z.string(),
+    }),
+  ),
+  page: z.number().int().positive(),
+  total_pages: z.number().int().nonnegative(),
+  locked_count: z.number().int().nonnegative(),
+});
 export const resultSchema = z.object({
   score: z.object({
     points: z.number(),

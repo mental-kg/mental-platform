@@ -1,4 +1,4 @@
-import kimi from '@/shared/branding/logos/kimi-sky-blue.svg';
+import { brandMascot } from '@/shared/branding';
 import { useArtPlayback } from '../model/use-art-playback';
 
 export type PlanIconName =
@@ -141,8 +141,8 @@ export function PlanCompanion({ complete = false }: { complete?: boolean }) {
           fill="#58A775"
         />
       </g>
-      <g className="plan-companion__kimi">
-        <image href={kimi} x="3" y="37" width="220" height="220" />
+      <g className="plan-companion__miki">
+        <image href={brandMascot} x="3" y="37" width="220" height="220" />
         <g className="plan-companion__hat">
           <path d="m83 75 18-52 47 40" fill="#F6C84A" />
           <path d="m94 43 35 5 13 11-54 4Z" fill="#FF9142" />
@@ -187,7 +187,7 @@ export function PlanTraveler() {
       aria-hidden="true"
     >
       <g className="plan-traveler__float">
-        <image href={kimi} x="-25" y="-25" width="150" height="150" />
+        <image href={brandMascot} x="-25" y="-25" width="150" height="150" />
       </g>
     </svg>
   );

@@ -1,8 +1,11 @@
 import { useState, type SyntheticEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, errorMessage } from '@/shared/api';
-import { learningGoalsOptions, useSaveLearningGoals } from '../model/goals/api';
-import { type Goals } from '../model/goals/schema';
+import {
+  learningGoalsOptions,
+  useSaveLearningGoals,
+  type Goals,
+} from '@/entities/learning';
 import { subjectLabels, type Session } from '@/entities/session';
 import { Button, ErrorState, LoadingState } from '@/shared/ui';
 import './account-goals.css';

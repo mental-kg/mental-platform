@@ -204,20 +204,20 @@
 }
 
 .practice-workspace {
-  --practice-kimi-size: 72px;
+  --practice-miki-size: 72px;
 }
-.practice-kimi-slot {
-  width: var(--practice-kimi-size);
-  height: var(--practice-kimi-size);
-  flex: 0 0 var(--practice-kimi-size);
+.practice-miki-slot {
+  width: var(--practice-miki-size);
+  height: var(--practice-miki-size);
+  flex: 0 0 var(--practice-miki-size);
 }
 .practice-workspace .lesson-footer .lesson-footer__message {
   display: flex;
-  min-height: var(--practice-kimi-size);
+  min-height: var(--practice-miki-size);
 }
 @media (max-width: 640px) {
   .practice-workspace {
-    --practice-kimi-size: 56px;
+    --practice-miki-size: 56px;
   }
   .practice-workspace .lesson-footer__message {
     gap: 12px;

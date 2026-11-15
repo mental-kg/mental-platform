@@ -12,13 +12,14 @@ export class ApiError extends Error {
   }
 }
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'PATCH';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal | undefined;
   timeoutMs?: number;
   idempotencyKey?: string;
   baseUrl?: string;
   requestedWith?: boolean;
+  keepalive?: boolean;
   headers?: Record<string, string>;
 }
 export async function request<T>(
@@ -43,6 +44,7 @@ export async function request<T>(
       method: options.method ?? 'GET',
       credentials: 'include',
       cache: 'no-store',
+      keepalive: options.keepalive ?? false,
       signal: controller.signal,
       headers: {
         Accept: 'application/json',

@@ -5,10 +5,6 @@ src/app/routeTree.gen.ts
 playwright-report
 test-results
 test-results-presentation
-.impeccable/review
-.impeccable/hook.cache.json
+.impeccable/
+.tanstack/tmp/
 .agents/skills/duolingo-ux-reference/
-# Supplied mascot animations: preserve the original archive asset byte-for-byte.
-src/shared/ui/animated-kimi/kimi.css
-
-src/shared/ui/miki-onboarding/miki.css

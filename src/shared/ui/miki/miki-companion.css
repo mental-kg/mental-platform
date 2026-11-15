@@ -1,0 +1,21 @@
+.miki-companion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.miki-result {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-inline: auto;
+}
+.miki-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.miki-heading > :last-child {
+  min-width: 0;
+}

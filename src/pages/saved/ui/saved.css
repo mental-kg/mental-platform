@@ -1,0 +1,50 @@
+.saved-page {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.saved-page :is(h1, h2, p) {
+  margin: 0;
+}
+.saved-page p {
+  color: var(--platform-muted);
+}
+.saved-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.saved-card,
+.saved-empty {
+  padding: 16px;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--radius);
+}
+.saved-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: start;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.saved-card h2 {
+  font-size: 18px;
+}
+.saved-card[data-unavailable='true'] {
+  background: var(--surface-subtle);
+}
+.saved-empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}

@@ -2,6 +2,7 @@ import { getResponse } from 'msw';
 import { readFile } from 'node:fs/promises';
 import { test as base } from './diagnostic-test';
 import { authHandlers } from './auth-handlers';
+import { preferences, trial } from './account-rollout';
 import { registrationHandlers } from './registration-handlers';
 import { planKeys, planTasks, planUnits } from './study-plan-fixture';
 import {
@@ -19,6 +20,7 @@ export const test = base.extend<{ platform: undefined }>({
       const date = new Date();
       const today = `${String(date.getFullYear())}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
       let revision = 0;
+      let settings = { ...preferences };
       const statuses = new Map<string, PlanStatus>();
       const snapshot = () => ({
         revision,
@@ -44,6 +46,19 @@ export const test = base.extend<{ platform: undefined }>({
         const body = request.postData();
         const url = new URL(request.url());
         const path = url.pathname.slice('/auth-api'.length);
+        if (path === '/me/settings') {
+          if (request.method() === 'PATCH')
+            settings = {
+              ...settings,
+              ...(request.postDataJSON() as Partial<typeof settings>),
+            };
+          await route.fulfill({ json: settings });
+          return;
+        }
+        if (path === '/analytics/events') {
+          await route.fulfill({ status: 202, json: { accepted: 1 } });
+          return;
+        }
         const response = await getResponse(
           [...authHandlers, ...registrationHandlers],
           new Request(request.url(), {
@@ -92,6 +107,15 @@ export const test = base.extend<{ platform: undefined }>({
           return;
         }
         const responses: Record<string, unknown> = {
+          '/subscription': trial,
+          '/saved': {
+            items: [],
+            used: 0,
+            limit: 500,
+            total: 0,
+            page: 1,
+            page_size: 20,
+          },
           '/bank/sections': [],
           '/bank/topics': [],
           '/mock-exam/attempts/active': { attempt: null },

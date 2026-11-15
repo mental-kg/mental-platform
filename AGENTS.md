@@ -1,7 +1,5 @@
 # Mental Academy engineering rules
 
-@/Users/islamaibekov/.codex/RTK.md
-
 ## Shell
 
 Всегда используйте RTK, включая первую команду: `rtk git status`, `rtk ls`, `rtk proxy rg`, `rtk proxy cat`, `rtk proxy pnpm ...`. Инструкции читать полностью. Не заменять ошибки повторным запуском ради формата вывода. Сохранять pnpm и единственный pnpm-lock.yaml.
@@ -47,7 +45,7 @@ rtk proxy pnpm build
 
 Короткий и полный пробники на `/ort` и `/probniki` работают через существующий API `/mock-exam`. Банк вопросов, ключи, дедлайны и результат принадлежат серверу. Тестовые ответы ОРТ разрешены в `tests/` и исключены из сборок приложения. Приложение использует только серверные учебные данные. Учебные fixtures и тестовые ключи находятся в tests и исключаются из сборки. Старые `/learning` и `/mock-exams` не восстанавливаются.
 
-По прямому запросу от 10.11.2026 вся учебная платформа, `/login` и публичные `/ort` и `/probniki` используют единую Uxcel-inspired композицию, исследованную через Mobbin: светлая основа, компактная боковая навигация, тонкие границы, плоские controls 8px и карточки 12px. Основной цвет — Sky blue #0593C6, белый — #FCFFFF, Hot Pink #D83995 — акцент внимания. Google Sans для всего текста интерфейса, включая заголовки и controls; веса 400–600, шрифты только локальные с OFL notice. В брендовых позициях и favicon — только предоставленная иконка Кими `shared/branding/logos/kimi-sky-blue.svg`, без wordmark mental. `@mental-academy/ui` удалён; использовать локальные компоненты `shared/ui`. Навигация содержит семь действующих разделов и мобильный modal drawer; поиск открывает реальные учебные материалы. Токены в app/styles/tokens.css; система и границы адаптаций — DESIGN.md, docs/brilliant-design-system.md и docs/platform-dashboard.md.
+По прямому запросу от 10.11.2026 вся учебная платформа, `/login` и публичные `/ort` и `/probniki` используют единую Uxcel-inspired композицию, исследованную через Mobbin: светлая основа, компактная боковая навигация, тонкие границы, плоские controls 8px и карточки 12px. Основной цвет — Sky blue #0593C6, белый — #FCFFFF, Hot Pink #D83995 — акцент внимания. Google Sans для всего текста интерфейса, включая заголовки и controls; веса 400–600, шрифты только локальные с OFL notice. В брендовых позициях и favicon — только предоставленная иконка Мики `shared/branding/logos/miki-sky-blue.svg`, без wordmark mental. `@mental-academy/ui` удалён; использовать локальные компоненты `shared/ui`. В навигации действуют «Сохранённые» (`/saved`) и «Настройки» (`/settings`). Мобильная навигация использует modal drawer; поиск открывает реальные учебные материалы. Токены в app/styles/tokens.css; система и границы адаптаций — DESIGN.md, docs/brilliant-design-system.md и docs/platform-account.md.
 
 ## UX/UI и тексты
 
