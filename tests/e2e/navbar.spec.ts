@@ -1,9 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/diagnostic-test';
+
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test('navbar shows real destinations, active state and an accessible menu', async ({
   page,
 }) => {
-  await page.goto('/probniki');
+  await page.goto('/ort');
   const header = page.locator('.app-header');
   const mainNav = page.getByRole('navigation', { name: 'Основная навигация' });
   const visibleBrand = header.locator(
@@ -58,7 +60,7 @@ test('navbar shows real destinations, active state and an accessible menu', asyn
     await menuButton.click();
     await menu.getByRole('link', { name: 'Пробные экзамены' }).click();
   }
-  await expect(page).toHaveURL(/\/probniki\/?$/);
+  await expect(page).toHaveURL(/\/ort\/?$/);
   await page.getByRole('link', { name: 'Выбрать полный' }).click();
   await expect(page).toHaveURL(/\/ort\?variant=full$/);
   await expect(page.getByText('Авторский тренировочный вариант')).toHaveCount(

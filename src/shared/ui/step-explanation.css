@@ -1,0 +1,54 @@
+.step-explanation {
+  min-width: 0;
+}
+.step-explanation__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.step-explanation__text {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.step-explanation__text + .step-explanation__text {
+  margin-top: 16px;
+}
+.step-explanation__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.step-explanation__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 12px 0;
+}
+.step-explanation__dots button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.step-explanation__dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.step-explanation__dots [aria-current='step'] span {
+  background: var(--primary);
+}
+.step-explanation__dots button:focus-visible {
+  outline: 2px solid var(--ring);
+  border-radius: 8px;
+}

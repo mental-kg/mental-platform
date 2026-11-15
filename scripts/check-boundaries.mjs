@@ -41,8 +41,14 @@ for (const file of files) {
   visit(source);
   const dependencies = [];
   for (const specifier of imports) {
+    if (specifier === 'msw' || specifier.startsWith('msw/'))
+      failures.push(`Test mock imported by application: ${file}`);
     const target = ts.resolveModuleName(specifier, file, parsed.options, ts.sys)
       .resolvedModule?.resolvedFileName;
+    if (target?.startsWith(path.resolve('tests') + path.sep))
+      failures.push(
+        `Test fixtures imported by application: ${file} -> ${target}`,
+      );
     if (!target || !target.startsWith(root) || !existsSync(target)) continue;
     dependencies.push(target);
     const from = path.relative(root, file).split(path.sep);

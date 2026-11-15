@@ -140,7 +140,7 @@ export function UpcomingExamPage({ examId }: { examId: string }) {
     return (
       <div className="exam-catalog">
         <h1>Экзамен не найден</h1>
-        <Link to="/probniki">К каталогу пробников</Link>
+        <Link to="/ort">К каталогу пробников</Link>
       </div>
     );
   return (
@@ -153,7 +153,7 @@ export function UpcomingExamPage({ examId }: { examId: string }) {
           Задания для этого пробника ещё готовятся. Выберите доступный экзамен в
           каталоге.
         </p>
-        <Link to="/probniki">
+        <Link to="/ort">
           Все пробные экзамены <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>

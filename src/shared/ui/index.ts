@@ -39,3 +39,17 @@ export { VideoPlayer } from './video-player';
 
 export { MathExplanation, type MathExplanationProps } from './math-explanation';
 export { EqualGroups } from './equal-groups';
+
+export { LessonDialog } from './lesson-dialog';
+export { ResultCount } from './result-count';
+export { LessonCompletionArt } from './completion-art';
+
+export {
+  GeometryFigure,
+  InteractiveGraph,
+  StepExplanation,
+  QuestionVisuals,
+} from './math-visuals';
+export { MathReferenceProvider } from './math-reference';
+
+export { LessonReviewArt } from './review-art';

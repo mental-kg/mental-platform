@@ -28,11 +28,11 @@ export function guestHeaders(): Record<string, string> {
   const parsed = z.uuid().safeParse(value);
   return parsed.success ? { 'X-Guest-Id': parsed.data } : {};
 }
-function transport(signal: AbortSignal) {
+function transport(signal: AbortSignal, account = false) {
   return {
-    baseUrl: env.diagnosticApiUrl,
+    baseUrl: env.apiUrl,
     requestedWith: false,
-    headers: guestHeaders(),
+    headers: account ? {} : guestHeaders(),
     signal,
   };
 }
@@ -40,22 +40,22 @@ const path = (id: string) => `/mock-exam/attempts/${encodeURIComponent(id)}`;
 export const diagnosticApi = {
   metadata: (signal: AbortSignal) =>
     request('/mock-exam/exams', z.object({ items: z.array(metadataSchema) }), {
-      baseUrl: env.diagnosticApiUrl,
+      baseUrl: env.apiUrl,
       requestedWith: false,
       signal,
     }),
   consent: (signal: AbortSignal) =>
     request('/legal/consent', consentSchema, {
-      baseUrl: env.diagnosticApiUrl,
+      baseUrl: env.apiUrl,
       signal,
     }),
-  async active(signal: AbortSignal) {
+  async active(signal: AbortSignal, account = false) {
     try {
       return (
         await request(
           '/mock-exam/attempts/active',
           z.object({ attempt: snapshotSchema.nullable() }),
-          transport(signal),
+          transport(signal, account),
         )
       ).attempt;
     } catch (error) {
@@ -99,15 +99,21 @@ export const diagnosticApi = {
   },
   start: (
     variant: DiagnosticVariant,
-    profile: DiagnosticProfile,
+    profile: DiagnosticProfile | undefined,
     key: string,
     signal: AbortSignal,
   ) =>
     request('/mock-exam/attempts', snapshotSchema, {
-      ...transport(signal),
+      ...transport(signal, profile === undefined),
       method: 'POST',
       idempotencyKey: key,
-      body: { variant, locale: 'ru-KG', profile: profileSchema.parse(profile) },
+      body: {
+        variant,
+        locale: 'ru-KG',
+        ...(profile === undefined
+          ? {}
+          : { profile: profileSchema.parse(profile) }),
+      },
     }),
   snapshot: (id: string, signal: AbortSignal) =>
     request(path(id), snapshotSchema, transport(signal)),

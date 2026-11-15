@@ -1,1 +1,1 @@
-export { env, routerBasepath } from './env';
+export { env } from './env';

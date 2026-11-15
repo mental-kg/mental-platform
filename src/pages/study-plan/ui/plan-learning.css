@@ -98,7 +98,8 @@
   height: 100%;
   display: block;
   background: var(--primary);
-  transition: width 450ms var(--ease-out);
+  transform-origin: left center;
+  transition: transform 450ms var(--ease-out);
 }
 .plan-learning__content {
   flex: 1;
@@ -193,7 +194,8 @@
   display: block;
   height: 100%;
   background: var(--primary);
-  transition: width 350ms var(--ease-out);
+  transform-origin: left center;
+  transition: transform 350ms var(--ease-out);
 }
 .plan-diagram-line {
   stroke-dasharray: 600;

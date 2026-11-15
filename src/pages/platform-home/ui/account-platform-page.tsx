@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { sessionOptions } from '@/entities/session';
 import { LoadingState } from '@/shared/ui';
@@ -12,17 +11,21 @@ import type { PlatformView } from '../model/view';
 import './account-platform.css';
 
 export function AccountPlatformPage({
-  view,
+  view = 'dashboard',
   section,
+  course,
   attemptId,
 }: {
-  view: PlatformView;
+  view?: PlatformView;
   section?: string;
+  course?: string;
   attemptId?: string;
-}) {
+} = {}) {
   const session = useQuery(sessionOptions());
   if (session.isPending || !session.data)
     return <LoadingState text="Загружаем аккаунт…" />;
+  if (view === 'practice' && attemptId)
+    return <AccountPractice attemptId={attemptId} />;
   const profile = session.data;
   if (view === 'dashboard') return <AccountHome profile={profile} />;
   return (
@@ -35,31 +38,19 @@ export function AccountPlatformPage({
           </header>
           <AccountLearningProgress />
           <AccountGoals subjects={profile.subjects} />
-          <AttemptHistory />
+          <div id="attempt-history">
+            <AttemptHistory />
+          </div>
         </>
       )}
       {view === 'assignments' && (
-        <AccountCourses {...(section ? { section } : {})} />
+        <AccountCourses
+          {...(section ? { section } : {})}
+          {...(course ? { course } : {})}
+        />
       )}
       {view === 'practice' && (
         <AccountPractice {...(attemptId ? { attemptId } : {})} />
-      )}
-      {view === 'homework' && (
-        <>
-          <header className="account-heading">
-            <h1>Мой план</h1>
-          </header>
-          <div className="account-empty">
-            <h2>Домашние задания пока недоступны</h2>
-            <p>
-              Здесь появятся задания для вашего аккаунта. Сейчас можно
-              продолжить подготовку в пробниках.
-            </p>
-            <Link className="ui-button ui-button-primary" to="/probniki">
-              Выбрать пробник
-            </Link>
-          </div>
-        </>
       )}
     </div>
   );

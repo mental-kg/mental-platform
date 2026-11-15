@@ -1,24 +1,24 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/platform-test';
 
 test.beforeEach(async ({ context }) => {
   await context.clearCookies({ name: 'mental_auth_demo' });
 });
 
 test('protected deep link survives sign-in and reload', async ({ page }) => {
-  await page.goto('/assignments?item=math-lesson-2');
+  await page.goto('/homework?view=list&mission=all');
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await page
     .getByRole('textbox', { name: 'Номер телефона' })
     .fill('+996706916165');
   await page.locator('input[name="password"]').fill('200x30003x');
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
-  await expect(page).toHaveURL(/\/assignments\?item=math-lesson-2$/);
+  await expect(page).toHaveURL(/\/homework\?view=list&mission=all$/);
   await expect(
-    page.getByRole('button', { name: 'Перейти к вопросам' }),
+    page.getByRole('button', { name: /Находим долю от числа/ }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole('button', { name: 'Перейти к вопросам' }),
+    page.getByRole('button', { name: /Находим долю от числа/ }),
   ).toBeVisible();
   const storage = await page.evaluate(() =>
     [localStorage, sessionStorage].map((store) =>
@@ -29,22 +29,30 @@ test('protected deep link survives sign-in and reload', async ({ page }) => {
     ),
   );
   expect(JSON.stringify(storage)).not.toContain('200x30003x');
-  // MSW maintains its own development-only cookie jar in localStorage.
-  const appStorage = storage
-    .flat()
-    .filter((item) => item?.[0] !== '__msw-cookie-store__');
-  expect(JSON.stringify(appStorage)).not.toContain('mental_auth_demo');
+  expect(JSON.stringify(storage)).not.toContain('mental_auth_demo');
 });
 
 test('public exams remain accessible without an account', async ({ page }) => {
-  for (const path of ['/ort', '/probniki']) {
-    await page.goto(path);
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.getByRole('main')).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: 'Войти в аккаунт' }),
-    ).toHaveCount(0);
-  }
+  await page.goto('/ort');
+  await expect(page).toHaveURL('/ort');
+  await expect(
+    page.getByRole('heading', { name: 'С чего начать подготовку к ОРТ?' }),
+  ).toBeVisible();
+});
+
+test('the platform catalogue opens after sign-in', async ({ page }) => {
+  await page.goto('/probniki');
+  await expect(page).toHaveURL(/\/login\?redirect=/);
+  expect(new URL(page.url()).searchParams.get('redirect')).toBe('/probniki');
+  await page
+    .getByRole('textbox', { name: 'Номер телефона' })
+    .fill('+996706916165');
+  await page.getByLabel('Пароль', { exact: true }).fill('200x30003x');
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  await expect(page).toHaveURL('/probniki');
+  await expect(
+    page.getByRole('heading', { name: 'Пробные тесты' }),
+  ).toBeVisible();
 });
 
 test('expired session is checked on focus without showing protected content', async ({
@@ -120,7 +128,11 @@ test('an authenticated account without study access cannot mount lessons and can
 }) => {
   const learningRequests: string[] = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname.startsWith('/api/learning'))
+    if (
+      /^\/auth-api\/(?:study-plan|learning|courses)/.test(
+        new URL(request.url()).pathname,
+      )
+    )
       learningRequests.push(request.url());
   });
   await page.goto('/login');

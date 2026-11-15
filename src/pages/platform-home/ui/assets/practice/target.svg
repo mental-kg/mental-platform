@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="ic ic-tgt"><style>.ic-tgt *{transform-box:view-box}
+.ic-tgt .arr{animation:ic-tgt-a 2.6s infinite}
+@keyframes ic-tgt-a{0%{transform:translate(0,0);opacity:1}6%{opacity:0;transform:translate(0,0)}7%,22%{opacity:0;transform:translate(70px,-70px)}
+  26%{opacity:1;transform:translate(70px,-70px);animation-timing-function:cubic-bezier(.6,0,1,.6)}36%{transform:translate(0,0)}100%{transform:translate(0,0);opacity:1}}
+.ic-tgt .q{transform-origin:96px 108px;animation:ic-tgt-q 2.6s ease-out infinite}
+@keyframes ic-tgt-q{0%,36%,62%,100%{transform:rotate(0)}40%{transform:rotate(-5deg)}46%{transform:rotate(4deg)}52%{transform:rotate(-2deg)}57%{transform:rotate(1deg)}}
+.ic-tgt .tg{transform-origin:96px 108px;animation:ic-tgt-t 2.6s ease-out infinite}
+@keyframes ic-tgt-t{0%,36%,56%,100%{transform:scale(1)}40%{transform:scale(.93)}48%{transform:scale(1.03)}}
+@media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } .ic circle:has(animateMotion) { display: none; } }</style>
+<g class="tg">
+<circle cx="96" cy="114" r="66" fill="#EA2B2B"/>
+<circle cx="96" cy="108" r="66" fill="#FF4B4B"/>
+<circle cx="96" cy="108" r="48" fill="#fff"/>
+<circle cx="96" cy="108" r="32" fill="#FF4B4B"/>
+<circle cx="96" cy="108" r="15" fill="#FFC800"/>
+<path d="M54 74 A54 54 0 0 1 80 56" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".45"/>
+</g>
+<g class="arr"><g class="q">
+  <path d="M96 108 L166 38" stroke="#1899D6" stroke-width="9" stroke-linecap="round"/>
+  <path d="M160 30 L170 20 L182 22 L172 34 Z" fill="#1CB0F6"/>
+  <path d="M174 44 L184 34 L182 22 L170 32 Z" fill="#1899D6"/>
+</g></g></svg>

@@ -13,7 +13,7 @@
 - Не создавать processes/widgets/пустые папки без обоснования. Локальные page components остаются в page.
 - Shared не содержит бизнес-правил, маршрутов экзамена или фикстур.
 - Routes только в `src/app/routes`; routeTree.gen.ts генерируется, не редактируется. Router plugin перед React plugin, autoCodeSplitting сохранять.
-- Не импортировать MSW/fixtures за пределами app/mocks и tests. Production должен проходить isolation check.
+- MSW и fixtures разрешены только в tests. Dev и production используют серверные API. Production должен проходить isolation check.
 
 ## Code and naming
 
@@ -25,7 +25,7 @@ TanStack Query — server state; Zustand только scoped local exam journal.
 
 UI → IndexedDB commit → versioned API PUT → durable ACK. Не удалять новое pending старым ACK. Сохранять идемпотентность и безопасные retry. При storage error не заявлять «сохранено». Web Lock должен корректно очищаться в Strict Mode. Официальные результаты и авторизация — серверные обязанности.
 
-HTTP через shared/api, AbortSignal и timeout обязательны. Не логировать body/cookie/token/stack; не хранить auth-токены в localStorage. Любое изменение контракта обновляет docs/api-contract.md и MSW.
+HTTP через shared/api, AbortSignal и timeout обязательны. Не логировать body/cookie/token/stack; не хранить auth-токены в localStorage. Любое изменение контракта обновляет docs/api-contract.md и затронутые тесты.
 
 ## Validation
 
@@ -45,12 +45,13 @@ rtk proxy pnpm build
 
 ## Brand invariants
 
-Новый `/ort` по прямому запросу пользователя и MAIN_ORT_2026_CODEX_SPEC является frontend-only демонстрацией: локальные epoch-таймеры, localStorage, предоставленный original/unreviewed JSON с клиентскими ключами разрешены только для этого модуля. Учебная платформа по запросу от 04.11.2026 — функциональная development-демонстрация на `/`, `/dashboard`, `/homework`, `/assignments`, `/practice`, `/progress`, `/settings`: уроки, задания, практика и профиль работают через MSW с localStorage. Учебные fixtures и ключи остаются только в app/mocks и исключаются из production. Результаты демоданных не являются официальными баллами ОРТ. Старые `/learning` и `/mock-exams` не восстанавливаются. Правила серверного времени, ACK и скрытых ключей продолжают действовать для существующих API-пробников. Не подключать backend к `/ort` или учебной платформе без нового задания.
+Короткий и полный пробники на `/ort` и `/probniki` работают через существующий API `/mock-exam`. Банк вопросов, ключи, дедлайны и результат принадлежат серверу. Тестовые ответы ОРТ разрешены в `tests/` и исключены из сборок приложения. Приложение использует только серверные учебные данные. Учебные fixtures и тестовые ключи находятся в tests и исключаются из сборки. Старые `/learning` и `/mock-exams` не восстанавливаются.
 
 По прямому запросу от 10.11.2026 вся учебная платформа, `/login` и публичные `/ort` и `/probniki` используют единую Uxcel-inspired композицию, исследованную через Mobbin: светлая основа, компактная боковая навигация, тонкие границы, плоские controls 8px и карточки 12px. Основной цвет — Sky blue #0593C6, белый — #FCFFFF, Hot Pink #D83995 — акцент внимания. Google Sans для всего текста интерфейса, включая заголовки и controls; веса 400–600, шрифты только локальные с OFL notice. В брендовых позициях и favicon — только предоставленная иконка Кими `shared/branding/logos/kimi-sky-blue.svg`, без wordmark mental. `@mental-academy/ui` удалён; использовать локальные компоненты `shared/ui`. Навигация содержит семь действующих разделов и мобильный modal drawer; поиск открывает реальные учебные материалы. Токены в app/styles/tokens.css; система и границы адаптаций — DESIGN.md, docs/brilliant-design-system.md и docs/platform-dashboard.md.
 
 ## UX/UI и тексты
 
+- Mental Pink `#D83995` применять точечно, когда важно обратить внимание на критичное состояние. Пример — последняя минута раздела ОРТ.
 - Для новых экранов и изменений интерфейса читать `docs/ux-ui-guidelines.md`. Визуальный источник — DESIGN.md и согласованный Uxcel-референс. При работе с текстом также читать `.agents/skills/duolingo-ux-reference/references/ux-writing.md` и `references/writing-mechanics.md`; этот справочник используется только для ясности текстов, а не как источник визуальной системы.
 - Порядок решений: прямое задание пользователя → эти инженерные и брендовые правила → `docs/ux-ui-guidelines.md` → исходный справочник. Визуальные токены брать из `src/app/styles/tokens.css`, компоненты форм и кнопок из `shared/ui` там, где они подходят. Не переносить фирменные цвета, шрифты, персонажей и названия Duolingo.
 - Тексты интерфейса писать по-русски, коротко и конкретно: действие на кнопке, следующий шаг при ошибке, реальный результат при успехе. Не обещать авторизацию, сохранение, оплату или официальный результат до подтверждения соответствующим источником.

@@ -1,11 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/diagnostic-test';
 
 test('math engine loads on demand; display math changes without moving the controls', async ({
   page,
 }) => {
   const mathRequests: string[] = [];
   page.on('request', (request) => {
-    if (/katex|math-formula/.test(request.url()))
+    if (
+      /katex|math-formula/.test(request.url()) &&
+      !request.url().includes('/fonts/')
+    )
       mathRequests.push(request.url());
   });
   await page.goto('/ort');

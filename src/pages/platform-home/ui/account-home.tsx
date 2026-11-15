@@ -1,3 +1,4 @@
+import { HomeKimi } from './home-kimi';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -317,7 +318,8 @@ export function AccountHome({ profile }: { profile: Session }) {
   });
   return (
     <div className="account-platform account-home">
-      <header className="home-greeting">
+      <header className="home-greeting kimi-heading">
+        <HomeKimi />
         <h1>
           {profile.name
             ? `Продолжим учиться, ${profile.name.split(' ')[0] ?? profile.name}`

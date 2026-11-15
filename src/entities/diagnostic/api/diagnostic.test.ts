@@ -28,6 +28,18 @@ afterEach(() => {
   localStorage.clear();
 });
 describe('updated diagnostic API contract', () => {
+  it('starts an account attempt without guest identity or duplicate profile', async () => {
+    localStorage.setItem('mental-guest-id', operation);
+    const fetch = vi.fn().mockResolvedValue(Response.json(snapshot));
+    vi.stubGlobal('fetch', fetch);
+    await diagnosticApi.start('short', undefined, operation, signal());
+    const init = fetch.mock.calls[0]?.[1] as RequestInit;
+    expect(init.body).toBe(
+      JSON.stringify({ variant: 'short', locale: 'ru-KG' }),
+    );
+    expect(new Headers(init.headers).has('X-Guest-Id')).toBe(false);
+    expect(init.credentials).toBe('include');
+  });
   it('accepts null navigation and nullable historical variant', async () => {
     vi.stubGlobal(
       'fetch',

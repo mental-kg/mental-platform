@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../fixtures/platform-test';
 
 test.beforeEach(async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(
     info.project.name.includes('mobile')
       ? { width: 390, height: 844 }
@@ -102,7 +103,9 @@ test('topic opens path, task opens entry and subsequent steps skip entry', async
   await expect(
     page.getByRole('radio', { name: '7', exact: true }),
   ).toBeVisible();
-  await expect(page.locator('.plan-practice .katex').first()).toBeVisible();
+  await expect(
+    page.locator('.plan-practice .num').filter({ hasText: /^7$/ }),
+  ).toBeVisible();
   await page.screenshot({
     path: `.impeccable/review/plan-lesson-${info.project.name}-practice.png`,
     scale: 'css',
@@ -196,20 +199,13 @@ test('individual feedback, retry and sound preference work without false complet
   ).toBeVisible();
 });
 
-test('storage failure retains the last correct answer and retries the durable commit', async ({
+test('API failure retains the last correct answer and retries the commit', async ({
   page,
 }) => {
   await practice(page);
-  await page.evaluate(() => {
-    const original = localStorage.setItem.bind(localStorage);
-    Storage.prototype.setItem = function (key, value) {
-      if (
-        key === 'mental-study-plan-preview:v1' &&
-        !document.documentElement.dataset.allowPlanWrite
-      )
-        throw new DOMException('quota', 'QuotaExceededError');
-      original(key, value);
-    };
+  await page.route('**/auth-api/study-plan', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    await route.fulfill({ status: 503, json: { error: { code: 'db_busy' } } });
   });
   await finishPractice(page);
   await expect(page.getByRole('alert')).toContainText('Не удалось сохранить');
@@ -217,9 +213,7 @@ test('storage failure retains the last correct answer and retries the durable co
     page.getByRole('radio', { name: '16', exact: true }),
   ).toBeChecked();
   await expect(page.getByRole('status')).toHaveCount(0);
-  await page.evaluate(() => {
-    document.documentElement.dataset.allowPlanWrite = '1';
-  });
+  await page.unroute('**/auth-api/study-plan');
   await page
     .getByRole('button', { name: 'Завершить задание', exact: true })
     .click();
@@ -297,6 +291,7 @@ test('reading and analogy have interactive explanations and exit confirmation', 
 test('journey keeps ordered expansion and hides overview heading', async ({
   page,
 }, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/homework?view=path&mission=all');
   await expect(page.locator('.plan-heading')).toHaveCount(0);
   await page
@@ -501,6 +496,7 @@ test('mission dialog returns keyboard focus and mobile layout fits 320px', async
 test('plan keeps topics open, uses the shared dropdown and pauses SVG loops outside the viewport', async ({
   page,
 }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/homework');
   await expect(
     page.getByRole('heading', { name: 'Мой план', exact: true }),

@@ -1,6 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { env } from '@/shared/config';
 import { Application } from './bootstrap/application';
 import './styles/global.css';
 import './styles/redesign.css';
@@ -10,13 +9,27 @@ const reportUnexpected = () =>
 window.addEventListener('error', reportUnexpected);
 window.addEventListener('unhandledrejection', reportUnexpected);
 async function bootstrap() {
-  // Моки есть в разработке и в демо-сборке (--mode demo); в боевой сборке это условие ложно.
-  if (
-    (import.meta.env.DEV || import.meta.env.MODE === 'demo') &&
-    (env.mocks || env.authMocks || env.diagnosticMocks)
-  ) {
-    const { startMocks } = await import('./mocks/browser');
-    await startMocks();
+  if ('serviceWorker' in navigator) {
+    const registrations = await navigator.serviceWorker
+      .getRegistrations()
+      .catch(() => []);
+    await Promise.allSettled(
+      registrations
+        .filter((registration) =>
+          [
+            registration.active,
+            registration.waiting,
+            registration.installing,
+          ].some(
+            (worker) =>
+              worker &&
+              new URL(worker.scriptURL).pathname.endsWith(
+                '/mockServiceWorker.js',
+              ),
+          ),
+        )
+        .map((registration) => registration.unregister()),
+    );
   }
   const root = document.getElementById('root');
   if (!root) throw new Error('Missing root element');

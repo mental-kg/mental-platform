@@ -1,18 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { AccountPreviewPage } from '@/pages/account-preview';
-import { env } from '@/shared/config';
 import { PlatformHomePage } from '@/pages/platform-home';
 
 export const Route = createFileRoute('/progress')({
-  beforeLoad: async () => {
-    if (import.meta.env.DEV && env.accountPreview) {
-      const { startMocks } = await import('../mocks/browser');
-      await startMocks();
-    }
-  },
-  component: Page,
+  component: () => <PlatformHomePage view="progress" />,
 });
-function Page() {
-  if (env.accountPreview) return <AccountPreviewPage />;
-  return <PlatformHomePage view="progress" />;
-}

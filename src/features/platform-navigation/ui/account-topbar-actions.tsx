@@ -3,12 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Gift } from 'lucide-react';
 import { entitlementsOptions } from '@/entities/diagnostic';
 import { Avatar } from '@/shared/ui';
-import { GemBalance } from './gem-balance';
 export function AccountTopbarActions({ profileName }: { profileName: string }) {
   const access = useQuery(entitlementsOptions());
   return (
     <div className="home-topbar-actions">
-      <GemBalance />
       <a
         className="home-upgrade"
         href="https://www.mental.kg/ru#pricing"

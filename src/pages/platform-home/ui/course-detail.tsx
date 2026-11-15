@@ -15,7 +15,6 @@ import {
 import { bankTopicsOptions } from '@/entities/learning';
 import { Button } from '@/shared/ui';
 import { errorMessage } from '@/shared/api';
-import { env } from '@/shared/config';
 import {
   courseCategories,
   questionCountLabel,
@@ -23,7 +22,6 @@ import {
 } from '../model/course-catalog';
 import { courseDetails } from '../model/course-details';
 import './course-detail.css';
-import { CourseStartDialog } from './course-start-dialog';
 
 function topicCountLabel(count: number) {
   const plural = new Intl.PluralRules('ru').select(count);
@@ -31,11 +29,9 @@ function topicCountLabel(count: number) {
 }
 
 export function CourseDetail({ direction }: { direction: CourseDirection }) {
-  const hasPreview = env.coursePreview && direction.id === 'math_choice';
   const isSubject = direction.examKind === 'subject';
   const topics = useQuery(bankTopicsOptions(direction.id));
   const [expanded, setExpanded] = useState(false);
-  const [startOpen, setStartOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState<
     'idle' | 'pending' | 'copied' | 'error'
   >('idle');
@@ -86,15 +82,6 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
             )}
           </ul>
           <div className="course-detail__actions">
-            {hasPreview && (
-              <Button
-                onClick={() => {
-                  setStartOpen(true);
-                }}
-              >
-                Начать обучение
-              </Button>
-            )}
             <button
               className="course-detail__share"
               type="button"
@@ -167,11 +154,7 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
                 <BookOpen size={20} aria-hidden="true" />
                 Уроки
               </dt>
-              <dd>
-                {hasPreview
-                  ? 'Доступен урок «Доли и проценты»'
-                  : 'Готовятся к публикации'}
-              </dd>
+              <dd>Готовятся к публикации</dd>
             </div>
             <div>
               <dt>
@@ -202,28 +185,6 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-        {hasPreview && (
-          <section
-            className="course-detail__section"
-            aria-labelledby="course-demo-title"
-          >
-            <h2 id="course-demo-title">Уроки</h2>
-            <button
-              type="button"
-              className="course-preview-lesson"
-              onClick={() => {
-                setStartOpen(true);
-              }}
-            >
-              <BookOpen size={26} aria-hidden="true" />
-              <span>
-                <strong>Доли и проценты</strong>
-                <small>3 объяснения · 5 вопросов · разбор ошибок</small>
-              </span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </button>
           </section>
         )}
         <section
@@ -292,25 +253,15 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
               Ваше обучение
             </h2>
             <p>
-              {hasPreview
-                ? 'Разберите доли и проценты на примерах, решите задания и закрепите сложные моменты.'
-                : isSubject
-                  ? 'Темы предметного банка опубликованы. Уроки и предметный пробник пока готовятся.'
-                  : 'Уроки этого направления готовятся. Пока можно проверить свои знания в пробнике ОРТ.'}
+              {isSubject
+                ? 'Темы предметного банка опубликованы. Уроки и предметный пробник пока готовятся.'
+                : 'Уроки этого направления готовятся. Пока можно проверить свои знания в пробнике ОРТ.'}
             </p>
             <div className="course-detail__learning-status">
               <span>Прогресс обучения</span>
               <strong>Пока недоступен</strong>
             </div>
-            {hasPreview ? (
-              <Button
-                onClick={() => {
-                  setStartOpen(true);
-                }}
-              >
-                Начать обучение
-              </Button>
-            ) : !isSubject ? (
+            {!isSubject ? (
               <Link to="/probniki" className="ui-button ui-button-primary">
                 Перейти к пробникам
               </Link>
@@ -342,9 +293,6 @@ export function CourseDetail({ direction }: { direction: CourseDirection }) {
           </Link>
         </section>
       </aside>
-      {hasPreview && (
-        <CourseStartDialog open={startOpen} onOpenChange={setStartOpen} />
-      )}
     </div>
   );
 }

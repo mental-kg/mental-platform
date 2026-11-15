@@ -8,10 +8,10 @@ export const metadataOptions = () =>
     staleTime: 300_000,
     retry: false,
   });
-export const activeOptions = () =>
+export const activeOptions = (account: boolean) =>
   queryOptions({
-    queryKey: ['diagnostic', 'active'],
-    queryFn: ({ signal }) => diagnosticApi.active(signal),
+    queryKey: ['diagnostic', 'active', account ? 'account' : 'guest'],
+    queryFn: ({ signal }) => diagnosticApi.active(signal, account),
     staleTime: 0,
     retry: false,
   });

@@ -7,13 +7,7 @@ import { ApiError, errorMessage } from '@/shared/api';
 import { Alert, Button, Input } from '@/shared/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
-import {
-  formatKyrgyzPhone,
-  localPhoneDigits,
-  normalizeKyrgyzPhone,
-  phoneCaretPosition,
-  phonePrefix,
-} from '@/shared/lib/phone';
+import { normalizeKyrgyzPhone, usePhoneInput } from '@/shared/lib/phone';
 
 const passwordSchema = z
   .string()
@@ -50,11 +44,9 @@ type Feedback = {
 
 export function SignInForm({
   returnTo,
-  demoAccount,
 }: {
   returnTo: string;
   // Только в демо-сборке: заполняет поля готовым вымышленным аккаунтом (сам вход не запускает).
-  demoAccount?: { email: string; password: string } | undefined;
 }) {
   const client = useQueryClient();
   const pending = useRef<AbortController | null>(null);
@@ -80,6 +72,11 @@ export function SignInForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [checking, setChecking] = useState(false);
+  const phoneInput = usePhoneInput(phone, (value) => {
+    setPhone(value);
+    setErrors((current) => ({ ...current, phone: undefined }));
+    setFeedback(null);
+  });
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -198,58 +195,8 @@ export function SignInForm({
             inputMode="tel"
             autoComplete="tel"
             placeholder="+996 (XXX) XX-XX-XX"
-            value={phone}
+            {...phoneInput}
             error={errors.phone}
-            onClick={(event) => {
-              const input = event.currentTarget;
-              if ((input.selectionStart ?? 0) < phonePrefix.length)
-                input.setSelectionRange(phonePrefix.length, phonePrefix.length);
-            }}
-            onKeyDown={(event) => {
-              const input = event.currentTarget;
-              if (
-                event.key === 'Backspace' &&
-                input.selectionStart === input.selectionEnd &&
-                (input.selectionStart ?? 0) <= phonePrefix.length
-              )
-                event.preventDefault();
-            }}
-            onChange={(event) => {
-              const input = event.currentTarget;
-              const raw = input.value;
-              let cursorDigits = localPhoneDigits(
-                raw.slice(0, input.selectionStart ?? raw.length),
-              ).length;
-              let digits = localPhoneDigits(raw);
-              const isDeletingSeparator =
-                'inputType' in event.nativeEvent &&
-                event.nativeEvent.inputType === 'deleteContentBackward' &&
-                digits === localPhoneDigits(phone) &&
-                cursorDigits > 0;
-              if (isDeletingSeparator) {
-                digits =
-                  digits.slice(0, cursorDigits - 1) +
-                  digits.slice(cursorDigits);
-                cursorDigits -= 1;
-              }
-              const formatted = formatKyrgyzPhone(digits);
-              setPhone(formatted);
-              setErrors((current) => ({ ...current, phone: undefined }));
-              setFeedback(null);
-              requestAnimationFrame(() => {
-                if (
-                  document.activeElement === input &&
-                  input.value === formatted &&
-                  input.selectionStart === input.selectionEnd
-                ) {
-                  const position = phoneCaretPosition(formatted, cursorDigits);
-                  input.setSelectionRange(position, position);
-                }
-              });
-            }}
-            onBlur={() => {
-              if (localPhoneDigits(phone).length === 0) setPhone('');
-            }}
           />
         ) : (
           <Input
@@ -308,23 +255,6 @@ export function SignInForm({
         >
           {feedback.detail}
         </Alert>
-      )}
-      {import.meta.env.MODE === 'demo' && demoAccount && (
-        <Button
-          type="button"
-          variant="outline"
-          className="auth-demo-fill"
-          disabled={checking}
-          onClick={() => {
-            setMethod('email');
-            setEmail(demoAccount.email);
-            setPassword(demoAccount.password);
-            setErrors({});
-            setFeedback(null);
-          }}
-        >
-          Заполнить демо-данными
-        </Button>
       )}
     </>
   );

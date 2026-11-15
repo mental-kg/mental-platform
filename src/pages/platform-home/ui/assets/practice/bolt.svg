@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="ic ic-bolt"><style>.ic-bolt *{transform-box:view-box}
+.ic-bolt .bt{transform-origin:100px 100px;animation:ic-bolt-z 2.2s infinite}
+@keyframes ic-bolt-z{0%,64%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.14) rotate(-5deg)}78%{transform:scale(.95) rotate(2deg)}86%{transform:scale(1.02) rotate(0)}}
+.ic-bolt .fx{animation:ic-bolt-f 2.2s infinite}
+@keyframes ic-bolt-f{0%,64%,90%,100%{opacity:0}70%{opacity:.65}}
+.ic-bolt .sp{transform-box:fill-box;transform-origin:center;animation:ic-bolt-s 2.2s ease-out infinite;opacity:0}
+@keyframes ic-bolt-s{0%,66%{opacity:0;transform:scale(.3)}74%{opacity:1;transform:scale(1.1)}90%,100%{opacity:0;transform:scale(1.3)}}
+@media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } .ic circle:has(animateMotion) { display: none; } }</style>
+<g class="bt">
+<path d="M120 16 L48 112 H94 L78 184 L154 82 H106 Z" transform="translate(0 8)" fill="#E5A000"/>
+<path d="M120 16 L48 112 H94 L78 184 L154 82 H106 Z" fill="#FFC800"/>
+<path d="M112 36 L70 94" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/>
+<path class="fx" d="M120 16 L48 112 H94 L78 184 L154 82 H106 Z" fill="#fff" opacity="0"/>
+</g>
+<g stroke="#FFC800" stroke-width="7" stroke-linecap="round">
+<path class="sp" d="M40 60 L26 50"/><path class="sp" d="M164 128 L178 136"/><path class="sp" d="M150 40 L160 26"/><path class="sp" d="M50 160 L38 172"/>
+</g></svg>

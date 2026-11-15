@@ -70,7 +70,7 @@ export function PlanTheory({ step }: { step: PlanTheoryStep }) {
             </label>
             {step.stage === 2 && (
               <div className="plan-percent-bar" aria-hidden="true">
-                <span style={{ width: `${String(parts * 12.5)}%` }} />
+                <span style={{ transform: `scaleX(${String(parts / 8)})` }} />
               </div>
             )}
           </>

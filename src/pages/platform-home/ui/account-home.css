@@ -391,6 +391,9 @@
   border-radius: 50%;
   background: var(--border);
 }
+.account-streak__week li[data-active='true'] .account-streak__circle {
+  background: var(--brand-primary);
+}
 .account-streak .account-streak__unavailable {
   margin: 10px 0 0;
   font-size: 11px;

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="ic ic-read"><style>.ic-read *{transform-box:view-box}
+.ic-read .flip{transform-origin:100px 110px;animation:ic-read-flip 3s infinite}
+@keyframes ic-read-flip{0%,22%{transform:scaleX(1) skewY(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.5,1)}
+  37%{transform:scaleX(0) skewY(-8deg)}52%{transform:scaleX(-1) skewY(0);opacity:1}72%{opacity:1;transform:scaleX(-1)}
+  82%{opacity:0;transform:scaleX(-1)}83%{opacity:0;transform:scaleX(1)}100%{opacity:1;transform:scaleX(1)}}
+.ic-read .bk{transform-origin:100px 170px;animation:ic-read-bob 3s ease-in-out infinite}
+@keyframes ic-read-bob{0%,30%,70%,100%{transform:translateY(0)}48%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } .ic circle:has(animateMotion) { display: none; } }</style>
+<g class="bk">
+<path d="M14 84 Q100 68 186 84 L186 174 Q100 160 14 174 Z" fill="#A560E8"/>
+<path d="M14 74 Q100 58 186 74 L186 164 Q100 150 14 164 Z" fill="#CE82FF"/>
+<path d="M28 64 Q66 48 98 66 L98 156 Q66 140 28 152 Z" fill="#F7EDFF"/>
+<path d="M102 66 Q134 48 172 64 L172 152 Q134 140 102 156 Z" fill="#EBD4FF"/>
+<g stroke="#DDB6FF" stroke-width="6" stroke-linecap="round" fill="none"><path d="M40 82 Q62 76 86 84"/><path d="M40 98 Q62 92 86 100"/><path d="M52 114 Q68 109 86 116"/></g>
+<g stroke="#DDB6FF" stroke-width="6" stroke-linecap="round" fill="none"><path d="M114 86 Q138 78 160 82"/><path d="M114 102 Q138 94 160 98"/><path d="M114 118 Q132 111 148 113"/></g>
+<g class="flip"><path d="M102 66 Q134 48 172 64 L172 152 Q134 140 102 156 Z" fill="#F3E3FF"/><g stroke="#DDB6FF" stroke-width="6" stroke-linecap="round" fill="none"><path d="M114 86 Q138 78 160 82"/><path d="M114 102 Q138 94 160 98"/><path d="M114 118 Q132 111 148 113"/></g></g>
+<rect x="97" y="64" width="6" height="94" rx="3" fill="#A560E8" opacity=".5"/>
+</g></svg>

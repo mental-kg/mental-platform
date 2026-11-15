@@ -4,8 +4,6 @@
 @import './components.css';
 @import './dropdown.css';
 @import './math-exam.css';
-@import './main-ort.css';
-@import './main-ort-report.css';
 @import './exam-catalog.css';
 @theme inline {
   --color-primary: var(--primary);

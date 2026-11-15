@@ -10,7 +10,6 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "pnpm typecheck && vite build && node scripts/check-production.mjs",
-    "build:demo": "vite build --mode demo && node scripts/check-demo.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsr generate && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
@@ -32,6 +31,8 @@
     "clsx": "^2.1.1",
     "katex": "^0.19.1",
     "lucide-react": "^1.62.0",
+    "mafs": "^0.21.0",
+    "motion": "^14.12.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.91.0",
@@ -67,10 +68,5 @@
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
-  },
-  "msw": {
-    "workerDirectory": [
-      "public"
-    ]
   }
 }

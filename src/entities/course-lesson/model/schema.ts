@@ -1,79 +1,105 @@
 import { z } from 'zod';
+import { figureSchema } from '@/shared/lib/math-visuals';
 
-export const lessonArtSchema = z.enum([
-  'quarters',
-  'hundred',
-  'discount',
-  'half',
-  'three-quarters',
-]);
-const theorySchema = z.object({
+const courseIdentity = z.object({
+  id: z.string(),
   title: z.string(),
-  body: z.string(),
-  formula: z.string(),
-  art: lessonArtSchema,
+  subject: z.string(),
+  published: z.boolean(),
 });
-const feedbackSchema = z.object({
-  correct: z.boolean(),
-  optionId: z.string(),
-  correctOptionId: z.string(),
-  explanation: z.string(),
-});
-export const lessonSnapshotSchema = z.object({
-  revision: z.number().int().nonnegative(),
+const lessonIdentity = z.object({
+  id: z.string(),
+  kind: z.enum(['lesson', 'check', 'final']),
   title: z.string(),
-  phase: z.enum([
-    'intro',
-    'theory',
-    'question',
-    'review-intro',
-    'review',
-    'result',
-  ]),
-  theoryIndex: z.number().int().nonnegative(),
-  theories: z.array(theorySchema).min(1),
-  question: z
-    .object({
+  minutes: z.number().int().positive(),
+});
+const lessonSummary = lessonIdentity.extend({
+  ready: z.boolean(),
+  questionsAvailable: z.number().int().nonnegative(),
+});
+const option = z.object({ id: z.string(), text: z.string() });
+
+export const coursesSchema = z.object({
+  items: z.array(
+    courseIdentity.extend({
+      unitCount: z.number().int().nonnegative(),
+      lessonCount: z.number().int().nonnegative(),
+    }),
+  ),
+});
+export const courseSchema = courseIdentity.extend({
+  units: z.array(
+    z.object({
       id: z.string(),
-      prompt: z.string(),
-      art: lessonArtSchema.optional(),
-      theoryIndex: z.number().int().nonnegative(),
-      options: z
-        .array(
-          z.object({
-            id: z.string(),
-            text: z.string(),
-            art: lessonArtSchema.optional(),
-          }),
-        )
-        .min(2),
-    })
-    .nullable(),
-  feedback: feedbackSchema.nullable(),
-  answered: z.number().int().nonnegative(),
-  total: z.number().int().positive(),
-  correct: z.number().int().nonnegative(),
-  mistakes: z.number().int().nonnegative(),
-  reviewed: z.number().int().nonnegative(),
-  remaining: z.number().int().nonnegative(),
-  streak: z.number().int().nonnegative(),
+      title: z.string(),
+      lessons: z.array(lessonSummary),
+    }),
+  ),
+  final: lessonSummary,
 });
-export const lessonActionSchema = z.discriminatedUnion('action', [
-  z.object({
-    action: z.literal('answer'),
-    revision: z.number().int().nonnegative(),
-    optionId: z.string().min(1),
-  }),
-  z.object({
-    action: z.literal('start'),
-    entry: z.enum(['lesson', 'theory']).optional(),
-    revision: z.number().int().nonnegative(),
-  }),
-  z.object({
-    action: z.enum(['continue', 'restart']),
-    revision: z.number().int().nonnegative(),
-  }),
-]);
-export type LessonSnapshot = z.infer<typeof lessonSnapshotSchema>;
-export type LessonAction = z.infer<typeof lessonActionSchema>;
-export type LessonArt = z.infer<typeof lessonArtSchema>;
+const passageText = z.object({
+  title: z.string(),
+  paragraphs: z.array(z.string()),
+});
+export const lessonSchema = lessonIdentity.extend({
+  courseId: z.string(),
+  concept: z.string().nullish(),
+  example: z
+    .object({
+      problem: z.string(),
+      steps: z.array(z.string()),
+      answer: z.string(),
+    })
+    .nullish(),
+  try: z
+    .object({
+      problem: z.string(),
+      hint: z.string(),
+      answerFormat: z.object({ kind: z.string() }).nullish(),
+    })
+    .nullish(),
+  pitfall: z.string().nullish(),
+  questions: z.array(
+    z.object({
+      id: z.string(),
+      stem: z.string(),
+      columnA: z.string().nullish(),
+      columnB: z.string().nullish(),
+      passageId: z.string().nullish(),
+      options: z.array(option),
+      answerKind: z.literal('input').nullish(),
+      figure: figureSchema.optional(),
+    }),
+  ),
+  passages: z
+    .array(
+      passageText.extend({
+        id: z.string(),
+        paragraphs: z.array(z.string()).nullish(),
+        textA: passageText.nullish(),
+        textB: passageText.nullish(),
+        attribution: z.string().nullish(),
+      }),
+    )
+    .default([]),
+});
+export const tryResultSchema = z.object({
+  correct: z.boolean(),
+  understood: z.string(),
+  explanation: z.string(),
+  answer: z.string().nullable(),
+});
+export type Lesson = z.infer<typeof lessonSchema>;
+
+export const activityCompletionSchema = z.object({
+  correct: z.number().int().nonnegative(),
+  total: z.number().int().positive(),
+  completed: z.boolean(),
+  explanations: z.array(
+    z.object({
+      questionId: z.string(),
+      correctOptionId: z.string(),
+      explanation: z.string(),
+    }),
+  ),
+});

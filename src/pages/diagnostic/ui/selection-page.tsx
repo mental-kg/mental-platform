@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Clock3, ListChecks, Check } from 'lucide-react';
+import { sessionOptions } from '@/entities/session';
 import { ErrorState, LoadingState } from '@/shared/ui';
 import {
   activeOptions,
@@ -12,7 +13,11 @@ import './diagnostic.css';
 
 export function DiagnosticSelectionPage() {
   const metadata = useQuery(metadataOptions());
-  const active = useQuery(activeOptions());
+  const session = useQuery(sessionOptions());
+  const active = useQuery({
+    ...activeOptions(Boolean(session.data)),
+    enabled: session.isSuccess,
+  });
   if (metadata.isPending) return <LoadingState text="Загружаем пробники…" />;
   if (metadata.isError)
     return (

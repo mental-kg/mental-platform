@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react';
 import { brandLogo } from '@/shared/branding';
-import { GemBalance } from './gem-balance';
 import './platform-sidebar.css';
 
 const homeLinks = [
@@ -133,7 +132,6 @@ export function PlatformSidebar({ home = true }: { home?: boolean }) {
           {home && <span className="home-brand-name">mental.kg</span>}
         </Link>
         <div className="platform-mobile-header__end">
-          <GemBalance />
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger
               className="platform-mobile-header__menu"

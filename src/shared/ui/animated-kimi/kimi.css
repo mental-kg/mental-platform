@@ -1,0 +1,216 @@
+/* Kimi — Mental Academy · анимации маскота
+   Использование: <svg class="kimi" data-state="idle">…</svg>
+   Состояния: idle · hello · thinking · talking · correct · wrong · celebrate · sleep */
+
+.kimi { display:block; overflow:visible; }
+.kimi * { transform-box: view-box; }
+
+.k-body   { fill:#0593C6; transform-origin:627px 627px; }
+.k-eye    { fill:#FDFDFF; }
+.k-eye-l  { transform-origin:508px 627px; }
+.k-eye-r  { transform-origin:746px 627px; }
+.k-eyes path { fill:none; stroke:#FDFDFF; stroke-width:58; stroke-linecap:round; stroke-linejoin:round; }
+.k-eyes   { opacity:0; transition:opacity .12s; transform-origin:627px 627px; }
+.k-open   { opacity:1; }
+.k-shadow { fill:#55263D; opacity:.12; transform-origin:627px 1110px; }
+.k-root, .k-squash { transform-origin:627px 999px; }
+.k-tilt   { transform-origin:627px 627px; transition:transform .5s ease; }
+.k-face   { transition:transform .15s ease-out; }
+
+.k-fx > *  { opacity:0; }
+.k-sweat   { fill:#8FD6F2; }
+.k-z       { fill:#55263D; font:900 130px "Nunito Sans", system-ui, sans-serif; }
+.k-spark   { fill:#FFC93C; }
+.k-spark, .k-sweat, .k-z, .k-confetti > * { transform-box:fill-box; transform-origin:center; }
+
+/* ---------- IDLE: парит, моргает, оглядывается ---------- */
+.kimi[data-state="idle"] .k-root   { animation:k-float 3.2s ease-in-out infinite; }
+.kimi[data-state="idle"] .k-shadow { animation:k-float-shadow 3.2s ease-in-out infinite; }
+.kimi[data-state="idle"] .k-eye    { animation:k-blink 4.6s infinite; }
+.kimi[data-state="idle"] .k-face   { animation:k-glance 7s ease-in-out infinite; }
+/* слежение за курсором: добавьте класс .k-track и задайте --lx / --ly */
+.kimi.k-track[data-state="idle"] .k-face { animation:none; transform:translate(var(--lx,0px), var(--ly,0px)); }
+
+@keyframes k-float        { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-22px)} }
+@keyframes k-float-shadow { 0%,100%{transform:scale(1);opacity:.12} 50%{transform:scale(.92);opacity:.08} }
+@keyframes k-blink {
+  0%,43%,47%,89%,93%,97%,100% { transform:scaleY(1); }
+  45%,91%,95%                 { transform:scaleY(.08); }
+}
+@keyframes k-glance {
+  0%,25%   { transform:translate(0,0); }
+  30%,48%  { transform:translate(-36px,6px); }
+  53%,72%  { transform:translate(30px,-14px); }
+  77%,100% { transform:translate(0,0); }
+}
+
+/* ---------- HELLO: появляется с пружинкой и «машет» ---------- */
+.kimi[data-state="hello"] .k-root   { animation:k-pop 2.6s infinite; }
+.kimi[data-state="hello"] .k-shadow { animation:k-pop-shadow 2.6s infinite; }
+.kimi[data-state="hello"] .k-tilt   { animation:k-wave 2.6s ease-in-out infinite; }
+.kimi[data-state="hello"] .k-open   { animation:k-hello-open 2.6s infinite; }
+.kimi[data-state="hello"] .k-happy  { animation:k-hello-happy 2.6s infinite; }
+
+@keyframes k-pop {
+  0%       { transform:scale(0); animation-timing-function:cubic-bezier(.2,.8,.4,1); }
+  12%      { transform:scale(1.12,1.08); }
+  18%      { transform:scale(.94,1.04); }
+  24%      { transform:scale(1.03,.98); }
+  30%,88%  { transform:scale(1); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
+  96%,100% { transform:scale(0); }
+}
+@keyframes k-pop-shadow { 0%{transform:scale(0)} 12%{transform:scale(1.1)} 30%,88%{transform:scale(1)} 96%,100%{transform:scale(0)} }
+@keyframes k-wave {
+  0%,34%   { transform:rotate(0); }
+  42% { transform:rotate(-10deg); } 50% { transform:rotate(9deg); }
+  58% { transform:rotate(-7deg); }  66% { transform:rotate(4deg); }
+  74%,100% { transform:rotate(0); }
+}
+@keyframes k-hello-open  { 0%,38%{opacity:1} 40%,74%{opacity:0} 76%,100%{opacity:1} }
+@keyframes k-hello-happy { 0%,38%{opacity:0} 40%,74%{opacity:1} 76%,100%{opacity:0} }
+
+/* ---------- THINKING: шестиугольник «щёлкает» на 60°, глаза смотрят вверх ---------- */
+.kimi[data-state="thinking"] .k-body { animation:k-hexstep 1.5s cubic-bezier(.7,0,.3,1) infinite; }
+.kimi[data-state="thinking"] .k-tilt { animation:k-think-pulse 1.5s cubic-bezier(.7,0,.3,1) infinite; }
+.kimi[data-state="thinking"] .k-face { animation:k-think-look 3s ease-in-out infinite; }
+.kimi[data-state="thinking"] .k-open { transform:scaleY(.82); transition:transform .3s; }
+
+@keyframes k-hexstep     { 0%{transform:rotate(0)} 55%,100%{transform:rotate(60deg)} }
+@keyframes k-think-pulse { 0%,100%{transform:scale(1)} 28%{transform:scale(.95)} 55%{transform:scale(1.025)} 72%{transform:scale(1)} }
+@keyframes k-think-look {
+  0%,40%   { transform:translate(28px,-48px); }
+  50%,90%  { transform:translate(-28px,-48px); }
+  100%     { transform:translate(28px,-48px); }
+}
+
+/* ---------- TALKING: ритмично «говорит» телом ---------- */
+.kimi[data-state="talking"] .k-squash { animation:k-talk 1.2s ease-in-out infinite; }
+.kimi[data-state="talking"] .k-tilt   { animation:k-talk-tilt 2.4s ease-in-out infinite; }
+.kimi[data-state="talking"] .k-face   { animation:k-talk-eyes 1.2s ease-in-out infinite; }
+.kimi[data-state="talking"] .k-eye    { animation:k-blink 3.8s infinite; }
+
+@keyframes k-talk {
+  0%,50%,100% { transform:scale(1,1); }
+  12% { transform:scale(1.045,.955); } 25% { transform:scale(.98,1.03); }
+  38% { transform:scale(1.03,.97); }   62% { transform:scale(1.055,.945); }
+  78% { transform:scale(.985,1.02); }
+}
+@keyframes k-talk-tilt { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-4deg)} 75%{transform:rotate(4deg)} }
+@keyframes k-talk-eyes { 0%,50%,100%{transform:translateY(0)} 12%{transform:translateY(9px)} 25%{transform:translateY(-7px)} 62%{transform:translateY(11px)} }
+
+/* ---------- CORRECT: прыжок со squash & stretch, глаза ^ ^, искры ---------- */
+.kimi[data-state="correct"] .k-open   { opacity:0; }
+.kimi[data-state="correct"] .k-happy  { opacity:1; }
+.kimi[data-state="correct"] .k-root   { animation:k-jump 1.6s infinite; }
+.kimi[data-state="correct"] .k-squash { animation:k-jump-squash 1.6s ease-in-out infinite; }
+.kimi[data-state="correct"] .k-shadow { animation:k-jump-shadow 1.6s ease-in-out infinite; }
+.kimi[data-state="correct"] .k-sparks { opacity:1; }
+.kimi[data-state="correct"] .k-spark  { animation:k-spark 1.6s ease-out infinite; }
+.kimi[data-state="correct"] .k-spark:nth-child(2) { animation-delay:.06s; }
+.kimi[data-state="correct"] .k-spark:nth-child(3) { animation-delay:.12s; }
+.kimi[data-state="correct"] .k-spark:nth-child(4) { animation-delay:.18s; }
+
+@keyframes k-jump {
+  0%,18%   { transform:translateY(0); animation-timing-function:cubic-bezier(.2,.7,.4,1); }
+  45%,52%  { transform:translateY(-200px); animation-timing-function:cubic-bezier(.6,0,.8,.4); }
+  75%,100% { transform:translateY(0); }
+}
+@keyframes k-jump-squash {
+  0%,100% { transform:scale(1,1); }
+  14% { transform:scale(1.14,.84); }  24% { transform:scale(.9,1.12); }
+  45% { transform:scale(1,1); }       70% { transform:scale(.96,1.05); }
+  76% { transform:scale(1.16,.84); }  86% { transform:scale(.97,1.03); }
+  94% { transform:scale(1,1); }
+}
+@keyframes k-jump-shadow {
+  0%,100% { transform:scale(1); opacity:.12; }
+  14% { transform:scale(1.1); }
+  45%,52% { transform:scale(.6); opacity:.05; }
+  76% { transform:scale(1.12); opacity:.15; }
+}
+@keyframes k-spark {
+  0%,30%   { transform:scale(0) rotate(0); opacity:0; }
+  45%      { transform:scale(1.25) rotate(20deg); opacity:1; }
+  70%      { transform:scale(.9) rotate(45deg); opacity:1; }
+  85%,100% { transform:scale(0) rotate(60deg); opacity:0; }
+}
+
+/* ---------- WRONG: мягкое «ой» — покачивание, глаза > <, капелька ---------- */
+.kimi[data-state="wrong"] .k-open   { opacity:0; }
+.kimi[data-state="wrong"] .k-oops   { opacity:1; }
+.kimi[data-state="wrong"] .k-root   { animation:k-shake 1.4s ease-in-out infinite; }
+.kimi[data-state="wrong"] .k-squash { animation:k-wrong-squash 1.4s ease-in-out infinite; }
+.kimi[data-state="wrong"] .k-sweat  { animation:k-sweat 1.4s ease-in infinite; }
+
+@keyframes k-shake {
+  0%,60%,100% { transform:translateX(0) rotate(0); }
+  8%  { transform:translateX(-44px) rotate(-5deg); }
+  18% { transform:translateX(38px) rotate(4deg); }
+  28% { transform:translateX(-26px) rotate(-3deg); }
+  38% { transform:translateX(14px) rotate(2deg); }
+  48% { transform:translateX(-5px) rotate(-1deg); }
+}
+@keyframes k-wrong-squash { 0%,70%,100%{transform:scale(1)} 6%{transform:scale(1.06,.92)} 50%{transform:scale(1.03,.96)} }
+@keyframes k-sweat {
+  0%,10%   { transform:translateY(-20px) scale(.5); opacity:0; }
+  25%      { transform:translateY(0) scale(1); opacity:1; }
+  70%      { transform:translateY(40px) scale(1); opacity:1; }
+  90%,100% { transform:translateY(70px) scale(.9); opacity:0; }
+}
+
+/* ---------- CELEBRATE: прыжок с сальто и конфетти ---------- */
+.kimi[data-state="celebrate"] .k-open     { opacity:0; }
+.kimi[data-state="celebrate"] .k-happy    { opacity:1; }
+.kimi[data-state="celebrate"] .k-root     { animation:k-cele-jump 2.4s infinite; }
+.kimi[data-state="celebrate"] .k-tilt     { animation:k-cele-spin 2.4s infinite; }
+.kimi[data-state="celebrate"] .k-squash   { animation:k-cele-squash 2.4s ease-in-out infinite; }
+.kimi[data-state="celebrate"] .k-shadow   { animation:k-cele-shadow 2.4s ease-in-out infinite; }
+.kimi[data-state="celebrate"] .k-confetti { opacity:1; }
+.kimi[data-state="celebrate"] .k-confetti > * { animation:k-confetti 2.4s cubic-bezier(.2,.6,.4,1) infinite; }
+.kimi[data-state="celebrate"] .k-sparks   { opacity:1; }
+.kimi[data-state="celebrate"] .k-spark    { animation:k-spark 2.4s ease-out infinite .5s; }
+
+@keyframes k-cele-jump {
+  0%,15%   { transform:translateY(0); animation-timing-function:cubic-bezier(.2,.7,.4,1); }
+  42%      { transform:translateY(-260px); animation-timing-function:cubic-bezier(.6,0,.8,.4); }
+  66%      { transform:translateY(0); animation-timing-function:cubic-bezier(.2,.7,.4,1); }
+  76%      { transform:translateY(-50px); animation-timing-function:cubic-bezier(.6,0,.8,.4); }
+  86%,100% { transform:translateY(0); }
+}
+@keyframes k-cele-spin { 0%,17%{transform:rotate(0); animation-timing-function:cubic-bezier(.45,0,.3,1)} 62%,100%{transform:rotate(360deg)} }
+@keyframes k-cele-squash {
+  0%,100% { transform:scale(1); }
+  12% { transform:scale(1.16,.82); } 20% { transform:scale(.88,1.14); } 36% { transform:scale(1); }
+  66% { transform:scale(1.18,.82); } 72% { transform:scale(.95,1.06); }
+  84% { transform:scale(1.06,.95); } 92% { transform:scale(1); }
+}
+@keyframes k-cele-shadow { 0%,15%,100%{transform:scale(1);opacity:.12} 42%{transform:scale(.5);opacity:.04} 66%{transform:scale(1.15);opacity:.15} 76%{transform:scale(.9)} 86%{transform:scale(1.05)} }
+@keyframes k-confetti {
+  0%,36%  { transform:translate(0,0) rotate(0) scale(0); opacity:0; }
+  40%     { transform:translate(0,0) rotate(0) scale(1); opacity:1; }
+  62%     { transform:translate(var(--x1),var(--y1)) rotate(calc(var(--r) * .5)) scale(1); opacity:1; }
+  100%    { transform:translate(var(--x2),var(--y2)) rotate(var(--r)) scale(.8); opacity:0; }
+}
+
+/* ---------- SLEEP: закрытые глаза, медленное дыхание, z-z-z ---------- */
+.kimi[data-state="sleep"] .k-open   { opacity:0; }
+.kimi[data-state="sleep"] .k-sleepy { opacity:1; }
+.kimi[data-state="sleep"] .k-tilt   { transform:rotate(-6deg); }
+.kimi[data-state="sleep"] .k-squash { animation:k-breathe 4s ease-in-out infinite; }
+.kimi[data-state="sleep"] .k-zz     { opacity:1; }
+.kimi[data-state="sleep"] .k-z      { animation:k-z 4.2s ease-out infinite; }
+.kimi[data-state="sleep"] .k-z:nth-child(2) { animation-delay:1.4s; }
+.kimi[data-state="sleep"] .k-z:nth-child(3) { animation-delay:2.8s; }
+
+@keyframes k-breathe { 0%,100%{transform:scale(1,1)} 50%{transform:scale(1.035,.965)} }
+@keyframes k-z {
+  0%   { transform:translate(0,0) scale(.4) rotate(0); opacity:0; }
+  15%  { opacity:1; }
+  100% { transform:translate(110px,-230px) scale(1.15) rotate(14deg); opacity:0; }
+}
+
+/* ---------- Доступность: меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .kimi .k-root, .kimi .k-squash, .kimi .k-tilt, .kimi .k-body,
+  .kimi .k-shadow, .kimi .k-face, .kimi .k-confetti > *, .kimi .k-z { animation:none !important; }
+}

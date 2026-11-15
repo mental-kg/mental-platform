@@ -2,9 +2,13 @@ pnpm-lock.yaml
 dist
 node_modules
 src/app/routeTree.gen.ts
-public/mockServiceWorker.js
 playwright-report
 test-results
+test-results-presentation
 .impeccable/review
 .impeccable/hook.cache.json
 .agents/skills/duolingo-ux-reference/
+# Supplied mascot animations: preserve the original archive asset byte-for-byte.
+src/shared/ui/animated-kimi/kimi.css
+
+src/shared/ui/miki-onboarding/miki.css

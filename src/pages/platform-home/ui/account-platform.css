@@ -1,6 +1,9 @@
 .account-platform {
   min-width: 0;
 }
+#attempt-history {
+  scroll-margin-top: 80px;
+}
 .account-heading {
   margin-bottom: 30px;
 }

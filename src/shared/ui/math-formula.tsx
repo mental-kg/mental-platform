@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { renderMath } from '../lib/math';
 import 'katex/dist/katex.min.css';
+import './math.css';
 
 /** Load common local faces before displaying a math route. */
 export async function prepareMathFonts() {
@@ -19,7 +21,10 @@ export default function MathFormula({
   value: string;
   displayMode: boolean;
 }) {
-  const markup = renderMath(value, displayMode);
+  const markup = useMemo(
+    () => renderMath(value, displayMode),
+    [value, displayMode],
+  );
   if (markup === null)
     return (
       <span className="math-error">
@@ -30,7 +35,9 @@ export default function MathFormula({
     <span
       key={`${displayMode ? 'block' : 'inline'}:${value}`}
       className={
-        displayMode ? 'math-expression math-display' : 'math-expression'
+        displayMode
+          ? 'math-expression math-display math-block'
+          : 'math-expression math-inline'
       }
       tabIndex={displayMode ? 0 : undefined}
       role={displayMode ? 'region' : undefined}

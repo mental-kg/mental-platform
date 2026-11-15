@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../fixtures/diagnostic-test';
 test.use({ storageState: { cookies: [], origins: [] } });
 async function start(page: Page, variant = 'short') {
   await page.goto(`/ort?variant=${variant}`);
@@ -9,7 +9,16 @@ async function start(page: Page, variant = 'short') {
     .getByRole('textbox', { name: 'Номер телефона' })
     .fill('+996700123456');
   await page.getByRole('textbox', { name: 'Номер школы' }).fill('12');
-  await page.getByRole('combobox', { name: 'Регион' }).selectOption('bishkek');
+  const region = page.getByRole('combobox', { name: 'Регион' });
+  const touch = await page.evaluate(
+    () => window.matchMedia('(pointer: coarse)').matches,
+  );
+  if (touch) await region.tap();
+  else await region.click();
+  const bishkek = page.getByRole('option', { name: 'Бишкек', exact: true });
+  if (touch) await bishkek.tap();
+  else await bishkek.click();
+  await expect(region).toContainText('Бишкек');
   await page.getByRole('checkbox').check();
   await page
     .getByRole('button', { name: 'Начать пробник', exact: true })
@@ -24,7 +33,7 @@ async function start(page: Page, variant = 'short') {
 test('two guest variants expose their real duration and profile requires consent', async ({
   page,
 }) => {
-  await page.goto('/probniki');
+  await page.goto('/ort');
   await expect(page.locator('.diagnostic-choice')).toHaveCount(2);
   await expect(page.locator('.diagnostic-choice--short')).toContainText(
     '15 минут',
@@ -48,10 +57,29 @@ test('two guest variants expose their real duration and profile requires consent
 });
 test('short exam resumes answers after reload, completes all sections and shows server result', async ({
   page,
-}) => {
+  context,
+}, testInfo) => {
+  test.setTimeout(60_000);
   await start(page);
+  const questionCard = page.getByRole('region', { name: 'Задание' });
+  const next = questionCard.getByRole('button', {
+    name: 'Дальше',
+    exact: true,
+  });
+  const completeSection = questionCard.getByRole('button', {
+    name: 'Завершить раздел',
+    exact: true,
+  });
+  await expect(completeSection).toHaveCount(0);
+  await expect(
+    page.locator('.diagnostic-exam-actions').getByRole('button'),
+  ).toHaveText('Завершить пробник');
   for (let section = 0; section < 5; section++) {
     for (let question = 0; question < 4; question++) {
+      if (section === 0 && question === 3) {
+        await expect(next).toHaveCount(0);
+        await expect(completeSection).toBeDisabled();
+      }
       await page.getByRole('radio').nth(1).check();
       await expect(page.locator('.diagnostic-save')).toHaveText(
         'Ответы сохранены',
@@ -60,18 +88,115 @@ test('short exam resumes answers after reload, completes all sections and shows 
         await page.reload();
         await expect(page.getByRole('radio').nth(1)).toBeChecked();
       }
-      if (question < 3)
-        await page.getByRole('button', { name: 'Дальше', exact: true }).click();
+      if (section === 3 && question === 0) {
+        const toText = page.getByRole('button', {
+          name: 'К тексту',
+          exact: true,
+        });
+        const toQuestion = page.getByRole('button', {
+          name: 'К вопросу',
+          exact: true,
+        });
+        const mobileReading = await page.evaluate(
+          () => window.matchMedia('(max-width: 640px)').matches,
+        );
+        if (mobileReading) {
+          await expect(toText).toBeVisible();
+          await toText.click();
+          await expect(
+            page.getByRole('article', { name: 'Текст для чтения' }),
+          ).toBeFocused();
+          await toQuestion.click();
+          await expect(
+            page.getByRole('heading', { name: 'Вопрос 1 из 4', exact: true }),
+          ).toBeFocused();
+        } else {
+          await expect(toText).toHaveCount(0);
+          await expect(toQuestion).toHaveCount(0);
+        }
+        await page.screenshot({
+          path: testInfo.outputPath('reading-layout.png'),
+          fullPage: true,
+        });
+      }
+      if (question < 3) {
+        await next.click();
+        await expect(
+          page.getByRole('heading', {
+            name: `Вопрос ${String(question + 2)} из 4`,
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      }
     }
-    await page
-      .getByRole('button', { name: 'Завершить раздел', exact: true })
-      .click();
-    if (section < 4)
+    if (section === 0) {
+      let releaseRequest = () => {};
+      const requestHeld = new Promise<void>((resolve) => {
+        releaseRequest = resolve;
+      });
+      await context.route('**/sections/*/complete', async (route) => {
+        await requestHeld;
+        await route.fulfill({ status: 503, json: {} });
+      });
+      await completeSection.click();
+      const transition = page.getByRole('status', {
+        name: 'Переходим к следующему разделу',
+      });
+      await expect(transition).toBeVisible();
+      await expect(transition.getByRole('img', { name: 'Кими' })).toBeVisible();
+      await expect(transition).toContainText('Загружаем следующий раздел…');
+      await expect(transition).toHaveCSS('opacity', '1');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(page.getByText('Подтверждаем завершение')).toHaveCount(0);
+      await expect(questionCard).toHaveCount(0);
+      await page.screenshot({
+        path: testInfo.outputPath('section-transition.png'),
+      });
+      releaseRequest();
+      await expect(transition).toHaveCount(0);
+      await expect(page.getByRole('alert')).toBeVisible();
+      await expect(page.getByText('Завершение не подтверждено')).toBeVisible();
+      await context.unroute('**/sections/*/complete');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.getByRole('button', { name: 'Повторить завершение' }).click();
+    } else if (section === 4) {
+      let releaseResult = () => {};
+      const resultHeld = new Promise<void>((resolve) => {
+        releaseResult = resolve;
+      });
+      await context.route('**/attempts/*/result', async (route) => {
+        await resultHeld;
+        await route.fallback();
+      });
+      await completeSection.click();
+      const resultTransition = page.getByRole('status', {
+        name: 'Загружаем результат пробника',
+      });
+      await expect(resultTransition).toBeVisible();
+      await expect(resultTransition).toContainText('Загружаем результат…');
+      await expect(resultTransition).toHaveCSS('opacity', '1');
+      await expect(
+        page.getByRole('heading', { name: 'Ваш результат пробника' }),
+      ).toHaveCount(0);
+      releaseResult();
+      await expect(resultTransition).toHaveCount(0);
+      await context.unroute('**/attempts/*/result');
+    } else {
+      await completeSection.click();
+    }
+    if (section < 4) {
       await expect(
         page.getByRole('heading', { name: 'Вопрос 1 из 4', exact: true }),
       ).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    }
   }
   await expect(page).toHaveURL(/\/ort\/result\//);
+  await expect(page.locator('.diagnostic-result')).toHaveAttribute(
+    'data-revealed',
+    'true',
+  );
   await expect(
     page.getByRole('heading', { name: 'Ваш результат пробника' }),
   ).toBeVisible();
@@ -98,7 +223,7 @@ test('full exam uses 30 questions, queues offline changes and safely finishes on
   await expect(page.locator('.diagnostic-save')).toHaveText('Ответы сохранены');
   await page.reload();
   await expect(page.getByRole('radio').nth(1)).toBeChecked();
-  await page.goto('/probniki');
+  await page.goto('/ort');
   await page.getByRole('link', { name: 'Продолжить пробник' }).click();
   await expect(page).toHaveURL(url);
   await page
@@ -118,6 +243,7 @@ test('full exam uses 30 questions, queues offline changes and safely finishes on
 test('another tab cannot edit and server deadline advances the section', async ({
   page,
   context,
+  diagnostic,
 }) => {
   await start(page);
   const other = await context.newPage();
@@ -128,20 +254,7 @@ test('another tab cannot edit and server deadline advances the section', async (
     ),
   ).toBeVisible();
   await other.close();
-  await page.evaluate(() => {
-    const raw = localStorage.getItem('mental-diagnostic-mock-server');
-    if (!raw) throw new Error('Missing mock state');
-    const state = JSON.parse(raw) as {
-      attempts: Record<string, { sections: { deadline_at: string | null }[] }>;
-    };
-    const section = Object.values(state.attempts)[0]?.sections[0];
-    if (section)
-      section.deadline_at = new Date(Date.now() - 1000).toISOString();
-    localStorage.setItem(
-      'mental-diagnostic-mock-server',
-      JSON.stringify(state),
-    );
-  });
+  diagnostic.expireActiveSection();
   await page.reload();
   await expect(
     page.getByRole('heading', {

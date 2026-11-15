@@ -1,0 +1,126 @@
+:root,
+.geometry-figure,
+.geometry-viewer,
+.interactive-graph,
+.step-explanation {
+  --geo-line: var(--foreground);
+  --geo-accent: var(--selection-text);
+  --geo-fill: var(--selection-soft);
+  --geo-muted: var(--muted-foreground);
+}
+.geometry-figure {
+  width: 100%;
+  min-width: 0;
+  color: var(--geo-line);
+}
+.geometry-preview {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--background);
+  cursor: zoom-in;
+  color: inherit;
+}
+.geometry-preview:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.geometry-svg {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  overflow: visible;
+}
+.geometry-label {
+  overflow: visible;
+  pointer-events: none;
+  font-size: 16px;
+  stroke: none;
+}
+.geometry-label > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  text-align: center;
+  line-height: 1.3;
+}
+.geometry-caption {
+  margin: 0 0 12px;
+  color: var(--geo-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.geometry-svg [data-highlighted='true'] {
+  animation: geometry-pulse 600ms ease-in-out 2;
+}
+@keyframes geometry-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.geometry-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--background);
+}
+.geometry-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.geometry-viewer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.geometry-viewer-heading h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.geometry-viewer > p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  max-width: 70ch;
+}
+.geometry-zoom-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+.geometry-zoom-controls output {
+  width: 60px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.geometry-zoom-surface {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.geometry-zoom-content {
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+}
+.geometry-zoom-content .geometry-svg {
+  height: 100%;
+  max-height: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .geometry-svg [data-highlighted='true'] {
+    animation: none;
+  }
+}

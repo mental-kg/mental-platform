@@ -1,0 +1,39 @@
+.interactive-graph {
+  min-width: 0;
+  width: 100%;
+  margin-block: 16px;
+}
+.interactive-graph .MafsView {
+  --mafs-bg: var(--background);
+  --mafs-fg: var(--geo-line);
+  --mafs-origin-color: var(--geo-line);
+  --mafs-line-color: var(--border);
+  --grid-line-subdivision-color: var(--muted);
+  --mafs-blue: var(--geo-accent);
+  --mafs-pink: var(--geo-accent);
+  touch-action: pan-y;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.interactive-graph .mafs-movable-point {
+  touch-action: none;
+}
+.interactive-graph__hint {
+  color: var(--geo-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.interactive-graph__readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.interactive-graph [data-highlighted='true'] .mafs-movable-point-ring {
+  stroke: var(--geo-accent);
+  stroke-width: 3;
+  opacity: 1;
+}

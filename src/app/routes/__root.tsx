@@ -7,7 +7,7 @@ export const Route = createRootRoute({
     <ErrorState
       error="Страница не найдена. Проверьте адрес."
       recovery={
-        <Link to="/probniki" className="text-link">
+        <Link to="/ort" className="text-link">
           К пробным экзаменам
         </Link>
       }
