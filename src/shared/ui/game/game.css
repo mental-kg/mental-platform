@@ -1,0 +1,350 @@
+/* ---------- Кнопки ---------- */
+.g-button {
+  --bg: var(--game-sky-dark);
+  --fg: #fff;
+  --edge: #03506b;
+  --border: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid var(--border);
+  border-radius: var(--game-radius);
+  background: var(--bg);
+  box-shadow: 0 var(--game-edge) 0 var(--edge);
+  color: var(--fg);
+  font: 600 15px/1 var(--game-font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    filter 120ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.g-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.g-button:active:not(:disabled) {
+  transform: translateY(var(--game-edge));
+  box-shadow: 0 0 0 var(--edge);
+}
+.g-button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.g-button:disabled {
+  --bg: var(--game-locked);
+  --fg: var(--game-locked-ink);
+  --edge: var(--game-locked-edge);
+  cursor: not-allowed;
+}
+.g-button--wide {
+  width: 100%;
+}
+.g-button--secondary {
+  --bg: var(--game-snow);
+  --fg: var(--game-sky-dark);
+  --edge: var(--game-border);
+  --border: var(--game-border);
+}
+.g-button--success {
+  --bg: var(--game-success);
+  --edge: var(--game-success-edge);
+}
+.g-button--danger {
+  --bg: var(--game-error);
+  --edge: var(--game-error-edge);
+}
+.g-button--attention {
+  --bg: var(--game-pink);
+  --edge: var(--game-pink-edge);
+}
+.g-button--ghost {
+  --bg: transparent;
+  --fg: var(--game-sky-dark);
+  --edge: transparent;
+}
+
+.g-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--game-locked-ink);
+  cursor: pointer;
+}
+.g-icon-button:hover {
+  background: var(--game-sky-soft);
+  color: var(--game-sky-dark);
+}
+.g-icon-button:focus-visible {
+  outline: 3px solid var(--game-sky-border);
+}
+
+/* ---------- HUD ---------- */
+.g-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font: 600 16px/1 var(--game-font);
+  font-variant-numeric: tabular-nums;
+}
+.g-hud__icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.g-hud--streak.is-active {
+  color: var(--warning-text);
+}
+.g-hud--streak.is-idle {
+  color: var(--game-locked-ink);
+}
+.g-hud--xp {
+  color: var(--game-sky-dark);
+}
+.g-flip {
+  position: relative;
+  display: inline-flex;
+  min-width: 1ch;
+  overflow: hidden;
+}
+.g-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--game-border);
+  border-radius: var(--game-radius);
+  background: var(--game-snow);
+  box-shadow: 0 var(--game-edge) 0 var(--game-border);
+  color: var(--game-ink);
+  font: 400 17px/1.35 var(--game-font);
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    box-shadow 120ms,
+    transform 80ms;
+}
+.g-choice:hover {
+  background: #f7fbfd;
+}
+.g-choice:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--game-border);
+}
+.g-choice:has(.g-choice__input:focus-visible) {
+  outline: 3px solid var(--game-sky-border);
+  outline-offset: 2px;
+}
+.g-choice__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.g-choice__key {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--game-border);
+  border-radius: 8px;
+  color: var(--game-muted);
+  font: 600 13px/1 var(--game-font);
+}
+.g-choice__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.g-choice__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+}
+.g-choice.is-selected {
+  border-color: var(--game-sky-border);
+  background: var(--game-sky-soft);
+  box-shadow: 0 var(--game-edge) 0 var(--game-sky-border);
+  color: var(--game-sky-dark);
+}
+.g-choice.is-selected .g-choice__key {
+  border-color: var(--game-sky-border);
+  color: var(--game-sky-dark);
+}
+.g-choice.is-correct {
+  --result-border: color-mix(
+    in srgb,
+    var(--game-success) 28%,
+    var(--game-success-soft)
+  );
+  border-color: var(--result-border);
+  background: var(--game-success-soft);
+  box-shadow: 0 var(--game-edge) 0 var(--result-border);
+  color: var(--game-success);
+}
+.g-choice.is-correct .g-choice__mark {
+  background: var(--game-success);
+}
+.g-choice.is-wrong {
+  --result-border: color-mix(
+    in srgb,
+    var(--game-error) 28%,
+    var(--game-error-soft)
+  );
+  border-color: var(--result-border);
+  background: var(--game-error-soft);
+  box-shadow: 0 var(--game-edge) 0 var(--result-border);
+  color: var(--game-error-text);
+}
+.g-choice.is-wrong .g-choice__mark {
+  background: var(--game-error);
+}
+.g-choice.is-dimmed {
+  opacity: 0.55;
+}
+.g-choice:has(.g-choice__input:disabled) {
+  cursor: default;
+}
+
+/* ---------- Нижняя панель ---------- */
+.g-sheet {
+  position: sticky;
+  bottom: 0;
+  border-top: 2px solid var(--game-border);
+  background: var(--game-snow);
+  transition: background-color 200ms;
+}
+.g-sheet.is-correct {
+  border-top-color: transparent;
+  background: var(--game-success-soft);
+}
+.g-sheet.is-wrong {
+  border-top-color: transparent;
+  background: var(--game-error-soft);
+}
+.g-sheet__message {
+  width: min(1000px, 100%);
+  margin-inline: auto;
+  padding: 12px 16px 0;
+  color: var(--game-error-text);
+}
+.g-sheet__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(1000px, 100%);
+  min-height: 96px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+.g-sheet__result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.g-sheet__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.g-sheet__badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff;
+}
+.is-correct .g-sheet__badge {
+  color: var(--game-success);
+}
+.is-wrong .g-sheet__badge {
+  color: var(--game-error);
+}
+.g-sheet__title {
+  margin: 0 0 4px;
+  font: 600 22px/1.2 var(--game-font);
+}
+.is-correct .g-sheet__title {
+  color: var(--game-success);
+}
+.is-wrong .g-sheet__title,
+.is-wrong .g-sheet__answer {
+  color: var(--game-error-text);
+}
+.g-sheet__answer,
+.g-sheet__explanation {
+  font: 400 16px/1.4 var(--game-font);
+}
+.g-sheet__explanation {
+  margin-top: 4px;
+  color: var(--game-ink);
+  max-height: 30dvh;
+  overflow: auto;
+}
+.g-sheet__miki {
+  flex: none;
+  width: 84px;
+  margin-left: 8px;
+}
+
+.g-sheet__inner > .g-button {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 660px) {
+  .g-sheet__inner {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+  }
+  .g-sheet__inner > .g-button {
+    width: 100%;
+  }
+  .g-sheet__badge {
+    display: none;
+  }
+  .g-sheet__miki {
+    order: -1;
+    width: 52px;
+    margin-left: 0;
+  }
+  .g-choice {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-button,
+  .g-choice,
+  .g-sheet {
+    transition: none;
+  }
+}
