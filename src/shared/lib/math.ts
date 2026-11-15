@@ -18,7 +18,8 @@ export function renderMath(value: string, displayMode = false): string | null {
     markup = katex.renderToString(value, {
       displayMode,
       trust: false,
-      throwOnError: true,
+      throwOnError: false,
+      errorColor: '#f00001',
       strict: (code) =>
         code === 'unicodeTextInMathMode' || code === 'unknownSymbol'
           ? 'ignore'
@@ -28,6 +29,11 @@ export function renderMath(value: string, displayMode = false): string | null {
       maxSize: 10,
       output: 'htmlAndMathml',
     });
+    if (
+      markup.includes('class="katex-error"') ||
+      markup.includes('mathcolor="#f00001"')
+    )
+      markup = null;
   } catch {
     markup = null;
   }

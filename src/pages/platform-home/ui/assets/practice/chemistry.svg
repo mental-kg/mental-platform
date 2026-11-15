@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="ic ic-chem"><style>.ic-chem *{transform-box:view-box}
+.ic-chem .w1{animation:ic-chem-w 1.8s linear infinite}
+.ic-chem .w2{animation:ic-chem-w 2.8s linear infinite reverse}
+@keyframes ic-chem-w{from{transform:translateX(0)}to{transform:translateX(100px)}}
+.ic-chem .bub{transform-box:fill-box;transform-origin:center;animation:ic-chem-b 2.4s ease-in infinite;opacity:0}
+.ic-chem .bub:nth-of-type(2){animation-delay:.8s}.ic-chem .bub:nth-of-type(3){animation-delay:1.6s}
+@keyframes ic-chem-b{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:.9}70%{opacity:.9}100%{transform:translateY(-52px) scale(1.1);opacity:0}}
+.ic-chem .fl{transform-origin:100px 176px;animation:ic-chem-tilt 3.6s ease-in-out infinite}
+@keyframes ic-chem-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.ic-chem .pop{transform-box:fill-box;transform-origin:center;animation:ic-chem-pop 2.4s ease-out infinite;opacity:0}
+.ic-chem .pop.p2{animation-delay:1.2s}
+@keyframes ic-chem-pop{0%,60%{opacity:0;transform:translateY(0) scale(.4)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px) scale(1)}}
+@media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } .ic circle:has(animateMotion) { display: none; } }</style><defs><clipPath id="ic-chem-c"><path d="M84 38 H116 V82 L156 150 Q166 176 138 176 H62 Q34 176 44 150 L84 82 Z"/></clipPath></defs>
+<g class="fl">
+<path d="M84 38 H116 V82 L156 150 Q166 176 138 176 H62 Q34 176 44 150 L84 82 Z" transform="translate(0 7)" fill="#49C0F8"/>
+<path d="M84 38 H116 V82 L156 150 Q166 176 138 176 H62 Q34 176 44 150 L84 82 Z" fill="#C4ECFF"/>
+<g clip-path="url(#ic-chem-c)">
+  <path class="w2" d="M-100 114 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V210 H-100 Z" fill="#89E219"/>
+  <path class="w1" d="M-100 122 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V210 H-100 Z" fill="#58CC02"/>
+  <circle class="bub" cx="86" cy="164" r="6" fill="#fff"/>
+  <circle class="bub" cx="108" cy="166" r="4.5" fill="#fff"/>
+  <circle class="bub" cx="124" cy="160" r="5.5" fill="#fff"/>
+</g>
+<path d="M95 48 V84 L72 124" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".7"/>
+<rect x="74" y="26" width="52" height="18" rx="9" fill="#1CB0F6"/>
+<circle class="pop" cx="104" cy="20" r="6" fill="#89E219"/>
+<circle class="pop p2" cx="92" cy="18" r="4.5" fill="#58CC02"/>
+</g></svg>

@@ -1,12 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/diagnostic-test';
 
-test('catalogue opens after the application service worker controls navigation', async ({
+test('catalogue opens without an application service worker', async ({
   page,
 }) => {
-  await page.goto('/probniki');
+  await page.goto('/ort');
   await expect(
     page.getByRole('heading', { name: 'С чего начать подготовку к ОРТ?' }),
   ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async () => (await navigator.serviceWorker.getRegistrations()).length,
+      ),
+    )
+    .toBe(0);
   await page.goto('/components');
   await expect(
     page.getByRole('heading', { name: 'Компоненты mental' }),

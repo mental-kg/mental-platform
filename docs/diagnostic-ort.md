@@ -1,24 +1,24 @@
 # Диагностические пробники ОРТ
 
-Сценарий согласован 10.11.2026: лендинг → https://app.mental.kg/probniki → короткий / полный ОРТ → профиль и согласие → задания → результат. Вход не требуется. Источники контракта: обновлённый API guide с примерами от 08–10.11.2026, [Swagger](https://api.mental.kg/api/docs), публичные metadata и consent проверены 10.11.2026.
+Гостевые тесты доступны на лендинге. В приложении публичный `/ort` сохраняет гостевой запуск с анкетой и согласием, а `/probniki` открывается в кабинете после проверки сессии и доступа к занятиям. Источники контракта описаны в API guide от 08–10.11.2026 и [Swagger](https://api.mental.kg/api/docs).
 
 ## Маршруты и внешний API
 
 Production base: `https://api.mental.kg/api/v1`; dev `/backend-api` через Vite proxy. Все запросы через shared/api, credentials include, AbortSignal, timeout 12 секунд; без X-Requested-With. Zod валидирует используемые поля. Пароль документации в приложении отсутствует.
 
-| Метод и путь                                            | Контракт                                                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| GET /mock-exam/exams                                    | items: variant short/full, question_count, maximum_duration_sec, sections, regions                     |
-| GET /legal/consent                                      | version, text, stored_outside_kg                                                                       |
-| POST /trial/start                                       | name, phone, consent_version; ответ lead_id, guest, guest_id                                           |
-| GET /mock-exam/attempts/active                          | attempt: snapshot или null; 401 до идентификации — нет активной попытки                                |
-| POST /mock-exam/attempts                                | Idempotency-Key; variant, locale ru-KG, profile {full_name,phone,school_number,region}; snapshot       |
-| GET /mock-exam/attempts/:id                             | snapshot: id, variant, status, revision, server_now, current_section_id, sections, answers, navigation |
-| GET /mock-exam/attempts/:id/sections/:section/questions | questions и passages, без ключа ответов                                                                |
-| PUT /mock-exam/attempts/:id/answers/:question           | {option_id: кириллическая А–Д, sequence}; ACK attempt_id, question_id, accepted                        |
-| POST /mock-exam/attempts/:id/sections/:section/complete | Idempotency-Key; expected_answer_versions текущего раздела                                             |
-| POST /mock-exam/attempts/:id/finish                     | Idempotency-Key; expected_answer_versions всей попытки                                                 |
-| GET /mock-exam/attempts/:id/result                      | score, summary, sections, skills_preview                                                               |
+| Метод и путь                                            | Контракт                                                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| GET /mock-exam/exams                                    | items: variant short/full, question_count, maximum_duration_sec, sections, regions                            |
+| GET /legal/consent                                      | version, text, stored_outside_kg                                                                              |
+| POST /trial/start                                       | name, phone, consent_version; ответ lead_id, guest, guest_id                                                  |
+| GET /mock-exam/attempts/active                          | attempt: snapshot или null; 401 до идентификации — нет активной попытки                                       |
+| POST /mock-exam/attempts                                | Idempotency-Key; variant, locale ru-KG, profile {full_name,phone,school_number,region} только гостю; snapshot |
+| GET /mock-exam/attempts/:id                             | snapshot: id, variant, status, revision, server_now, current_section_id, sections, answers, navigation        |
+| GET /mock-exam/attempts/:id/sections/:section/questions | questions и passages, без ключа ответов                                                                       |
+| PUT /mock-exam/attempts/:id/answers/:question           | {option_id: кириллическая А–Д, sequence}; ACK attempt_id, question_id, accepted                               |
+| POST /mock-exam/attempts/:id/sections/:section/complete | Idempotency-Key; expected_answer_versions текущего раздела                                                    |
+| POST /mock-exam/attempts/:id/finish                     | Idempotency-Key; expected_answer_versions всей попытки                                                        |
+| GET /mock-exam/attempts/:id/result                      | score, summary, sections, skills_preview                                                                      |
 
 Обновлённый контракт допускает `navigation: null`, `variant: null` у исторических попыток и null в необязательных полях passages. Пустая навигация нормализуется в начало; неизвестный вариант не выдаётся за полный, metadata ищется также по exam_id. Complete возвращает `{operation_id, attempt}`, finish — `{operation_id, attempt_id, status, result_version}`. ACK и ответы завершения проверяются на принадлежность текущей попытке.
 
@@ -28,6 +28,12 @@ Production base: `https://api.mental.kg/api/v1`; dev `/backend-api` через V
 
 ## Надёжность
 
+На последнем вопросе «Дальше» меняется на «Завершить раздел». Кнопка доступна, когда на все вопросы раздела получено подтверждение сохранения. Досрочное завершение всего пробника доступно отдельной кнопкой под картой вопросов.
+
+Между разделами нет диалога и предупреждающей карточки. Плавный переход работает после нажатия и при автоматической смене раздела по серверному таймеру или сверке состояния. Белый экран с Кими плавно появляется поверх пробника и показывает «Загружаем следующий раздел…», пока сервер подтверждает переход и загружаются следующие вопросы. После последнего раздела или досрочного завершения экран показывает «Загружаем результат…» до получения результата от сервера, затем результат плавно появляется. Если завершение не подтверждено, повтор доступен в сообщении об ошибке. После перехода фокус попадает на заголовок раздела. Анимация учитывает настройку уменьшения движения.
+
+В последнюю минуту раздела таймер выделяется Mental Pink `#D83995`.
+
 Оптимистический UI → commit IndexedDB → последовательные versioned PUT → проверка ACK → commit удаления только подтверждённой версии. Все промежуточные версии сохраняются: backend требует строго следующий sequence, поэтому очередь не схлопывается. Ошибка хранилища блокирует отправку/завершение и не выдаётся за успех. Reconciliation сверяет серверные версии, убирает потерянный ACK, оставляет новые pending. Просроченные неотправленные изменения исключаются с явным предупреждением.
 
 Zustand хранит только scoped локальный журнал; snapshots, metadata, questions и result — TanStack Query. Навигация по вопросам сохраняется локально в журнале, между устройствами не синхронизируется. Web Lock предотвращает редактирование одной попытки в двух вкладках и освобождается после остановки controller при Strict Mode cleanup. Повторная сверка — focus, online и 15 секунд. Нужен успешный серверный GET для восстановления, cold offline запуск не поддержан.
@@ -36,7 +42,7 @@ Zustand хранит только scoped локальный журнал; snapsh
 
 ## Стенд и запуск
 
-VITE_ENABLE_DIAGNOSTIC_MOCKS=true — отдельный development MSW. Метаданные и тестовые задания находятся только в app/mocks; production isolation check исключает их. Стенд моделирует guest ownership, строгие версии, дедлайны, idempotency и результат. Это не полноценный backend.
+Обычный запуск и боевая сборка получают вопросы через `/mock-exam`. Playwright перехватывает HTTP-запросы ОРТ только в тестовом контексте. Метаданные, вопросы и состояние тестовой попытки находятся в `tests/fixtures` и исключены из сборок.
 
 С реального API выполнялись только чтение metadata/consent/OpenAPI и preflight. В рабочей CRM не создавались тестовые лиды и попытки. Успешный вход и перенос попыток на живом API ещё не проверены: тестового аккаунта ученика нет.
 
@@ -44,7 +50,7 @@ VITE_ENABLE_DIAGNOSTIC_MOCKS=true — отдельный development MSW. Мет
 
 ## Дизайн
 
-Расширение существующей Uxcel-inspired системы, Google Sans и брендовые токены. Референсы: [выбор и начало assessment](https://mobbin.com/flows/ad2d1490-8529-4013-b250-2669e4d2e698), [правила](https://mobbin.com/flows/703273ad-ee00-49a6-a696-918868f1a4b4). Два сравнимых варианта, отдельные правила и форма, спокойный экран вопроса, итог по разделам. Новые зависимости и raster assets не добавлялись.
+В кабинете `/probniki` варианты расположены вертикально в общем контейнере платформы с теми же отступами, что в разделах «Курсы», «Практика» и «Мой прогресс». В строках есть иллюстрация формата, время и число вопросов из API. Строка текущей попытки выделена и ведёт напрямую к заданиям. Ссылка «История пробников» открывает `/progress#attempt-history`. Для списка использован формат карточек Duolingo с существующими иллюстрациями Mental, Google Sans и брендовой палитрой.
 
 ## Проверки реализации
 
@@ -53,3 +59,13 @@ Typecheck, ESLint, Steiger/import boundaries, Prettier и production build/isola
 Визуальная проверка desktop1440 и Pixel7 выполнена для выбора, формы, теста и результата. Независимый finish review: ship UI, без существенных замечаний. Это не подтверждение живого прохождения и не измерение Core Web Vitals.
 
 Лендинг: typecheck и build успешны, trial CTA в сгенерированных RU/KG HTML ведёт на app.mental.kg/probniki. ESLint даёт существующее предупреждение unused cards в journey-carousel.tsx; verify:build останавливается на текущем бюджете initial JS (201858 bytes gzip). Этот бюджет и посторонний carousel не изменялись в рамках подключения ссылки. Скриншоты/сервер лендинга не запускались по его AGENTS.md.
+
+## Удобство прохождения · 14.11.2026
+
+Вопросы сменяются коротким направленным переходом. При переходе к другому вопросу прокрутка страницы и текста сбрасывается наверх; сам выбор ответа не отправляет ученика дальше. На телефоне текст для чтения находится в общем потоке страницы без вложенного окна прокрутки. Кнопки «К вопросу» и «К тексту» помогают перемещаться между текстом и заданием только на телефоне; на desktop текст и вопрос видны рядом. Уменьшение движения отключает сдвиги и плавную прокрутку.
+
+Перед стартом проверяется `/me`. Ученик с доступом к занятиям видит данные аккаунта и кнопку начала без гостевой анкеты, повторного согласия и `/trial/start`. Запрос старта использует cookie и не отправляет `profile` или `X-Guest-Id`. Сервер получает имя и телефон из собственного хранилища аккаунта, а школу и регион — из последней попытки, если они есть. Отсутствующие данные остаются `null`, включая телефон у аккаунта с почтой. Заблокированный аккаунт не переводится в гостевой режим.
+
+Этот контракт требует совместного выпуска frontend и backend. Серверная правка подготовлена в ветке `codex/ort-account-start` репозитория `mental-platform`; до её выпуска старый API отвечает 422. Во фронтенде это показано как недоступность запуска из аккаунта. Локальная проверка не означает выкладку на production.
+
+Гостевая форма сохраняет обязательное согласие. Регион выбирается проектным `Dropdown`, маска телефона общая с экраном входа и поддерживает удаление, замену выделения, вставку и сохранение позиции курсора на телефоне.

@@ -9,7 +9,6 @@ src/
   app/
     bootstrap/          Application, QueryClient, devtools
     layout/             Общая оболочка приложения
-    mocks/              Только development: MSW, фикстуры и demo storage
     routes/             Тонкие файловые маршруты
     styles/             Tailwind v4 и брендовые CSS tokens
     main.tsx            Bootstrap и обработка глобальных ошибок
@@ -80,13 +79,13 @@ Web Lock ограничивает редактирование попытки о
 
 TanStack file routes в `src/app/routes`. Vite router plugin идёт **перед React plugin**, включён `autoCodeSplitting`. `routeTree.gen.ts` генерируется CLI/plugin, не редактируется вручную. Результат пробника доступен на `/ort/result/:attemptId`; удалённые `/exam/ort` и `/exam/math` не маршрутизируются. Navigation/params проверяются TypeScript.
 
-Root route рендерит `Outlet` и задаёт обработку ошибок. Pathless layout `_public` объединяет `/probniki`, `/ort` и `/exams/*` под оболочкой `app/layout/public-exam-layout.tsx`. Платформа использует отдельный layout с серверным контролем сессии. Query errors отображаются локально, router boundary ловит ошибки страницы, React boundary защищает bootstrap. Глобальные `error` и `unhandledrejection` дают безопасный banner без сырых сообщений.
+Root route рендерит `Outlet` и задаёт обработку ошибок. Pathless layout `_public` объединяет `/ort` и `/exams/*` под оболочкой `app/layout/public-exam-layout.tsx`. Маршрут `/probniki` использует layout платформы с серверным контролем сессии и доступа к занятиям. Query errors отображаются локально, router boundary ловит ошибки страницы, React boundary защищает bootstrap. Глобальные `error` и `unhandledrejection` дают безопасный banner без сырых сообщений.
 
 ## UI и performance
 
 Tailwind v4 через официальный Vite plugin. В `shared/ui` — локальные shadcn-style Button и AlertDialog на Radix, только необходимые части. `components.json` фиксирует aliases. Цвета/contrast, spacing, focus, reduced motion и responsive правила описаны в DESIGN.md. Google Sans раздаётся локально с OFL notice (см. fonts.md). Переданные SVG находятся в shared/branding и импортируются через public API. Растровых ассетов и тяжёлых библиотек графиков нет.
 
-Bundle содержит отдельные route chunks. Вопросы и правильные ответы demo исключаются из production; build-скрипт проверяет это. Размеры сборки не доказывают LCP/INP/CLS. Перед публичным выпуском нужны mobile CPU/network профилирование и измерения на реальном устройстве.
+Bundle содержит отдельные route chunks. Тестовые вопросы и ключи находятся в tests и исключаются из сборки; build-скрипт проверяет это. Размеры сборки не доказывают LCP/INP/CLS. Перед публичным выпуском нужны mobile CPU/network профилирование и измерения на реальном устройстве.
 
 ## Как добавить функциональность
 

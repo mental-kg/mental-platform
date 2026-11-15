@@ -7,7 +7,7 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 import katex from 'katex';
 
-const output = path.resolve('src/app/mocks/media');
+const output = path.resolve('tests/fixtures/media');
 const temporary = await mkdtemp(path.join(tmpdir(), 'mental-video-'));
 const scenes = [
   {

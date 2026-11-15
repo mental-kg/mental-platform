@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { PlatformLayout } from './platform-layout';
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -62,7 +63,12 @@ function RequireSession() {
         />
       </main>
     );
-  return href.split('?')[0]?.split('#')[0] === '/courses/lesson-preview' ? (
+  const url = new URL(href, window.location.origin);
+  const focused =
+    url.pathname.startsWith('/lessons/') ||
+    (url.pathname === '/practice' &&
+      z.uuid().safeParse(url.searchParams.get('attempt')).success);
+  return focused ? (
     <div className="platform-home-scope">
       <Outlet />
     </div>

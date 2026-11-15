@@ -10,6 +10,8 @@ import {
 import { Button } from '@/shared/ui';
 import { PlanIcon, PlanTraveler } from './plan-art';
 import { roadLayout } from '../model/road-layout';
+import { FirstLessonGuide } from './first-lesson-guide';
+import { firstLessonCopy } from '../model/copy.ru';
 
 export function PlanQueue({
   tasks,
@@ -18,6 +20,9 @@ export function PlanQueue({
   selectedId,
   onSelect,
   onStart,
+  firstLessonId,
+  studentName,
+  onDismissGuide,
 }: {
   tasks: PlanTask[];
   today: string;
@@ -25,9 +30,13 @@ export function PlanQueue({
   selectedId: string | undefined;
   onSelect: (id: string) => void;
   onStart: (task: PlanTask) => void;
+  firstLessonId?: string | undefined;
+  studentName?: string | null | undefined;
+  onDismissGuide?: (() => void) | undefined;
 }) {
   const selected =
     tasks.find((task) => task.id === selectedId) ??
+    tasks.find((task) => task.id === firstLessonId) ??
     tasks.find((task) => !isComplete(task)) ??
     tasks[0];
   const [completed, setCompleted] = useState(false);
@@ -147,7 +156,10 @@ export function PlanQueue({
   );
   const selectedPosition = positions[selectedIndex];
   return (
-    <section className="plan-path-view" aria-label="Дорожка заданий">
+    <section
+      className={`plan-path-view ${firstLessonId === selected?.id ? 'plan-path-view--first' : ''}`}
+      aria-label="Дорожка заданий"
+    >
       <div className="plan-road" style={{ height }}>
         <svg
           className="plan-road__track"
@@ -219,10 +231,15 @@ export function PlanQueue({
         {tasks.map((task) =>
           task.id === selected?.id ? (
             <article
-              className="plan-selected"
+              className={`plan-selected ${task.id === firstLessonId ? 'plan-lesson--first' : ''}`}
               key={task.id}
               aria-label={task.title}
             >
+              {task.id === firstLessonId && (
+                <span className="plan-start-here">
+                  {firstLessonCopy.startHere}
+                </span>
+              )}
               <div className="plan-selected__type">
                 <span className={`plan-status-symbol is-${task.status}`}>
                   <PlanIcon name={task.kind} size={20} />
@@ -236,6 +253,13 @@ export function PlanQueue({
               </div>
               <h2>{task.title}</h2>
               <p>{task.subject}</p>
+              {task.reason && <p>{task.reason}</p>}
+              {task.id === firstLessonId && onDismissGuide && (
+                <FirstLessonGuide
+                  name={studentName}
+                  onDismiss={onDismissGuide}
+                />
+              )}
               <div className="plan-selected__action">
                 <Button
                   onClick={() => {

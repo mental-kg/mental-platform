@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft, ChevronDown, List } from 'lucide-react';
+import { sessionOptions } from '@/entities/session';
 import {
   studyPlanOptions,
   planQueue,
@@ -15,23 +16,30 @@ import { PlanOverview } from './plan-overview';
 import { PlanQueue } from './plan-queue';
 import { PlanDialog } from './plan-dialog';
 import { PlanActivity } from './plan-activity';
+import { firstActionableLesson } from '../model/first-lesson';
+import { useFirstLesson } from '../model/use-first-lesson';
 import './study-plan.css';
 import './study-plan-motion.css';
 import './study-plan-queue.css';
 import './plan-learning.css';
+import './first-lesson-guide.css';
 
 export function StudyPlanPage({
   view = 'overview',
   mission = 'daily',
   subject = 'all',
   selectedId,
+  firstVisit = false,
 }: {
   view?: 'overview' | 'path' | 'list';
   mission?: string;
   subject?: string;
   selectedId?: string;
+  firstVisit?: boolean;
 }) {
   const query = useQuery(studyPlanOptions());
+  const session = useQuery(sessionOptions());
+  const guide = useFirstLesson(firstVisit, session.data);
   const navigate = useNavigate();
   const [chooseMission, setChooseMission] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string>();
@@ -39,14 +47,32 @@ export function StudyPlanPage({
   const plan = query.data;
   if (!plan)
     return query.isError ? (
-      <div className="study-plan plan-empty">
-        <PlanIcon name="flag" size={44} />
-        <h1>Не удалось открыть план</h1>
-        <p role="alert">{errorMessage(query.error)}</p>
-        <Button onClick={() => void query.refetch()}>Попробовать снова</Button>
+      <div className="study-plan">
+        <div className="plan-empty">
+          <PlanIcon name="flag" size={44} />
+          <h1>Не удалось открыть план</h1>
+          <p role="alert">{errorMessage(query.error)}</p>
+          <Button onClick={() => void query.refetch()}>
+            Попробовать снова
+          </Button>
+        </div>
       </div>
     ) : (
-      <LoadingState text="Собираем ваш план…" />
+      <LoadingState text="Загружаем ваш план…" />
+    );
+  if (!plan.tasks.length)
+    return (
+      <div className="study-plan">
+        <div className="plan-empty">
+          <PlanIcon name="flag" size={44} />
+          <h1>Мой план</h1>
+          <h2>В плане пока нет заданий</h2>
+          <p>Пройдите пробник или тренировку, чтобы проверить свои знания.</p>
+          <Link className="ui-button ui-button-primary" to="/probniki">
+            Выбрать пробник
+          </Link>
+        </div>
+      </div>
     );
   const subjects = [...new Set(plan.units.map((unit) => unit.subject))];
   const currentSubject = subjects.includes(subject) ? subject : 'all';
@@ -59,6 +85,9 @@ export function StudyPlanPage({
     ? mission
     : 'daily';
   const tasks = planQueue(plan, validMission, currentSubject);
+  const firstLesson = guide.visible
+    ? firstActionableLesson(planQueue(plan, 'all'))
+    : undefined;
   const missionTitle =
     validMission === 'daily'
       ? 'План на день'
@@ -77,6 +106,7 @@ export function StudyPlanPage({
     void navigate({
       to: '/homework',
       search: {
+        ...(guide.visible ? { first: 1 } : {}),
         view: nextView,
         mission: nextMission,
         subject: currentSubject,
@@ -179,13 +209,16 @@ export function StudyPlanPage({
             today={plan.today}
             view={view}
             selectedId={selectedId}
+            firstLessonId={firstLesson?.id}
+            studentName={session.data?.name}
+            onDismissGuide={guide.dismiss}
             onSelect={(id) => {
               openQueue(validMission, view, id);
             }}
             onStart={(task) => {
-              openQueue(validMission, view, task.id);
               setSkipEntry(false);
               setActiveTaskId(task.id);
+              openQueue(validMission, view, task.id);
             }}
           />
         </>
@@ -222,12 +255,16 @@ export function StudyPlanPage({
             ]
           }
           onNext={(task) => {
+            if (task.id === firstLesson?.id) guide.dismiss();
             setSkipEntry(true);
-            openQueue(validMission, view === 'list' ? 'list' : 'path', task.id);
             setActiveTaskId(task.id);
+            openQueue(validMission, view === 'list' ? 'list' : 'path', task.id);
           }}
           onClose={() => {
             setActiveTaskId(undefined);
+          }}
+          onStarted={() => {
+            if (activeTask.id === firstLesson?.id) guide.dismiss();
           }}
         />
       )}

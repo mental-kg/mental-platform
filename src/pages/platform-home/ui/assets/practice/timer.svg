@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="ic ic-time"><style>.ic-time *{transform-box:view-box}
+.ic-time .hand{transform-origin:100px 112px;animation:ic-time-h 4s linear infinite}
+@keyframes ic-time-h{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.ic-time .btn{animation:ic-time-b 4s ease-in-out infinite}
+@keyframes ic-time-b{0%,8%,100%{transform:translateY(0)}3%{transform:translateY(5px)}}
+.ic-time .body{transform-origin:100px 176px;animation:ic-time-j 4s ease-in-out infinite}
+@keyframes ic-time-j{0%,12%,100%{transform:scale(1)}4%{transform:scale(1.05,.95)}8%{transform:scale(.98,1.02)}}
+.ic-time .arc{stroke-dasharray:151;animation:ic-time-a 4s linear infinite;transform-origin:100px 112px;transform:rotate(-90deg)}
+@keyframes ic-time-a{from{stroke-dashoffset:151}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } .ic circle:has(animateMotion) { display: none; } }</style>
+<g class="body">
+<g class="btn"><rect x="88" y="22" width="24" height="18" rx="6" fill="#1899D6"/></g>
+<rect x="94" y="34" width="12" height="18" fill="#1899D6"/>
+<g transform="rotate(42 100 112)"><rect x="93" y="34" width="14" height="16" rx="5" fill="#1899D6"/></g>
+<circle cx="100" cy="118" r="62" fill="#1899D6"/>
+<circle cx="100" cy="112" r="62" fill="#1CB0F6"/>
+<circle cx="100" cy="112" r="48" fill="#fff"/>
+<circle class="arc" cx="100" cy="112" r="24" fill="none" stroke="#C7EDFF" stroke-width="48"/>
+<rect x="97" y="68" width="6" height="12" rx="3" fill="#84D8FF" transform="rotate(0 100 112)"/><rect x="97" y="68" width="6" height="12" rx="3" fill="#84D8FF" transform="rotate(90 100 112)"/><rect x="97" y="68" width="6" height="12" rx="3" fill="#84D8FF" transform="rotate(180 100 112)"/><rect x="97" y="68" width="6" height="12" rx="3" fill="#84D8FF" transform="rotate(270 100 112)"/>
+<path d="M58 86 A50 50 0 0 1 80 64" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".4"/>
+<g class="hand"><path d="M100 112 V76" stroke="#FF4B4B" stroke-width="8" stroke-linecap="round"/></g>
+<circle cx="100" cy="112" r="9" fill="#1899D6"/>
+</g></svg>

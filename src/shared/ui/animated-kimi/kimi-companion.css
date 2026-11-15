@@ -1,0 +1,25 @@
+.kimi-companion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.kimi-companion[data-visible='false'] .kimi,
+.kimi-companion[data-visible='false'] .kimi * {
+  animation-play-state: paused !important;
+}
+.kimi-result {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-inline: auto;
+}
+.kimi-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kimi-heading > :last-child {
+  min-width: 0;
+}

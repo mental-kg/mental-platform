@@ -5,3 +5,4 @@ export {
   phoneCaretPosition,
   phonePrefix,
 } from './phone';
+export { usePhoneInput } from './use-phone-input';

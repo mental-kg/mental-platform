@@ -1,8 +1,8 @@
-export { lessonPreviewOptions, useLessonAction } from './api/lesson';
 export {
-  lessonSnapshotSchema,
-  lessonActionSchema,
-  type LessonSnapshot,
-  type LessonAction,
-  type LessonArt,
-} from './model/schema';
+  coursesOptions,
+  courseOptions,
+  lessonOptions,
+  checkLessonExample,
+  completeLesson,
+} from './api/courses';
+export type { Lesson } from './model/schema';

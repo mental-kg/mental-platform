@@ -13,10 +13,7 @@ export function PublicExamLayout() {
     select: (state) => state.location.pathname,
   });
   const withAccountLayout =
-    !env.learningDemo &&
-    (pathname === '/probniki' ||
-      pathname === '/ort' ||
-      pathname.startsWith('/ort/result/'));
+    pathname === '/ort' || pathname.startsWith('/ort/result/');
   const session = useQuery({ ...sessionOptions(), enabled: withAccountLayout });
   if (withAccountLayout && session.isPending)
     return <LoadingState text="Загружаем…" />;
@@ -34,7 +31,6 @@ function GuestExamLayout() {
     select: (state) => state.location.pathname,
   });
   const examsActive =
-    pathname === '/probniki' ||
     pathname.startsWith('/exam/') ||
     pathname.startsWith('/ort') ||
     pathname.startsWith('/exams/');
@@ -94,7 +90,8 @@ function GuestExamLayout() {
       </a>
       <header className="app-header public-exam-header">
         <Link
-          to="/probniki"
+          to="/ort"
+          search={{}}
           className="brand"
           aria-label="mental — пробные экзамены"
         >
@@ -103,7 +100,8 @@ function GuestExamLayout() {
         </Link>
         <nav aria-label="Основная навигация" className="header-links">
           <Link
-            to="/probniki"
+            to="/ort"
+            search={{}}
             className="header-nav"
             aria-current={examsActive ? 'page' : undefined}
           >
@@ -156,7 +154,8 @@ function GuestExamLayout() {
                 }}
               >
                 <Link
-                  to="/probniki"
+                  to="/ort"
+                  search={{}}
                   className="header-menu-link"
                   aria-current={examsActive ? 'page' : undefined}
                   onClick={() => {
@@ -212,7 +211,9 @@ function GuestExamLayout() {
             </div>
           </div>
           <nav className="footer-links" aria-label="Навигация в подвале">
-            <Link to="/probniki">Пробные экзамены</Link>
+            <Link to="/ort" search={{}}>
+              Пробные экзамены
+            </Link>
             {env.platformUrl && (
               <a href={env.platformUrl}>Платформа для учеников</a>
             )}

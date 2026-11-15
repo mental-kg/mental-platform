@@ -52,9 +52,17 @@ export const planTaskSchema = z.object({
     z.object({
       id: z.string(),
       prompt: z.string(),
+      kind: z.enum(['choice', 'input']).default('choice'),
       options: z.array(z.object({ id: z.string(), text: z.string() })),
     }),
   ),
+  reason: z.string().nullish(),
+  firstTry: z
+    .object({
+      correct: z.number().int().nonnegative(),
+      total: z.number().int().nonnegative(),
+    })
+    .nullish(),
 });
 export const studyPlanSchema = z.object({
   revision: z.number().int().nonnegative(),
@@ -63,6 +71,7 @@ export const studyPlanSchema = z.object({
     z.object({ id: z.string(), title: z.string(), subject: z.string() }),
   ),
   tasks: z.array(planTaskSchema),
+  outlook: z.object({ message: z.string() }).nullish(),
 });
 export const planSubmissionSchema = z.object({
   revision: z.number().int().nonnegative(),

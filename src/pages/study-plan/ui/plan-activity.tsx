@@ -21,13 +21,11 @@ import {
   AnswerFeedback,
   MathText,
   preloadMath,
+  TextField,
   VideoPlayer,
-  MathExplanation,
-  EqualGroups,
 } from '@/shared/ui';
 import { PlanDialog } from './plan-dialog';
 import { PlanIcon, PlanTraveler } from './plan-art';
-import { getMathExample } from '../model/math-examples';
 import { PlanTheory } from './plan-theory';
 
 type Feedback = { correct: boolean; explanation: string };
@@ -39,6 +37,7 @@ export function PlanActivity({
   nextTask,
   onNext,
   onClose,
+  onStarted,
 }: {
   task: PlanTask;
   skipEntry: boolean;
@@ -47,6 +46,7 @@ export function PlanActivity({
   nextTask: PlanTask | undefined;
   onNext: (task: PlanTask) => void;
   onClose: () => void;
+  onStarted?: () => void;
 }) {
   const [started, setStarted] = useState(skipEntry);
   const [theoryMode, setTheoryMode] = useState<'interactive' | 'video'>(
@@ -87,11 +87,9 @@ export function PlanActivity({
     : task.questions.length;
   const question = task.questions[step];
   const slide = task.theory[step];
-  const example =
-    isMath && question ? getMathExample(task.id, question.id) : undefined;
   const pending = checking || mutation.isPending;
   async function check() {
-    if (busy.current || !question || !answers[question.id]) return;
+    if (busy.current || !question || !answers[question.id]?.trim()) return;
     busy.current = true;
     sounds.prepare();
     setChecking(true);
@@ -103,7 +101,7 @@ export function PlanActivity({
         {
           taskId: task.id,
           questionId: question.id,
-          answer: answers[question.id] ?? '',
+          answer: answers[question.id]?.trim() ?? '',
         },
         abort.signal,
       );
@@ -124,7 +122,9 @@ export function PlanActivity({
       const result = await mutation.mutateAsync({
         taskId: task.id,
         revision,
-        answers,
+        answers: Object.fromEntries(
+          Object.entries(answers).map(([id, value]) => [id, value.trim()]),
+        ),
       });
       sounds.play(result.complete ? 'complete' : 'mistake');
     } catch {
@@ -156,6 +156,7 @@ export function PlanActivity({
             <PlanTraveler />
           </div>
           <h3>{task.title}</h3>
+          {task.reason && <p>{task.reason}</p>}
           <p>
             <Clock3 size={17} /> {task.minutes} мин <span>·</span>{' '}
             {theory
@@ -183,6 +184,7 @@ export function PlanActivity({
             onClick={() => {
               sounds.prepare();
               setStarted(true);
+              onStarted?.();
             }}
           >
             {theory ? 'Начать изучение' : 'Начать практику'}
@@ -195,6 +197,7 @@ export function PlanActivity({
               onClick={() => {
                 setTheoryMode('video');
                 setStarted(true);
+                onStarted?.();
               }}
             >
               <Play size={18} /> Смотреть видеоурок
@@ -232,7 +235,7 @@ export function PlanActivity({
             >
               <span
                 style={{
-                  width: `${String((complete ? 1 : videoMode ? videoProgress : step / total) * 100)}%`,
+                  transform: `scaleX(${String(complete ? 1 : videoMode ? videoProgress : step / total)})`,
                 }}
               />
             </div>
@@ -281,6 +284,12 @@ export function PlanActivity({
                     ? 'Вы разобрались с теорией. Примените её в следующем задании.'
                     : 'Задание выполнено. Результат уже в вашем плане.'}
                 </p>
+                {task.firstTry && (
+                  <p>
+                    С первого раза — {task.firstTry.correct} из{' '}
+                    {task.firstTry.total}
+                  </p>
+                )}
                 {nextTask && (
                   <Button
                     onClick={() => {
@@ -370,23 +379,23 @@ export function PlanActivity({
                             {text(question.prompt)}
                           </h2>
                         )}
-                        {example && (
-                          <MathExplanation
-                            key={question.id}
-                            title="Разберём на примере"
-                            introduction={
-                              <MathText text={example.introduction} />
-                            }
-                            steps={example.steps}
-                            illustration={<EqualGroups {...example.groups} />}
-                            conclusion="Теперь попробуй решить свою задачу этим способом"
-                          />
-                        )}
                         <fieldset
                           aria-labelledby={isMath ? 'plan-question' : undefined}
                           disabled={pending || Boolean(feedback)}
                         >
                           {!isMath && <legend>{text(question.prompt)}</legend>}
+                          {question.kind === 'input' && (
+                            <TextField
+                              label="Ваш ответ"
+                              value={answers[question.id] ?? ''}
+                              onChange={(event) => {
+                                setAnswers({
+                                  ...answers,
+                                  [question.id]: event.target.value.trimStart(),
+                                });
+                              }}
+                            />
+                          )}
                           {question.options.map((option) => (
                             <label
                               key={option.id}
@@ -467,7 +476,7 @@ export function PlanActivity({
                       ? 'План обновился в другой вкладке. Попробуйте сохранить ещё раз.'
                       : checkError
                         ? 'Не удалось проверить ответ. Попробуйте ещё раз.'
-                        : 'Не удалось сохранить результат. Проверьте соединение и доступ к хранилищу, затем повторите.'}
+                        : 'Не удалось сохранить результат. Проверьте соединение и попробуйте ещё раз.'}
                   </p>
                 )}
               </div>
@@ -500,7 +509,7 @@ export function PlanActivity({
                   </Button>
                 ) : !feedback ? (
                   <Button
-                    disabled={!question || !answers[question.id]}
+                    disabled={!question || !answers[question.id]?.trim()}
                     loading={checking}
                     loadingLabel="Проверяем…"
                     onClick={() => void check()}

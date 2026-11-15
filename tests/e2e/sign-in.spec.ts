@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/platform-test';
 
 test.beforeEach(async ({ context }) => {
   await context.clearCookies({ name: 'mental_auth_demo' });
@@ -69,9 +69,9 @@ test('phone and password create a cookie session and open the platform', async (
   await submit.click();
   await expect(page).toHaveURL(/\/$/);
   await expect(
-    page.getByRole('region', { name: 'Твой план на сегодня' }),
+    page.getByRole('heading', { name: 'Продолжим учиться, Тестовый' }),
   ).toBeVisible();
-  await expect(page.locator('main')).toHaveCSS(
+  await expect(page.locator('#platform-main')).toHaveCSS(
     'background-color',
     'rgb(252, 255, 255)',
   );

@@ -32,3 +32,62 @@ it('renders typographic fraction characters as accessible fractions', async () =
     expect(container.querySelectorAll('mfrac')).toHaveLength(2);
   });
 });
+
+it('renders explicit inline and multiline display LaTeX without splitting fractions', async () => {
+  const { container } = render(
+    <MathText
+      text={String.raw`Считаем $\frac{1}{2}$ и \(x^2\).
+$$\begin{aligned}x &= 2 \\ x^2 &= 4\end{aligned}$$
+\[\sqrt{9}=3\]`}
+    />,
+  );
+  await waitFor(() => {
+    expect(container.querySelectorAll('math')).toHaveLength(4);
+  });
+  expect(container.querySelectorAll('.math-display')).toHaveLength(2);
+  expect(container.querySelector('mfrac')).not.toBeNull();
+  expect(container.querySelector('.math-error')).toBeNull();
+  expect(container.textContent).toContain('Считаем');
+});
+
+it('keeps malformed LaTeX visible and never enables trusted HTML commands', async () => {
+  const { container } = render(
+    <MathText
+      text={String.raw`$\unknowncommand{1}$ $\href{javascript:alert(1)}{click}$`}
+    />,
+  );
+  await waitFor(() => {
+    expect(container.querySelector('.math-error')).not.toBeNull();
+  });
+  expect(container.querySelector('a, script, img')).toBeNull();
+});
+
+it('keeps plain and explicitly delimited simple numbers in the interface font', () => {
+  const { container } = render(
+    <MathText text="1, 916, 15, 7; $130$ $61$ $8$ $−2,5$" />,
+  );
+  expect(container.querySelector('math')).toBeNull();
+  expect(container.querySelectorAll('.num')).toHaveLength(8);
+});
+it('preserves escaped dollars and enlarges only fractions on request', async () => {
+  const { container } = render(
+    <MathText text={String.raw`Цена \$15. Доля $\frac{1}{2}$.`} bigFractions />,
+  );
+  await waitFor(() => {
+    expect(container.querySelector('annotation')?.textContent).toBe(
+      '\\dfrac{1}{2}',
+    );
+  });
+  expect(container.textContent).toContain('Цена $15.');
+});
+
+it('keeps sentence punctuation attached to an inline formula', async () => {
+  const { container } = render(<MathText text="Парабола $y=x^2$. Далее." />);
+  await waitFor(() => {
+    expect(container.querySelector('.math-token math')).not.toBeNull();
+  });
+  expect(
+    container.querySelector('.math-token > span:last-child')?.textContent,
+  ).toBe('.');
+  expect(container.textContent).toContain('. Далее.');
+});

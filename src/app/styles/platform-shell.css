@@ -47,16 +47,20 @@
   color: #747474;
 }
 [data-home='true'] .platform-sidebar__link[aria-current='page'] {
-  color: #16181c;
-  background: #efefef;
+  color: var(--primary-foreground);
+  background: var(--primary);
   font-weight: 600;
 }
 [data-home='true'] .platform-sidebar__link[aria-current='page'] svg {
-  fill: currentColor;
+  fill: none;
 }
-[data-home='true'] .platform-sidebar__link:hover:not(:disabled) {
+[data-home='true']
+  .platform-sidebar__link:hover:not(:disabled):not([aria-current='page']) {
   background: #efefef;
   color: var(--foreground);
+}
+[data-home='true'] .platform-sidebar__link[aria-current='page']:hover {
+  background: var(--primary-hover);
 }
 [data-home='true'] .platform-sidebar__link:disabled {
   cursor: not-allowed;
@@ -477,7 +481,8 @@
     .platform-progress,
     .platform-profile,
     .account-platform,
-    .account-preview
+    .account-preview,
+    .trial-catalog
   ) {
   width: 100%;
   max-width: none;

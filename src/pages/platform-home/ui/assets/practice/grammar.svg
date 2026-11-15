@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="ic ic-gram"><style>.ic-gram *{transform-box:view-box}
+.ic-gram .l3,.ic-gram .l4{stroke-dasharray:80}
+.ic-gram .l3{animation:ic-gram-l3 3s linear infinite}
+.ic-gram .l4{animation:ic-gram-l4 3s linear infinite}
+@keyframes ic-gram-l3{0%,4%{stroke-dashoffset:0}5%,10%{stroke-dashoffset:80}35%,100%{stroke-dashoffset:20}}
+@keyframes ic-gram-l4{0%,4%{stroke-dashoffset:0}5%,40%{stroke-dashoffset:80}60%,100%{stroke-dashoffset:34}}
+.ic-gram .pen{animation:ic-gram-pen 3s ease-in-out infinite}
+@keyframes ic-gram-pen{0%,100%{transform:translate(0,0) rotate(0)}10%{transform:translate(-44px,-34px)}
+  15%{transform:translate(-36px,-38px)}20%{transform:translate(-28px,-33px)}25%{transform:translate(-20px,-38px)}30%{transform:translate(-12px,-34px)}35%{transform:translate(-6px,-36px)}
+  40%{transform:translate(-44px,-6px)}45%{transform:translate(-36px,-10px)}50%{transform:translate(-28px,-5px)}55%{transform:translate(-22px,-9px)}60%{transform:translate(-18px,-6px)}
+  75%{transform:translate(0,0)}}
+@media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } .ic circle:has(animateMotion) { display: none; } }</style>
+<g transform="rotate(-8 90 110)">
+  <rect x="30" y="36" width="112" height="140" rx="16" fill="#F0CF9C"/>
+  <rect x="30" y="28" width="112" height="140" rx="16" fill="#FFF1D6"/>
+  <g stroke="#FF4B4B" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M50 62 H120"/><path d="M50 90 H122"/><path class="l3" d="M50 118 H110"/><path class="l4" d="M50 146 H96"/>
+  </g>
+</g>
+<g class="pen"><g transform="translate(136 26) rotate(32)">
+  <rect x="0" y="0" width="28" height="22" rx="9" fill="#FFB1B1"/>
+  <rect x="0" y="16" width="28" height="10" fill="#D8D8D8"/>
+  <rect x="0" y="26" width="28" height="74" fill="#FF4B4B"/>
+  <rect x="0" y="26" width="9" height="74" fill="#FF7A7A"/>
+  <rect x="19" y="26" width="9" height="74" fill="#EA2B2B"/>
+  <path d="M0 100 L28 100 L14 132 Z" fill="#FFD6A0"/>
+  <path d="M8.5 119 L19.5 119 L14 132 Z" fill="#4B4B4B"/>
+</g></g></svg>

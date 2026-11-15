@@ -8,17 +8,10 @@ const client = createQueryClient();
 const DebugTools = import.meta.env.DEV
   ? lazy(() => import('./debug-tools'))
   : () => null;
-const DemoBanner =
-  import.meta.env.MODE === 'demo' ? lazy(() => import('./demo-banner')) : null;
 export function Application() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={client}>
-        {DemoBanner && (
-          <Suspense fallback={null}>
-            <DemoBanner />
-          </Suspense>
-        )}
         <RouterProvider router={router} />
         {import.meta.env.DEV && (
           <Suspense fallback={null}>

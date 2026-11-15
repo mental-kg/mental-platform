@@ -185,6 +185,12 @@ export function PlanOverview({
         </section>
       </div>
       <aside className="plan-summary" aria-label="Прогресс плана">
+        {plan.outlook && (
+          <section className="plan-summary__card">
+            <h2>Подготовка к экзамену</h2>
+            <p>{plan.outlook.message}</p>
+          </section>
+        )}
         <section className="plan-summary__card">
           <header>
             <h2>Освоение навыков</h2>

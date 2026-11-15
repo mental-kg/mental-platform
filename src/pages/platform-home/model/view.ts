@@ -1,2 +1,2 @@
 export type PlatformView =
-  'dashboard' | 'homework' | 'assignments' | 'practice' | 'progress';
+  'dashboard' | 'assignments' | 'practice' | 'progress';

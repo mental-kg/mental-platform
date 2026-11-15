@@ -4,12 +4,15 @@ const platformPaths = new Set([
   '/homework',
   '/assignments',
   '/practice',
+  '/probniki',
   '/progress',
-  '/courses/lesson-preview',
 ]);
 
 export function isPlatformPath(path: string) {
-  return platformPaths.has(path);
+  const pathname = path.toLowerCase().replace(/\/+$/, '') || '/';
+  return (
+    platformPaths.has(pathname) || /^\/lessons\/[a-z0-9_-]+$/i.test(pathname)
+  );
 }
 
 export function safeReturnTo(value: unknown): string {

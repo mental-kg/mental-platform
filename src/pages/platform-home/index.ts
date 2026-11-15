@@ -1,1 +1,1 @@
-export { PlatformHomePage } from './ui/platform-home-page';
+export { AccountPlatformPage as PlatformHomePage } from './ui/account-platform-page';

@@ -17,13 +17,13 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as HomeworkRouteImport } from './routes/homework'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as ProbnikiRouteImport } from './routes/probniki'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as PublicProbnikiRouteImport } from './routes/_public.probniki'
-import { Route as CoursesLessonPreviewRouteImport } from './routes/courses.lesson-preview'
+import { Route as DevKimiRouteImport } from './routes/dev.kimi'
+import { Route as LessonsLessonIdRouteImport } from './routes/lessons.$lessonId'
 import { Route as PublicExamsExamIdRouteImport } from './routes/_public.exams.$examId'
 import { Route as PublicOrtIndexRouteImport } from './routes/_public.ort.index'
-import { Route as PublicOrtReportDemoRouteImport } from './routes/_public.ort.report-demo'
 import { Route as PublicOrtStartRouteImport } from './routes/_public.ort.start'
 import { Route as PublicOrtExamAttemptIdRouteImport } from './routes/_public.ort.exam.$attemptId'
 import { Route as PublicOrtResultAttemptIdRouteImport } from './routes/_public.ort.result.$attemptId'
@@ -67,6 +67,11 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProbnikiRoute = ProbnikiRouteImport.update({
+  id: '/probniki',
+  path: '/probniki',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
@@ -77,14 +82,14 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PublicProbnikiRoute = PublicProbnikiRouteImport.update({
-  id: '/probniki',
-  path: '/probniki',
-  getParentRoute: () => PublicRoute,
+const DevKimiRoute = DevKimiRouteImport.update({
+  id: '/dev/kimi',
+  path: '/dev/kimi',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const CoursesLessonPreviewRoute = CoursesLessonPreviewRouteImport.update({
-  id: '/courses/lesson-preview',
-  path: '/courses/lesson-preview',
+const LessonsLessonIdRoute = LessonsLessonIdRouteImport.update({
+  id: '/lessons/$lessonId',
+  path: '/lessons/$lessonId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicExamsExamIdRoute = PublicExamsExamIdRouteImport.update({
@@ -95,11 +100,6 @@ const PublicExamsExamIdRoute = PublicExamsExamIdRouteImport.update({
 const PublicOrtIndexRoute = PublicOrtIndexRouteImport.update({
   id: '/ort/',
   path: '/ort/',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicOrtReportDemoRoute = PublicOrtReportDemoRouteImport.update({
-  id: '/ort/report-demo',
-  path: '/ort/report-demo',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicOrtStartRoute = PublicOrtStartRouteImport.update({
@@ -127,12 +127,12 @@ export interface FileRoutesByFullPath {
   '/homework': typeof HomeworkRoute
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
+  '/probniki': typeof ProbnikiRoute
   '/progress': typeof ProgressRoute
   '/register': typeof RegisterRoute
-  '/probniki': typeof PublicProbnikiRoute
-  '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
+  '/dev/kimi': typeof DevKimiRoute
+  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/exams/$examId': typeof PublicExamsExamIdRoute
-  '/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/ort/start': typeof PublicOrtStartRoute
   '/ort/': typeof PublicOrtIndexRoute
   '/ort/exam/$attemptId': typeof PublicOrtExamAttemptIdRoute
@@ -146,12 +146,12 @@ export interface FileRoutesByTo {
   '/homework': typeof HomeworkRoute
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
+  '/probniki': typeof ProbnikiRoute
   '/progress': typeof ProgressRoute
   '/register': typeof RegisterRoute
-  '/probniki': typeof PublicProbnikiRoute
-  '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
+  '/dev/kimi': typeof DevKimiRoute
+  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/exams/$examId': typeof PublicExamsExamIdRoute
-  '/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/ort/start': typeof PublicOrtStartRoute
   '/ort': typeof PublicOrtIndexRoute
   '/ort/exam/$attemptId': typeof PublicOrtExamAttemptIdRoute
@@ -167,12 +167,12 @@ export interface FileRoutesById {
   '/homework': typeof HomeworkRoute
   '/login': typeof LoginRoute
   '/practice': typeof PracticeRoute
+  '/probniki': typeof ProbnikiRoute
   '/progress': typeof ProgressRoute
   '/register': typeof RegisterRoute
-  '/_public/probniki': typeof PublicProbnikiRoute
-  '/courses/lesson-preview': typeof CoursesLessonPreviewRoute
+  '/dev/kimi': typeof DevKimiRoute
+  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/_public/exams/$examId': typeof PublicExamsExamIdRoute
-  '/_public/ort/report-demo': typeof PublicOrtReportDemoRoute
   '/_public/ort/start': typeof PublicOrtStartRoute
   '/_public/ort/': typeof PublicOrtIndexRoute
   '/_public/ort/exam/$attemptId': typeof PublicOrtExamAttemptIdRoute
@@ -188,12 +188,12 @@ export interface FileRouteTypes {
     | '/homework'
     | '/login'
     | '/practice'
+    | '/probniki'
     | '/progress'
     | '/register'
-    | '/probniki'
-    | '/courses/lesson-preview'
+    | '/dev/kimi'
+    | '/lessons/$lessonId'
     | '/exams/$examId'
-    | '/ort/report-demo'
     | '/ort/start'
     | '/ort/'
     | '/ort/exam/$attemptId'
@@ -207,12 +207,12 @@ export interface FileRouteTypes {
     | '/homework'
     | '/login'
     | '/practice'
+    | '/probniki'
     | '/progress'
     | '/register'
-    | '/probniki'
-    | '/courses/lesson-preview'
+    | '/dev/kimi'
+    | '/lessons/$lessonId'
     | '/exams/$examId'
-    | '/ort/report-demo'
     | '/ort/start'
     | '/ort'
     | '/ort/exam/$attemptId'
@@ -227,12 +227,12 @@ export interface FileRouteTypes {
     | '/homework'
     | '/login'
     | '/practice'
+    | '/probniki'
     | '/progress'
     | '/register'
-    | '/_public/probniki'
-    | '/courses/lesson-preview'
+    | '/dev/kimi'
+    | '/lessons/$lessonId'
     | '/_public/exams/$examId'
-    | '/_public/ort/report-demo'
     | '/_public/ort/start'
     | '/_public/ort/'
     | '/_public/ort/exam/$attemptId'
@@ -248,9 +248,11 @@ export interface RootRouteChildren {
   HomeworkRoute: typeof HomeworkRoute
   LoginRoute: typeof LoginRoute
   PracticeRoute: typeof PracticeRoute
+  ProbnikiRoute: typeof ProbnikiRoute
   ProgressRoute: typeof ProgressRoute
   RegisterRoute: typeof RegisterRoute
-  CoursesLessonPreviewRoute: typeof CoursesLessonPreviewRoute
+  DevKimiRoute: typeof DevKimiRoute
+  LessonsLessonIdRoute: typeof LessonsLessonIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -311,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/probniki': {
+      id: '/probniki'
+      path: '/probniki'
+      fullPath: '/probniki'
+      preLoaderRoute: typeof ProbnikiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/progress': {
       id: '/progress'
       path: '/progress'
@@ -325,18 +334,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_public/probniki': {
-      id: '/_public/probniki'
-      path: '/probniki'
-      fullPath: '/probniki'
-      preLoaderRoute: typeof PublicProbnikiRouteImport
-      parentRoute: typeof PublicRoute
+    '/dev/kimi': {
+      id: '/dev/kimi'
+      path: '/dev/kimi'
+      fullPath: '/dev/kimi'
+      preLoaderRoute: typeof DevKimiRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/courses/lesson-preview': {
-      id: '/courses/lesson-preview'
-      path: '/courses/lesson-preview'
-      fullPath: '/courses/lesson-preview'
-      preLoaderRoute: typeof CoursesLessonPreviewRouteImport
+    '/lessons/$lessonId': {
+      id: '/lessons/$lessonId'
+      path: '/lessons/$lessonId'
+      fullPath: '/lessons/$lessonId'
+      preLoaderRoute: typeof LessonsLessonIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public/exams/$examId': {
@@ -351,13 +360,6 @@ declare module '@tanstack/react-router' {
       path: '/ort'
       fullPath: '/ort/'
       preLoaderRoute: typeof PublicOrtIndexRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/ort/report-demo': {
-      id: '/_public/ort/report-demo'
-      path: '/ort/report-demo'
-      fullPath: '/ort/report-demo'
-      preLoaderRoute: typeof PublicOrtReportDemoRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/ort/start': {
@@ -385,9 +387,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface PublicRouteChildren {
-  PublicProbnikiRoute: typeof PublicProbnikiRoute
   PublicExamsExamIdRoute: typeof PublicExamsExamIdRoute
-  PublicOrtReportDemoRoute: typeof PublicOrtReportDemoRoute
   PublicOrtStartRoute: typeof PublicOrtStartRoute
   PublicOrtIndexRoute: typeof PublicOrtIndexRoute
   PublicOrtExamAttemptIdRoute: typeof PublicOrtExamAttemptIdRoute
@@ -395,9 +395,7 @@ interface PublicRouteChildren {
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
-  PublicProbnikiRoute: PublicProbnikiRoute,
   PublicExamsExamIdRoute: PublicExamsExamIdRoute,
-  PublicOrtReportDemoRoute: PublicOrtReportDemoRoute,
   PublicOrtStartRoute: PublicOrtStartRoute,
   PublicOrtIndexRoute: PublicOrtIndexRoute,
   PublicOrtExamAttemptIdRoute: PublicOrtExamAttemptIdRoute,
@@ -416,9 +414,11 @@ const rootRouteChildren: RootRouteChildren = {
   HomeworkRoute: HomeworkRoute,
   LoginRoute: LoginRoute,
   PracticeRoute: PracticeRoute,
+  ProbnikiRoute: ProbnikiRoute,
   ProgressRoute: ProgressRoute,
   RegisterRoute: RegisterRoute,
-  CoursesLessonPreviewRoute: CoursesLessonPreviewRoute,
+  DevKimiRoute: DevKimiRoute,
+  LessonsLessonIdRoute: LessonsLessonIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
