@@ -17,8 +17,13 @@ test('server deadline reconciliation fades through Miki and reveals loading fail
   await page.getByRole('textbox', { name: 'Номер школы' }).fill('12');
   const region = page.getByRole('combobox', { name: 'Регион' });
   await region.press('ArrowDown');
-  await page.getByRole('listbox').waitFor();
+  await expect(
+    page.getByRole('option', { name: 'Чуйская область', exact: true }),
+  ).toBeFocused();
   await page.keyboard.press('End');
+  await expect(
+    page.getByRole('option', { name: 'Бишкек', exact: true }),
+  ).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(region).toContainText('Бишкек');
   await page.getByRole('checkbox').check();
