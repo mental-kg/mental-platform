@@ -16,8 +16,10 @@ export function cleanErrorText(value: string) {
     .replace(/https?:\/\/[^\s<>]+/g, (url) => cleanErrorUrl(url))
     .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[email]')
     .replace(/\+?996(?:[\s().-]*\d){9}/g, '[phone]')
+    .replace(/\b(?:authorization|cookie)["']?\s*[:=]\s*[^\r\n]+/gim, '[secret]')
+    .replace(/\bbearer\s+[A-Za-z0-9._~+/-]+=*/gi, '[secret]')
     .replace(
-      /(?:bearer\s+|(?:token|password|secret|authorization|cookie)\s*[:=]\s*)[^\s,;]+/gi,
+      /\b(?:access[_-]?token|refresh[_-]?token|token|password|secret|session(?:id)?|api[_-]?key)\b["']?\s*[:=]\s*["']?[^"'\s,;}]+/gi,
       '[secret]',
     )
     .replace(/[A-Za-z0-9_+/=-]{24,}/g, '[token]');

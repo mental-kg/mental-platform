@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   type ClientErrorReport,
+  cleanErrorText,
   createErrorReporter,
   installErrorReporting,
   reportClientError,
@@ -73,4 +74,17 @@ describe('client errors', () => {
     reporter.flush();
     expect(send).toHaveBeenCalledTimes(1);
   });
+});
+
+it.each([
+  'Authorization: Bearer short-value',
+  'Cookie: session=a; other=b',
+  '"token":"short-value"',
+  'access_token=short-value',
+  'sessionid=short-value',
+  'api_key=short-value',
+])('redacts short secrets in %s', (value) => {
+  const cleaned = cleanErrorText(value);
+  expect(cleaned).not.toMatch(/short-value|session=a|other=b/);
+  expect(cleaned).toContain('[secret]');
 });
