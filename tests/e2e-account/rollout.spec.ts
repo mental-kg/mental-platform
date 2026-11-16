@@ -90,6 +90,9 @@ test('home keeps its next action when the subscription endpoint returns 500', as
   });
   const next = page.locator('.home-next');
   await expect(next.getByText(selectedTask.title)).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Пройти пробник', exact: true }),
+  ).toHaveCount(0);
   await next.getByRole('link', { name: 'Продолжить', exact: true }).click();
   await expect(page).toHaveURL(/\/homework\?item=next-math/);
   await expect(page.getByText(selectedTask.title).first()).toBeVisible();

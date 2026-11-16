@@ -175,11 +175,6 @@ function NextAction({ exams }: { exams: DiagnosticMetadata[] | undefined }) {
           </div>
         </article>
       </div>
-      {(resume || task || locked) && (
-        <Link className="home-rail-link" to="/probniki">
-          Пройти пробник
-        </Link>
-      )}
       {!resume && plan.isError && !locked && (
         <HomeIssue
           title="Не удалось загрузить план"

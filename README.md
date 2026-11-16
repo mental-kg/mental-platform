@@ -35,6 +35,10 @@ rtk proxy pnpm build
 
 Через Codex запускайте команды с RTK, например `rtk proxy pnpm test`. Для локального E2E нужен Chromium Playwright (`rtk proxy pnpm exec playwright install chromium`). Playwright поднимает стандартный dev-сервер и перехватывает API внутри тестов. Production-сборка проверяется на отсутствие фикстур, mock worker и демо-режима.
 
+## Навыки Codex
+
+Навык [`front-feature`](.agents/skills/front-feature/SKILL.md) описывает работу с экранами, API и аналитикой платформы. Общие навыки Mental Academy устанавливаются в `~/.agents/skills`. Для дизайна используется `mental-ui-design`, для сверки API и событий — `mental-contract-sync`, для подготовки PR — `mental-ship`, для аудита по запросу — `mental-launch-audit`. Правила проекта заданы в [AGENTS.md](AGENTS.md).
+
 ## Документы
 
 - [Контракт API](docs/api-contract.md)
