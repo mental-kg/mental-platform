@@ -78,6 +78,7 @@ export const noSubscription: Subscription = {
   periodEndsOn: null,
 };
 export const publishedTariffs = {
+  promo_enabled: true,
   items: [
     {
       code: 'monthly',

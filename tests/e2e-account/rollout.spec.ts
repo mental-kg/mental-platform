@@ -5,6 +5,7 @@ import {
   noSubscription,
   paid,
   practiceQuestionId,
+  publishedTariffs,
   rolloutAttemptId,
   rolloutBackend,
   rolloutNow,
@@ -175,11 +176,52 @@ test('Premium lets the keyboard switch tariffs and handles rejected and capped p
   await expect(page.getByText(/Промокод недействителен/)).toBeVisible();
   await page.getByLabel('Промокод').fill('WINTER');
   await page.getByRole('button', { name: 'Применить' }).click();
-  await expect(page.getByText(/Скидка ограничена 40%/)).toBeVisible();
+  await expect(page.getByText('Скидка по этому коду — 40%')).toBeVisible();
   expect(promo).toEqual({ base_price: 3000, promo_codes: ['WINTER'] });
   await expect(
     page.getByRole('button', { name: /Оплатить 1\s?800 сом/ }),
   ).toBeDisabled();
+});
+
+for (const [name, response] of [
+  ['disabled', { ...publishedTariffs, promo_enabled: false }],
+  ['old API', { items: publishedTariffs.items }],
+] as const) {
+  test('Premium hides promo controls when ' + name, async ({ page }) => {
+    await rolloutBackend(page);
+    await page.route('**/auth-api/tariffs', (route) =>
+      route.fulfill({ json: response }),
+    );
+    await page.goto('/premium');
+    await expect(page.getByRole('heading', { name: 'На месяц' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Есть промокод?' }),
+    ).toHaveCount(0);
+    await expect(page.getByLabel('Промокод')).toHaveCount(0);
+  });
+}
+
+test('Premium explains a capped code with no discount', async ({ page }) => {
+  await rolloutBackend(page);
+  await page.route('**/auth-api/promo/quote', (route) =>
+    route.fulfill({
+      json: {
+        base_price: '3000.00',
+        final_price: '3000.00',
+        discount_amount: '0.00',
+        applied_pct: '0',
+        cap_pct: '0',
+        capped: true,
+        applied: [{ code: 'WINTER', discount_pct: '50' }],
+      },
+    }),
+  );
+  await page.goto('/premium');
+  await page.getByRole('button', { name: 'Есть промокод?' }).click();
+  await page.getByLabel('Промокод').fill('WINTER');
+  await page.getByRole('button', { name: 'Применить' }).click();
+  await expect(page.getByText('Этот код сейчас не даёт скидку')).toBeVisible();
+  await expect(page.getByText(/0%/)).toHaveCount(0);
 });
 
 test('Premium renders the empty tariff list', async ({ page }) => {
