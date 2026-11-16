@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { loginSearch, ResetPasswordPage } from '@/pages/login';
+import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/login/reset')({
+  head: () => pageHead('Восстановление доступа'),
   validateSearch: loginSearch,
   component: ResetRoute,
 });

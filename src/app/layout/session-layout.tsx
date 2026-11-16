@@ -3,7 +3,12 @@ import { PlatformLayout } from './platform-layout';
 import { AccountAudio } from './account-audio';
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Navigate, Outlet, useRouterState } from '@tanstack/react-router';
+import {
+  HeadContent,
+  Navigate,
+  Outlet,
+  useRouterState,
+} from '@tanstack/react-router';
 import {
   sessionKey,
   sessionOptions,
@@ -120,6 +125,7 @@ export function SessionLayout() {
   });
   return (
     <ToastProvider>
+      <HeadContent />
       {isPlatformPath(pathname) ? <RequireSession /> : <Outlet />}
     </ToastProvider>
   );

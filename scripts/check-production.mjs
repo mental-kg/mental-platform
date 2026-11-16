@@ -1,5 +1,22 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 const files = readdirSync('dist', { recursive: true });
+const indexHtml = readFileSync('dist/index.html', 'utf8');
+for (const tag of [
+  'og:title',
+  'og:description',
+  'og:type',
+  'og:locale',
+  'og:url',
+  'og:image',
+]) {
+  assert.match(indexHtml, new RegExp(`property="${tag}"[^>]*content="[^"]+"`));
+}
+assert.match(indexHtml, /name="twitter:card" content="summary_large_image"/);
+assert.match(
+  indexHtml,
+  /property="og:image" content="https:\/\/mental\.kg\/og\/ort\.png"/,
+);
 if (files.includes('demo'))
   throw new Error('Legacy demo shipped in production');
 const forbidden =

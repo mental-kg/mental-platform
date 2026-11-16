@@ -5,8 +5,10 @@ import {
 } from '@tanstack/react-router';
 import { LoginPage, loginSearch } from '@/pages/login';
 import { safeReturnTo } from '@/features/authentication';
+import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/login')({
+  head: () => pageHead('Вход'),
   validateSearch: loginSearch,
   component: LoginRoute,
 });

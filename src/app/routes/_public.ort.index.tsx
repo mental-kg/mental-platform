@@ -4,7 +4,9 @@ import {
   DiagnosticStartPage,
 } from '@/pages/diagnostic';
 import { variantSchema } from '@/entities/diagnostic';
+import { pageHead } from '../lib/page-head';
 export const Route = createFileRoute('/_public/ort/')({
+  head: () => pageHead('Пробный ОРТ онлайн'),
   validateSearch: (
     search: Record<string, unknown>,
   ): { variant?: 'short' | 'full' } => {

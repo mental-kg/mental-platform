@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { PlatformHomePage } from '@/pages/platform-home';
+import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/practice')({
+  head: () => pageHead('Практика'),
   validateSearch: z.object({
     attempt: z.uuid().optional().catch(undefined),
   }),
