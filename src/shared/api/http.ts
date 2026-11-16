@@ -1,3 +1,4 @@
+import { reportClientError } from '@/shared/lib/client-errors';
 import { z } from 'zod';
 import { env } from '@/shared/config';
 export class ApiError extends Error {
@@ -66,6 +67,12 @@ export async function request<T>(
         : { body: JSON.stringify(options.body) }),
     });
     if (!response.ok) {
+      if (response.status >= 500 && path !== '/client-errors')
+        reportClientError(
+          new Error(
+            `HTTP ${String(response.status)} ${options.method ?? 'GET'}`,
+          ),
+        );
       const raw: unknown = await response.json().catch(() => undefined);
       const failure = z
         .object({ error: z.object({ code: z.string().max(100) }) })

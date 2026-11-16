@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { reportClientError } from '@/shared/lib/client-errors';
 import { createRootRoute, Link } from '@tanstack/react-router';
 import { SessionLayout } from '../layout/session-layout';
 import { ErrorState } from '@/shared/ui';
@@ -13,10 +15,16 @@ export const Route = createRootRoute({
       }
     />
   ),
-  errorComponent: ({ reset }) => (
+  errorComponent: RouteError,
+});
+function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
+  useEffect(() => {
+    reportClientError(error);
+  }, [error]);
+  return (
     <ErrorState
       error="Ошибка страницы. Сохранённые ответы остаются на устройстве."
       onRetry={reset}
     />
-  ),
-});
+  );
+}

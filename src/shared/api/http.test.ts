@@ -1,8 +1,11 @@
+import { reportClientError } from '@/shared/lib/client-errors';
+vi.mock('@/shared/lib/client-errors', () => ({ reportClientError: vi.fn() }));
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { z } from 'zod';
 import { request, ApiError, errorMessage, retryQuery } from './http';
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.clearAllMocks();
 });
 describe('HTTP boundary', () => {
   it('validates external responses', async () => {
@@ -65,4 +68,21 @@ describe('HTTP boundary', () => {
     expect(retryQuery(0, new ApiError('network'))).toBe(true);
     expect(retryQuery(2, new ApiError('network'))).toBe(false);
   });
+});
+
+it('reports unexpected 5xx without query/body or recursion', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(new Response('private body', { status: 503 })),
+  );
+  await expect(
+    request('/test?token=private', z.unknown()),
+  ).rejects.toMatchObject({ status: 503 });
+  expect(reportClientError).toHaveBeenCalledWith(
+    expect.objectContaining({ message: 'HTTP 503 GET' }),
+  );
+  await expect(request('/client-errors', z.unknown())).rejects.toMatchObject({
+    status: 503,
+  });
+  expect(reportClientError).toHaveBeenCalledTimes(1);
 });

@@ -1,10 +1,15 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import { fileURLToPath, URL } from 'node:url';
+const buildSha = execFileSync('git', ['rev-parse', 'HEAD'], {
+  encoding: 'utf8',
+}).trim();
 export default defineConfig({
+  define: { __BUILD_SHA__: JSON.stringify(buildSha) },
   plugins: [
     {
       name: 'component-catalogue-document',
