@@ -10,7 +10,7 @@ import { env } from '@/shared/config';
 import { scoreGoalIllustration } from '@/shared/illustrations';
 import { track } from '@/shared/lib/analytics';
 import { pluralRu } from '@/shared/lib/plural-ru';
-import { ErrorState, Progress } from '@/shared/ui';
+import { Button, ErrorState, Progress } from '@/shared/ui';
 import './diagnostic.css';
 import { MikiCompanion } from '@/shared/ui/miki';
 import { DiagnosticTransitionScreen } from './transition-screen';
@@ -103,6 +103,16 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
   });
   const points = result.data?.score.points;
   const variant = snapshot.data?.variant;
+  const consultation = new URL(env.consultationUrl);
+  consultation.searchParams.delete('attempt');
+  if (
+    !signedIn &&
+    snapshot.data?.status === 'completed' &&
+    variant === 'short'
+  ) {
+    consultation.searchParams.set('attempt', attemptId);
+  }
+
   useEffect(() => {
     if (
       points === undefined ||
@@ -295,9 +305,15 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                     <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                 )
+              ) : snapshot.isPending ? (
+                <p role="status">Загружаем данные пробника…</p>
+              ) : snapshot.isError ? (
+                <Button onClick={() => void snapshot.refetch()}>
+                  Повторить загрузку пробника
+                </Button>
               ) : (
                 <a
-                  href={env.consultationUrl}
+                  href={consultation.href}
                   onClick={() => {
                     track('result_cta_click', { placement: 'consultation' });
                   }}

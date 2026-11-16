@@ -200,7 +200,7 @@ for (const [state, options, cta, href] of [
     'guest',
     { guest: true },
     'Получить план подготовки',
-    'https://mental.kg/ru/consultation',
+    'https://mental.kg/ru/consultation?attempt=' + rolloutAttemptId,
   ],
 ] as const) {
   test('result leads to the next step ' + state, async ({ page }) => {
@@ -585,3 +585,31 @@ for (const count of [0, 1, 5]) {
     },
   );
 }
+
+test('a full guest result opens consultation without a short-attempt identifier', async ({
+  page,
+}) => {
+  await rolloutBackend(page, { guest: true });
+  await page.route(
+    '**/backend-api/mock-exam/attempts/' + rolloutAttemptId,
+    async (route) => {
+      await route.fulfill({
+        json: {
+          id: rolloutAttemptId,
+          variant: 'full',
+          status: 'completed',
+          revision: 1,
+          server_now: new Date(rolloutNow).toISOString(),
+          current_section_id: null,
+          sections: [],
+          answers: {},
+          navigation: null,
+        },
+      });
+    },
+  );
+  await page.goto(resultPath);
+  await expect(
+    page.getByRole('link', { name: 'Получить план подготовки', exact: true }),
+  ).toHaveAttribute('href', 'https://mental.kg/ru/consultation');
+});
