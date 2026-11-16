@@ -48,4 +48,4 @@ rtk proxy pnpm build
 - [Дизайн-система](DESIGN.md)
 - [Выкладка](docs/deploy.md)
 
-Ошибки production отправляются в собственный `/client-errors`: глобальные ошибки, router boundary и HTTP 5xx без тела ответа. SHA берётся из Git при сборке через `define`; сборочная среда должна содержать Git metadata. Данные очищаются на клиенте и сервере, query/hash не передаются. В dev/tests отправки нет.
+Ошибки production отправляются в собственный `/client-errors`: глобальные ошибки, router boundary и HTTP 5xx без тела ответа. SHA берётся из `VITE_BUILD_SHA`, затем из Git; без metadata используется `0000000`. Сборка из архива поддерживается. Данные очищаются на клиенте и сервере, query/hash не передаются. В dev/tests отправки нет.
