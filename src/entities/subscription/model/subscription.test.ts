@@ -66,3 +66,13 @@ it.each(['3000.00', 3000])('normalizes price %s from the API', (price_kgs) => {
   });
   expect(items[0]?.price_kgs).toBe(3000);
 });
+
+it('hides promo controls when an older tariff response omits the flag', () => {
+  expect(tariffsSchema.parse({ items: [] }).promo_enabled).toBe(false);
+  expect(
+    tariffsSchema.parse({ items: [], promo_enabled: false }).promo_enabled,
+  ).toBe(false);
+  expect(
+    tariffsSchema.parse({ items: [], promo_enabled: true }).promo_enabled,
+  ).toBe(true);
+});

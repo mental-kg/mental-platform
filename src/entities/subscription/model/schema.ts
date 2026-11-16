@@ -46,7 +46,10 @@ export const tariffSchema = z.object({
   effective_from: timestamp,
 });
 
-export const tariffsSchema = z.object({ items: z.array(tariffSchema) });
+export const tariffsSchema = z.object({
+  items: z.array(tariffSchema),
+  promo_enabled: z.boolean().optional().default(false),
+});
 export const quoteSchema = z.object({
   base_price: decimal,
   final_price: decimal,

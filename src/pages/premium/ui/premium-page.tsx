@@ -72,10 +72,12 @@ function Price({
   tariff,
   available,
   renew,
+  promoEnabled,
 }: {
   tariff: Tariff;
   available: boolean;
   renew: boolean;
+  promoEnabled: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [code, setCode] = useState('');
@@ -102,18 +104,20 @@ function Price({
         <strong>{money(price)}</strong>
       </p>
       <p>Доступ на {duration(tariff.duration_days)}</p>
-      <button
-        type="button"
-        className="text-link premium-promo-toggle"
-        aria-expanded={expanded}
-        aria-controls={promoId}
-        onClick={() => {
-          setExpanded(!expanded);
-        }}
-      >
-        Есть промокод?
-      </button>
-      {expanded && (
+      {promoEnabled && (
+        <button
+          type="button"
+          className="text-link premium-promo-toggle"
+          aria-expanded={expanded}
+          aria-controls={promoId}
+          onClick={() => {
+            setExpanded(!expanded);
+          }}
+        >
+          Есть промокод?
+        </button>
+      )}
+      {promoEnabled && expanded && (
         <form id={promoId} className="premium-promo" onSubmit={apply}>
           <TextField
             label="Промокод"
@@ -137,11 +141,11 @@ function Price({
           {quote.isError && <p role="alert">{promoError(quote.error)}</p>}
           {quote.data && (
             <p role="status">
-              Скидка −{numberFormat.format(quote.data.applied_pct)}%.{' '}
-              {quote.data.capped &&
-                'Скидка ограничена ' +
-                  numberFormat.format(quote.data.cap_pct) +
-                  '%'}
+              {quote.data.applied_pct > 0
+                ? 'Скидка по этому коду — ' +
+                  numberFormat.format(quote.data.applied_pct) +
+                  '%'
+                : 'Этот код сейчас не даёт скидку'}
             </p>
           )}
         </form>
@@ -178,9 +182,11 @@ function Price({
 function TariffPicker({
   tariffs,
   subscription,
+  promoEnabled,
 }: {
   tariffs: Tariff[];
   subscription: Subscription;
+  promoEnabled: boolean;
 }) {
   const [selection, setSelection] = useState('');
   const chosen =
@@ -219,8 +225,15 @@ function TariffPicker({
         </fieldset>
       )}
       <Price
-        key={chosen.code + ':' + String(chosen.version)}
+        key={
+          chosen.code +
+          ':' +
+          String(chosen.version) +
+          ':' +
+          String(promoEnabled)
+        }
         tariff={chosen}
+        promoEnabled={promoEnabled}
         renew={active}
         available={action?.available ?? false}
       />
@@ -348,7 +361,11 @@ export function PremiumPage() {
                 onRetry={() => void tariffs.refetch()}
               />
             ) : (
-              <TariffPicker tariffs={tariffs.data.items} subscription={data} />
+              <TariffPicker
+                tariffs={tariffs.data.items}
+                promoEnabled={tariffs.data.promo_enabled}
+                subscription={data}
+              />
             ))}
         </section>
       </div>
