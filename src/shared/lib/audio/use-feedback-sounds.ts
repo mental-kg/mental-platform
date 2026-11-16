@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  AudioPreferenceContext,
+  getFeedbackSoundPreference,
+  setFeedbackSoundPreference,
+  subscribeFeedbackSound,
+} from './preference';
 
 type Cue = 'success' | 'mistake' | 'review' | 'complete';
 type Note = readonly [frequency: number, offset: number, duration: number];
@@ -22,23 +28,17 @@ const scores: Record<Cue, readonly Note[]> = {
     [1046.5, 0.38, 0.6],
   ],
 };
-const preferenceKey = 'mental-lesson-sound';
 
 // Original synthesized cues. No audio files, downloads or third-party samples.
 export function useFeedbackSounds() {
-  const [enabled, setEnabled] = useState(() => {
-    try {
-      return localStorage.getItem(preferenceKey) !== 'off';
-    } catch {
-      return true;
-    }
-  });
+  const [enabled, setEnabled] = useState(getFeedbackSoundPreference);
+  const changePreference = useContext(AudioPreferenceContext);
   const enabledRef = useRef(enabled);
   const context = useRef<AudioContext | null>(null);
   const voices = useRef(new Set<OscillatorNode>());
   const mounted = useRef(true);
 
-  function stop() {
+  const stop = useCallback(() => {
     for (const voice of voices.current) {
       try {
         voice.stop();
@@ -47,7 +47,16 @@ export function useFeedbackSounds() {
       }
     }
     voices.current.clear();
-  }
+  }, []);
+  useEffect(
+    () =>
+      subscribeFeedbackSound((value) => {
+        enabledRef.current = value;
+        setEnabled(value);
+        if (!value) stop();
+      }),
+    [stop],
+  );
   // Called synchronously inside a user gesture, before awaiting the answer ACK.
   function prepare() {
     if (!enabledRef.current || !mounted.current) return;
@@ -100,12 +109,8 @@ export function useFeedbackSounds() {
   function toggle() {
     const next = !enabledRef.current;
     enabledRef.current = next;
-    setEnabled(next);
-    try {
-      localStorage.setItem(preferenceKey, next ? 'on' : 'off');
-    } catch {
-      /* Keep the current preference in memory. */
-    }
+    setFeedbackSoundPreference(next);
+    changePreference?.(next);
     if (next) prepare();
     else stop();
   }

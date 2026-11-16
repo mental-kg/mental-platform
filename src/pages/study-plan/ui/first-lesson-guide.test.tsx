@@ -11,7 +11,7 @@ it('greets with the account first name, settles to idle and exposes dismissal', 
   vi.useFakeTimers();
   const onDismiss = vi.fn();
   render(<FirstLessonGuide name="Айбек Асанов" onDismiss={onDismiss} />);
-  expect(screen.getByRole('img', { name: 'Miki' })).toHaveAttribute(
+  expect(screen.getByRole('img', { name: 'Мики' })).toHaveAttribute(
     'data-state',
     'hello',
   );
@@ -26,7 +26,7 @@ it('greets with the account first name, settles to idle and exposes dismissal', 
   act(() => {
     vi.advanceTimersByTime(2000);
   });
-  expect(screen.getByRole('img', { name: 'Miki' })).toHaveAttribute(
+  expect(screen.getByRole('img', { name: 'Мики' })).toHaveAttribute(
     'data-state',
     'idle',
   );
@@ -37,9 +37,13 @@ it('greets with the account first name, settles to idle and exposes dismissal', 
 });
 
 it('shows the complete greeting immediately with reduced motion', () => {
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   render(<FirstLessonGuide name={null} onDismiss={() => {}} />);
-  expect(screen.getByRole('img', { name: 'Miki' })).toHaveAttribute(
+  expect(screen.getByRole('img', { name: 'Мики' })).toHaveAttribute(
     'data-state',
     'idle',
   );

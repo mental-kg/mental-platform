@@ -9,12 +9,14 @@ export {
 } from './learning-controls';
 export { ConfirmDialog } from './confirm-dialog';
 export { LoadingState, ErrorState } from './states';
+export { ErrorRecoveryContext } from './error-recovery';
 export { ErrorBoundary } from './error-boundary';
 export { Checkbox, type CheckboxProps } from './checkbox';
 export { Radio, type RadioProps } from './radio';
 export { ChoiceCard } from './choice-card';
 export { Alert, type AlertVariant } from './alert';
 export { TextField } from './text-field';
+export { OneTimeCodeInput } from './one-time-code-input';
 export { Progress } from './progress';
 export { Badge } from './badge';
 export { Accordion } from './accordion';
@@ -26,13 +28,6 @@ export { MathExpression, preloadMath } from './math-expression';
 export { Sheet } from './sheet';
 export { CourseCard } from './course-card';
 export { Dropdown, type DropdownOption, type DropdownProps } from './dropdown';
-export {
-  Kimi,
-  KIMI_BACKGROUNDS,
-  type KimiShape,
-  type KimiEmotion,
-} from './kimi';
-
 export { MathText } from './math-text';
 export { AnswerFeedback } from './answer-feedback';
 export { VideoPlayer } from './video-player';
@@ -53,3 +48,5 @@ export {
 export { MathReferenceProvider } from './math-reference';
 
 export { LessonReviewArt } from './review-art';
+export { ToastProvider, useToast } from './toast';
+export { Miki } from './miki/miki';

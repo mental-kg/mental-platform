@@ -92,3 +92,7 @@
     animation: none;
   }
 }
+.auth-reset-link {
+  justify-self: end;
+  text-align: right;
+}

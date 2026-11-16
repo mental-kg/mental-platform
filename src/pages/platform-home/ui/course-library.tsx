@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { BookOpen } from 'lucide-react';
 import { courseOptions, coursesOptions } from '@/entities/course-lesson';
-import { Button, LoadingState } from '@/shared/ui';
+import { Button, ErrorState, LoadingState } from '@/shared/ui';
 import { errorMessage } from '@/shared/api';
 import { courseDirections } from '../model/course-catalog';
 
@@ -18,12 +18,11 @@ export function CourseLibrary() {
   if (courses.isPending) return <LoadingState text="Загружаем курсы…" />;
   if (courses.isError)
     return (
-      <div className="courses-notice" role="alert">
-        <p>{errorMessage(courses.error)}</p>
-        <Button variant="outline" onClick={() => void courses.refetch()}>
-          Повторить
-        </Button>
-      </div>
+      <ErrorState
+        title="Не удалось загрузить курсы"
+        error={courses.error}
+        onRetry={() => void courses.refetch()}
+      />
     );
   if (!courses.data.items.length) return <p>Курсы пока не опубликованы.</p>;
   return (

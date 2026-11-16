@@ -1,24 +1,118 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { diagnosticApi, diagnosticError } from '@/entities/diagnostic';
 import { sessionOptions } from '@/entities/session';
+import { bankSectionsOptions, learningGoalsOptions } from '@/entities/learning';
+import { subscriptionOptions } from '@/entities/subscription';
+import { env } from '@/shared/config';
+import { scoreGoalIllustration } from '@/shared/illustrations';
+import { track } from '@/shared/lib/analytics';
+import { pluralRu } from '@/shared/lib/plural-ru';
 import { ErrorState, Progress } from '@/shared/ui';
 import './diagnostic.css';
-import { KimiCompanion } from '@/shared/ui/animated-kimi';
+import { MikiCompanion } from '@/shared/ui/miki';
 import { DiagnosticTransitionScreen } from './transition-screen';
+import { ResultReviews } from './result-reviews';
+
+function GoalPath({
+  points,
+  target,
+  signedIn,
+}: {
+  points: number;
+  target?: number | undefined;
+  signedIn: boolean;
+}) {
+  const gap = Math.max(0, (target ?? points) - points);
+  return (
+    <section
+      className="diagnostic-goal"
+      aria-labelledby="diagnostic-goal-title"
+    >
+      <img src={scoreGoalIllustration} width={100} height={75} alt="" />
+      <div>
+        <h2 id="diagnostic-goal-title">Путь к цели</h2>
+        {target !== undefined ? (
+          <>
+            <p>
+              <strong>Сейчас {points}</strong> → цель {target}
+            </p>
+            <p>
+              {gap === 0
+                ? 'Вы достигли целевого балла на пробнике.'
+                : 'До цели ' +
+                  String(gap) +
+                  ' ' +
+                  pluralRu(gap, ['балл', 'балла', 'баллов'])}
+            </p>
+            <div
+              className="diagnostic-goal__track"
+              aria-hidden="true"
+              style={
+                {
+                  '--current-score':
+                    String((Math.min(245, points) / 245) * 100) + '%',
+                  '--target-score': String((target / 245) * 100) + '%',
+                } as CSSProperties
+              }
+            >
+              <span />
+              <i />
+            </div>
+          </>
+        ) : signedIn ? (
+          <>
+            <p>Укажите целевой балл, и мы покажем, сколько осталось.</p>
+            <Link to="/progress" hash="learning-goals" className="text-link">
+              Указать цель
+            </Link>
+          </>
+        ) : (
+          <p>Получите план подготовки по слабым разделам.</p>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
   const [revealedAttemptId, setRevealedAttemptId] = useState<string | null>(
     null,
   );
   const session = useQuery(sessionOptions());
+  const signedIn = Boolean(session.data);
+  const subscription = useQuery({
+    ...subscriptionOptions(),
+    enabled: signedIn,
+  });
+  const goals = useQuery({ ...learningGoalsOptions(), enabled: signedIn });
+  const bank = useQuery(bankSectionsOptions());
+  const reported = useRef<string | undefined>(undefined);
   const result = useQuery({
     queryKey: ['diagnostic', attemptId, 'result'],
     queryFn: ({ signal }) => diagnosticApi.result(attemptId, signal),
     retry: false,
   });
+  const snapshot = useQuery({
+    queryKey: ['diagnostic', attemptId, 'result-source'],
+    queryFn: ({ signal }) => diagnosticApi.snapshot(attemptId, signal),
+    enabled: result.isSuccess,
+    retry: false,
+  });
+  const points = result.data?.score.points;
+  const variant = snapshot.data?.variant;
+  useEffect(() => {
+    if (
+      points === undefined ||
+      snapshot.isPending ||
+      reported.current === attemptId
+    )
+      return;
+    reported.current = attemptId;
+    track('diagnostic_finish', variant ? { variant } : undefined, points);
+  }, [points, attemptId, snapshot.isPending, variant]);
   useEffect(() => {
     if (!result.isSuccess) return;
     const timer = window.setTimeout(() => {
@@ -69,8 +163,8 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
         aria-hidden={revealedAttemptId !== attemptId}
         inert={revealedAttemptId !== attemptId}
       >
-        <KimiCompanion
-          className="kimi-result"
+        <MikiCompanion
+          className="miki-result"
           size={160}
           decorative
           reaction={{
@@ -111,6 +205,15 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
             </div>
           </dl>
         </section>
+        <GoalPath
+          points={score.points}
+          target={
+            score.maximum_points === 245
+              ? (goals.data?.mainTargetScore ?? undefined)
+              : undefined
+          }
+          signedIn={signedIn}
+        />
         <div className="diagnostic-result-layout">
           <section>
             <h2>По разделам</h2>
@@ -146,15 +249,69 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
               summary.correct + summary.incorrect > 0 && (
                 <ul>
                   {priorities.map((section) => (
-                    <li key={section.section_id}>{section.title}</li>
+                    <li key={section.section_id}>
+                      {bank.data?.some(
+                        (entry) =>
+                          entry.section === section.section_id &&
+                          entry.count > 0,
+                      ) ? (
+                        <Link
+                          to="/assignments"
+                          search={{ section: section.section_id }}
+                        >
+                          {section.title}
+                        </Link>
+                      ) : (
+                        section.title
+                      )}
+                    </li>
                   ))}
                 </ul>
               )}
+            {session.isSuccess &&
+              (signedIn ? (
+                subscription.isPending ? (
+                  <p role="status">Проверяем подписку…</p>
+                ) : subscription.data?.isActive ? (
+                  <Link
+                    to="/homework"
+                    onClick={() => {
+                      track('result_cta_click', { placement: 'plan' });
+                    }}
+                    className="diagnostic-link diagnostic-link--primary"
+                  >
+                    Начать занятия по плану{' '}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Link
+                    to="/premium"
+                    onClick={() => {
+                      track('result_cta_click', { placement: 'premium' });
+                    }}
+                    className="diagnostic-link diagnostic-link--primary"
+                  >
+                    Открыть план с Premium{' '}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                )
+              ) : (
+                <a
+                  href={env.consultationUrl}
+                  onClick={() => {
+                    track('result_cta_click', { placement: 'consultation' });
+                  }}
+                  className="diagnostic-link diagnostic-link--primary"
+                >
+                  Получить план подготовки{' '}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </a>
+              ))}
             <Link
-              to={session.data ? '/probniki' : '/ort'}
-              className="diagnostic-link diagnostic-link--primary"
+              to={signedIn ? '/probniki' : '/ort'}
+              className="diagnostic-link"
             >
-              Выбрать пробник <ArrowRight size={18} />
+              Пройти ещё раз <ArrowRight size={18} aria-hidden="true" />
             </Link>
             {session.data === null && (
               <Link to="/login" className="diagnostic-link">
@@ -178,6 +335,7 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
             </ul>
           </section>
         )}
+        <ResultReviews attemptId={attemptId} signedIn={signedIn} />
         <p className="diagnostic-note">
           Это тренировочная оценка по заданиям пробника. Она не заменяет
           результат официального ОРТ.

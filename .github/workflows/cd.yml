@@ -69,6 +69,7 @@ jobs:
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.mental.kg/api/v1' }}
           VITE_AUTH_API_URL: ${{ vars.VITE_AUTH_API_URL || 'https://api.mental.kg/api/v1' }}
           VITE_PLATFORM_URL: ${{ vars.VITE_PLATFORM_URL }}
+          VITE_SUPPORT_URL: ${{ vars.VITE_SUPPORT_URL }}
 
       - name: Архив сборки
         run: |

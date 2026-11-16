@@ -7,9 +7,9 @@ const forbidden =
 for (const file of files) {
   if (
     /\.(js|html)$/.test(file) &&
-    readFileSync(`dist/${file}`, 'utf8').includes('kimi-playground')
+    readFileSync(`dist/${file}`, 'utf8').includes('miki-playground')
   )
-    throw new Error(`Kimi playground shipped in production: ${file}`);
+    throw new Error(`Miki playground shipped in production: ${file}`);
   if (
     /\.(js|html)$/.test(file) &&
     forbidden.test(

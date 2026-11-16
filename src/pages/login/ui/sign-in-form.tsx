@@ -5,7 +5,7 @@ import { guestHeaders } from '@/entities/diagnostic';
 import { safeReturnTo } from '@/features/authentication';
 import { ApiError, errorMessage } from '@/shared/api';
 import { Alert, Button, Input } from '@/shared/ui';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 import { normalizeKyrgyzPhone, usePhoneInput } from '@/shared/lib/phone';
 
@@ -44,16 +44,21 @@ type Feedback = {
 
 export function SignInForm({
   returnTo,
+  initialMethod = 'phone',
+  initialContact = '',
 }: {
   returnTo: string;
-  // Только в демо-сборке: заполняет поля готовым вымышленным аккаунтом (сам вход не запускает).
+  initialMethod?: 'phone' | 'email' | undefined;
+  initialContact?: string | undefined;
 }) {
   const client = useQueryClient();
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const navigate = useNavigate();
-  const [method, setMethod] = useState<'phone' | 'email'>('phone');
-  const [email, setEmail] = useState('');
+  const [method, setMethod] = useState(initialMethod);
+  const [email, setEmail] = useState(
+    initialMethod === 'email' ? initialContact : '',
+  );
   const retryUntil = useRef(0);
   const [retrySeconds, setRetrySeconds] = useState(0);
   useEffect(() => {
@@ -67,7 +72,9 @@ export function SignInForm({
       clearInterval(timer);
     };
   }, [retrySeconds]);
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(
+    initialMethod === 'phone' ? initialContact : '',
+  );
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -234,6 +241,17 @@ export function SignInForm({
             setFeedback(null);
           }}
         />
+        <Link
+          className="auth-reset-link text-link"
+          to="/login/reset"
+          search={{
+            method,
+            contact: method === 'phone' ? phone : email,
+            redirect: returnTo,
+          }}
+        >
+          Забыли пароль?
+        </Link>
         <Button
           type="submit"
           fullWidth

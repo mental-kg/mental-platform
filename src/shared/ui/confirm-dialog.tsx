@@ -1,5 +1,7 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
+import { useState } from 'react';
 import { Button } from './button';
+import { TextField } from './text-field';
 interface Props {
   disabled: boolean;
   safeCancel?: boolean;
@@ -9,6 +11,8 @@ interface Props {
   confirmLabel: string;
   cancelLabel: string;
   onConfirm: () => void;
+  confirmationText?: string;
+  destructive?: boolean;
 }
 export function ConfirmDialog({
   disabled,
@@ -19,11 +23,25 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   onConfirm,
+  confirmationText,
+  destructive = false,
 }: Props) {
+  const [typed, setTyped] = useState('');
+  const confirmed =
+    confirmationText === undefined ||
+    typed.trim().toLowerCase() === confirmationText;
   return (
-    <AlertDialog.Root>
+    <AlertDialog.Root
+      onOpenChange={(open) => {
+        if (open) setTyped('');
+      }}
+    >
       <AlertDialog.Trigger asChild>
-        <Button variant="outline" disabled={disabled}>
+        <Button
+          variant={destructive ? 'ghost' : 'outline'}
+          className={destructive ? 'field-error' : undefined}
+          disabled={disabled}
+        >
           {trigger}
         </Button>
       </AlertDialog.Trigger>
@@ -36,6 +54,16 @@ export function ConfirmDialog({
           <AlertDialog.Description className="dialog-description">
             {description}
           </AlertDialog.Description>
+          {confirmationText && (
+            <TextField
+              label={'Введите слово «' + confirmationText + '»'}
+              value={typed}
+              onChange={(event) => {
+                setTyped(event.target.value);
+              }}
+              autoComplete="off"
+            />
+          )}
           <div className="dialog-actions">
             <AlertDialog.Cancel asChild>
               <Button variant={safeCancel ? 'default' : 'outline'}>
@@ -44,7 +72,14 @@ export function ConfirmDialog({
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button
-                variant={safeCancel ? 'outline' : 'default'}
+                variant={
+                  destructive
+                    ? 'destructive'
+                    : safeCancel
+                      ? 'outline'
+                      : 'default'
+                }
+                disabled={!confirmed}
                 onClick={onConfirm}
               >
                 {confirmLabel}

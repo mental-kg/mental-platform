@@ -10,17 +10,18 @@ import {
   House,
   Menu,
   Settings,
-  Trophy,
   Target,
   X,
 } from 'lucide-react';
 import { brandLogo } from '@/shared/branding';
+import { useQuery } from '@tanstack/react-query';
+import { subscriptionOptions } from '@/entities/subscription';
+import { lockBadgeIllustration } from '@/shared/illustrations';
 import './platform-sidebar.css';
 
 const homeLinks = [
   { label: 'Главная', to: '/', Icon: House, group: '' },
-  { label: 'Сохранённые', to: null, Icon: Bookmark, group: '' },
-  { label: 'Рейтинг', to: null, Icon: Trophy, group: '' },
+  { label: 'Сохранённые', to: '/saved', Icon: Bookmark, group: '' },
   {
     label: 'Мой план',
     to: '/homework',
@@ -36,7 +37,7 @@ const homeLinks = [
     Icon: ChartNoAxesCombined,
     group: 'Личный кабинет',
   },
-  { label: 'Настройки', to: null, Icon: Settings, group: '' },
+  { label: 'Настройки', to: '/settings', Icon: Settings, group: '' },
 ] as const;
 
 function SidebarContent({
@@ -49,6 +50,8 @@ function SidebarContent({
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
+  const { data: subscription } = useQuery(subscriptionOptions());
+  const locked = subscription?.enforced && !subscription.isActive;
   return (
     <>
       <Link
@@ -64,35 +67,28 @@ function SidebarContent({
         {homeLinks.map(({ label, to, Icon, group }) => (
           <div key={label}>
             {group && <span className="platform-sidebar__group">{group}</span>}
-            {to === null ? (
-              <button
-                className="platform-sidebar__link"
-                type="button"
-                disabled
-                title="Раздел пока недоступен"
-              >
-                <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ) : (
-              <Link
-                to={to}
-                className="platform-sidebar__link"
-                aria-current={
-                  pathname === to || (to === '/' && pathname === '/dashboard')
-                    ? 'page'
-                    : undefined
-                }
-                onClick={onNavigate}
-              >
-                <Icon
-                  size={home ? 20 : 18}
-                  strokeWidth={home ? 1.8 : 1.7}
-                  aria-hidden="true"
-                />
-                <span>{label}</span>
-              </Link>
-            )}
+            <Link
+              to={to}
+              className="platform-sidebar__link"
+              aria-current={pathname === to ? 'page' : undefined}
+              onClick={onNavigate}
+            >
+              <Icon
+                size={home ? 20 : 18}
+                strokeWidth={home ? 1.8 : 1.7}
+                aria-hidden="true"
+              />
+              <span>{label}</span>
+              {locked &&
+                ['/homework', '/assignments', '/practice'].includes(to) && (
+                  <img
+                    src={lockBadgeIllustration}
+                    width={16}
+                    height={16}
+                    alt="Нужна подписка"
+                  />
+                )}
+            </Link>
           </div>
         ))}
       </nav>

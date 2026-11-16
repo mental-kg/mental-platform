@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { track } from '@/shared/lib/analytics';
+import { SaveButton } from '@/features/save-item';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
@@ -41,13 +43,20 @@ export function CourseLearningPage({ lessonId }: { lessonId: string }) {
 }
 
 function LessonContent({ lesson }: { lesson: Lesson }) {
+  const opened = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (opened.current === lesson.id) return;
+    opened.current = lesson.id;
+    track('lesson_start', { item_id: lesson.id });
+  }, [lesson.id]);
   const client = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState(0);
   const submission = useMutation({
     mutationFn: () =>
       completeLesson(lesson.id, answers, new AbortController().signal),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      if (result.completed) track('lesson_finish', { item_id: lesson.id });
       await Promise.all([
         client.invalidateQueries({
           queryKey: learningHistoryOptions().queryKey,
@@ -75,6 +84,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
     <main id="platform-main" className="course-lesson">
       {courseLink}
       <h1>{lesson.title}</h1>
+      <SaveButton kind="lesson" id={lesson.id} />
       {lesson.concept && (
         <p>
           <MathText text={lesson.concept} />

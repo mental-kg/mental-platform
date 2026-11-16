@@ -9,8 +9,8 @@ import {
   isComplete,
   type StudyPlan,
 } from '@/entities/study-plan';
-import { Button, Dropdown, LoadingState } from '@/shared/ui';
-import { errorMessage } from '@/shared/api';
+import { Button, Dropdown, ErrorState, LoadingState } from '@/shared/ui';
+import { track } from '@/shared/lib/analytics';
 import { PlanIcon } from './plan-art';
 import { PlanOverview } from './plan-overview';
 import { PlanQueue } from './plan-queue';
@@ -48,14 +48,11 @@ export function StudyPlanPage({
   if (!plan)
     return query.isError ? (
       <div className="study-plan">
-        <div className="plan-empty">
-          <PlanIcon name="flag" size={44} />
-          <h1>Не удалось открыть план</h1>
-          <p role="alert">{errorMessage(query.error)}</p>
-          <Button onClick={() => void query.refetch()}>
-            Попробовать снова
-          </Button>
-        </div>
+        <ErrorState
+          title="Не удалось открыть план"
+          error={query.error}
+          onRetry={() => void query.refetch()}
+        />
       </div>
     ) : (
       <LoadingState text="Загружаем ваш план…" />
@@ -216,6 +213,7 @@ export function StudyPlanPage({
               openQueue(validMission, view, id);
             }}
             onStart={(task) => {
+              track('plan_task_open', { item_id: task.id });
               setSkipEntry(false);
               setActiveTaskId(task.id);
               openQueue(validMission, view, task.id);
@@ -255,6 +253,7 @@ export function StudyPlanPage({
             ]
           }
           onNext={(task) => {
+            track('plan_task_open', { item_id: task.id });
             if (task.id === firstLesson?.id) guide.dismiss();
             setSkipEntry(true);
             setActiveTaskId(task.id);

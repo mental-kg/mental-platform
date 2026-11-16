@@ -72,7 +72,18 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 
 Локальная разработка: Vite проксирует `/auth-api/*` в `/api/v1/*`, переписывает cookie domain/path для localhost и отправляет development Origin `https://mental.kg`. Proxy включён только в dev server. Повторная проверка 10.11.2026: backend принимает preflight `https://app.mental.kg` с credentials, Content-Type и X-Guest-Id. Прежний блок CORS устранён. Vite preview dev proxy не предоставляет.
 
-Восстановление пароля присутствует в Swagger, но UI этого потока пока не подключён.
+### Восстановление пароля
+
+На `/login/reset` действуют методы аккаунта:
+
+| Запрос                               | Тело                                                      | Успех                            |
+| ------------------------------------ | --------------------------------------------------------- | -------------------------------- |
+| `POST /auth/password/reset/start`    | Ровно одно из `phone` в формате +996 и 9 цифр или `email` | `reset_token`, `code_expires_in` |
+| `POST /auth/password/reset/verify`   | `token`, шестизначный `code`                              | `status: verified`               |
+| `POST /auth/resend`                  | `token`                                                   | `status: sent`                   |
+| `POST /auth/password/reset/complete` | `token`, `password`                                       | `status: password_changed`       |
+
+Клиент использует одинаковое сообщение для отправки независимо от существования аккаунта. Токен и пароль остаются в памяти страницы. Паузы применяют `Retry-After` и монотонный таймер. Доступность отправки определяется настройками backend и его провайдера.
 
 ### Регистрация
 
@@ -93,7 +104,7 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 
 ## Архивный контракт удалённых пробников
 
-Маршруты `/exam/ort` и `/exam/math`, их mock API и клиентские сущности удалены. Актуальный контракт публичных пробников — [diagnostic-ort.md](diagnostic-ort.md). Историческое проектное описание осталось в [ort-math-exam.md](ort-math-exam.md) и не описывает текущую сборку.
+Маршруты `/exam/ort` и `/exam/math`, их mock API и клиентские сущности удалены. Актуальный контракт публичных пробников — [diagnostic-ort.md](diagnostic-ort.md). Историческое проектное описание осталось в [ort-math-exam.md](archive/ort-math-exam.md) и не описывает текущую сборку.
 
 ## Необязательные визуальные поля практики · 12.11.2026
 
@@ -128,3 +139,28 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 
 Для выпуска нужен backend с миграцией `accounts_0005_consultation` и обновлённый
 лендинг. Эти изменения подготовлены локально; боевое развёртывание не выполнялось.
+
+## Подписка и тарифы
+
+- `GET /subscription` возвращает план, `none | trialing | active | expired | canceled`, источник, флаги `isActive`, `isTrial`, `trialUsed`, даты пробного и текущего периода, `periodEndsOn` по Бишкеку, `daysLeft`, `secondsLeft`, `enforced`, действия `subscribe` и `renew` и `serverNow`.
+- `GET /tariffs` возвращает `items` с кодом, названием, длительностью, ценой в сомах, версией и датой вступления в силу. Клиент принимает цены Decimal как строки или числа.
+- `POST /promo/quote` принимает `base_price` и `promo_codes`. Результат содержит базовую и итоговую цену, скидку, применённые проценты, ограничение `cap_pct`, признак `capped` и применённые коды. Недействительный код отвечает `422 promo_invalid`, превышение частоты — `429`.
+- `403 subscription_required` обозначает ограничение учебного метода. Фронтенд обновляет статус подписки и показывает выход к тарифам и пробникам. Эквайринг пока не подключён. Сервер возвращает `available: false` и `reason: payments_unavailable`.
+
+## Закладки
+
+`GET /saved?kind=&page=` возвращает `items`, `total`, `page`, `page_size`, `used` и `limit`. Поддерживаются `bank_item`, `exam_question`, `plan_task`, `plan_question` и `lesson`. Метаданные включают `saved_at`, `title`, `subject`, `section`, `parent_id` и `available`. Идемпотентные `PUT` и `DELETE /saved/{kind}/{ref_id}` создают запись или удаляют её. 501-я запись отвечает `409 saved_limit_reached`.
+
+## Настройки и безопасность
+
+- `PATCH /me` принимает изменённые поля `name`, `grade`, `goal` и `subjects`. Контакты отображаются в скрытом виде из серверного профиля.
+- `GET /me/settings` и частичный `PATCH` используют `language`, `daily_goal_minutes` (10, 15 или 20), `reminders`, `reminder_time`, `weekly_report`, `new_courses`, `sound` и дату обновления. Показ переключателей доставки зависит от наличия соответствующего сценария на сервере.
+- `POST /me/password` принимает `current_password` и `new_password`. Сервер подтверждает изменение и сообщает число завершённых других сеансов.
+- `GET /me/sessions` возвращает даты создания и активности и флаг `current`. `POST /auth/logout-all` завершает сеансы и отвечает 204.
+- `POST /me/data-deletion-request` отвечает 202 с `state` и `retain_until` и завершает все сеансы.
+
+## Разборы и сообщения об ошибках
+
+`GET /mock-exam/attempts/{id}/reviews?page=` доступен после завершения пробника. Сервер возвращает страницу разборов, исход ответа, ключ, объяснение и счётчик недоступных разборов.
+
+`POST /complaints` принимает `item_ref` до 200 символов и `text` до 2000 символов, включающий выбранную причину. Лимит — пять отправок в сутки. `GET /complaints` возвращает свои записи в `items`. Статусы: `new`, `in_progress`, `fixed`, `rejected`. Если есть `reply`, он отображается в настройках.

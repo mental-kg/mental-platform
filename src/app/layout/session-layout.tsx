@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PlatformLayout } from './platform-layout';
+import { AccountAudio } from './account-audio';
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useRouterState } from '@tanstack/react-router';
@@ -14,11 +15,26 @@ import {
   safeReturnTo,
   SignOutButton,
 } from '@/features/authentication';
-import { ErrorState, LoadingState, Button } from '@/shared/ui';
+import {
+  ErrorState,
+  LoadingState,
+  Button,
+  ErrorRecoveryContext,
+  ToastProvider,
+} from '@/shared/ui';
+import {
+  isSubscriptionRequired,
+  subscriptionOptions,
+} from '@/entities/subscription';
+import { SubscriptionWall } from '@/features/subscription-access';
 
 function RequireSession() {
   const client = useQueryClient();
   const session = useQuery(sessionOptions());
+  const subscription = useQuery({
+    ...subscriptionOptions(),
+    enabled: Boolean(session.data && canStudy(session.data)),
+  });
   const href = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
     if (
@@ -68,12 +84,33 @@ function RequireSession() {
     url.pathname.startsWith('/lessons/') ||
     (url.pathname === '/practice' &&
       z.uuid().safeParse(url.searchParams.get('attempt')).success);
-  return focused ? (
-    <div className="platform-home-scope">
-      <Outlet />
-    </div>
+  const learning =
+    ['/homework', '/assignments', '/practice', '/saved'].includes(
+      url.pathname,
+    ) || url.pathname.startsWith('/lessons/');
+  const locked =
+    learning && subscription.data?.enforced && !subscription.data.isActive;
+  const content = locked ? (
+    <SubscriptionWall subscription={subscription.data} />
   ) : (
-    <PlatformLayout />
+    <Outlet />
+  );
+  return (
+    <ErrorRecoveryContext.Provider
+      value={(error) =>
+        isSubscriptionRequired(error) ? (
+          <SubscriptionWall subscription={subscription.data} />
+        ) : null
+      }
+    >
+      <AccountAudio>
+        {focused ? (
+          <div className="platform-home-scope">{content}</div>
+        ) : (
+          <PlatformLayout>{content}</PlatformLayout>
+        )}
+      </AccountAudio>
+    </ErrorRecoveryContext.Provider>
   );
 }
 
@@ -81,5 +118,9 @@ export function SessionLayout() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  return isPlatformPath(pathname) ? <RequireSession /> : <Outlet />;
+  return (
+    <ToastProvider>
+      {isPlatformPath(pathname) ? <RequireSession /> : <Outlet />}
+    </ToastProvider>
+  );
 }

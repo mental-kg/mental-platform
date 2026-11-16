@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PlatformHomePage } from '@/pages/platform-home';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard')({
-  component: PlatformHomePage,
+  beforeLoad: () => {
+    return redirect({ to: '/', replace: true });
+  },
 });

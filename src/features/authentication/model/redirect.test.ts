@@ -18,3 +18,9 @@ it('preserves the chosen protected lesson and its query', () => {
     '/assignments?item=math-lesson-2',
   );
 });
+it.each(['/premium', '/settings', '/saved'])(
+  'allows return to %s after entering an account',
+  (path) => {
+    expect(safeReturnTo(path)).toBe(path);
+  },
+);

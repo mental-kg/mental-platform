@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 export function PlanDialog({
   title,
   description,
+  toolbar,
   children,
   onClose,
   wide = false,
@@ -13,6 +14,7 @@ export function PlanDialog({
 }: {
   title: string;
   description: string;
+  toolbar?: ReactNode;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
@@ -54,6 +56,7 @@ export function PlanDialog({
             </Dialog.Close>
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Description>{description}</Dialog.Description>
+            {toolbar}
           </header>
           <div className="plan-dialog__body">{children}</div>
         </Dialog.Content>

@@ -12,6 +12,12 @@ export { default as completedIllustration } from './completed.svg';
 export { default as badgeFirstIllustration } from './badge-first.svg';
 export { default as badgeStreakIllustration } from './badge-streak.svg';
 export { default as badgeMasteryIllustration } from './badge-mastery.svg';
+export { default as premiumUnlockIllustration } from './premium-unlock.svg';
+export { default as trialHourglassIllustration } from './trial-hourglass.svg';
+export { default as scoreGoalIllustration } from './score-goal.svg';
+export { default as savedEmptyIllustration } from './saved-empty.svg';
+export { default as reportFlagIllustration } from './report-flag.svg';
+export { default as lockBadgeIllustration } from './lock-badge.svg';
 
 export { default as courseBlocksIllustration } from './course-blocks.svg';
 export { default as courseConnectionsIllustration } from './course-connections.svg';

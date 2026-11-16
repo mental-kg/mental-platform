@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { MathText, StepExplanation } from '@/shared/ui';
 import type { PracticeAttempt } from '../model/practice/schema';
 import './practice-explanation.css';
-import { KimiSpeech } from '@/shared/ui/animated-kimi';
+import { MikiSpeech } from '@/shared/ui/miki';
 
 type Review = NonNullable<PracticeAttempt['questions'][number]['review']>;
 
@@ -104,8 +104,8 @@ export function PracticeExplanation({
         className="practice-explanation__answer"
         aria-label="Правильный ответ"
       >
-        <div className="kimi-heading">
-          <KimiSpeech decorative messageKey={question?.id ?? explanation} />
+        <div className="miki-heading">
+          <MikiSpeech decorative messageKey={question?.id ?? explanation} />
           <h3>Правильный ответ · {review.correctOptionId}</h3>
         </div>
         <ExplanationText text={review.correctText} />

@@ -263,7 +263,6 @@
   width: 100%;
 }
 .platform-home-scope .ui-button-primary {
-  color: #fff;
   border-radius: 12px;
 }
 .platform-home-scope .ort-preparation__workspace {
@@ -424,7 +423,16 @@
     gap: 12px;
   }
   .home-upgrade {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .home-upgrade__full {
     display: none;
+  }
+  .home-upgrade .home-upgrade__compact {
+    display: inline;
   }
   .platform-home-scope .platform-search {
     flex: 1;
@@ -473,6 +481,9 @@
 .platform-home-scope .platform-topbar {
   padding-inline: 30px;
 }
+.home-upgrade__compact {
+  display: none;
+}
 .platform-home-scope
   .platform-landing__main
   > :is(
@@ -482,12 +493,18 @@
     .platform-profile,
     .account-platform,
     .account-preview,
-    .trial-catalog
+    .trial-catalog,
+    .platform-workspace
   ) {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 30px;
+  padding: var(--workspace-gutter);
+}
+.platform-workspace :where(h1) {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 .platform-home-scope .platform-search {
   min-width: 0;

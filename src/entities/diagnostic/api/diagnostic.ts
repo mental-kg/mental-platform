@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { request, ApiError, errorMessage } from '@/shared/api';
 import { env } from '@/shared/config';
+import { track } from '@/shared/lib/analytics';
 import {
   answerSchema,
   metadataSchema,
@@ -8,6 +9,7 @@ import {
   snapshotSchema,
   questionsSchema,
   resultSchema,
+  reviewsSchema,
   consentSchema,
   type DiagnosticVariant,
   type DiagnosticProfile,
@@ -97,13 +99,13 @@ export const diagnosticApi = {
     );
     if (result.guest_id) localStorage.setItem(guestKey, result.guest_id);
   },
-  start: (
+  start: async (
     variant: DiagnosticVariant,
     profile: DiagnosticProfile | undefined,
     key: string,
     signal: AbortSignal,
-  ) =>
-    request('/mock-exam/attempts', snapshotSchema, {
+  ) => {
+    const attempt = await request('/mock-exam/attempts', snapshotSchema, {
       ...transport(signal, profile === undefined),
       method: 'POST',
       idempotencyKey: key,
@@ -114,7 +116,10 @@ export const diagnosticApi = {
           ? {}
           : { profile: profileSchema.parse(profile) }),
       },
-    }),
+    });
+    track('diagnostic_start', { variant });
+    return attempt;
+  },
   snapshot: (id: string, signal: AbortSignal) =>
     request(path(id), snapshotSchema, transport(signal)),
   questions: (id: string, section: string, signal: AbortSignal) =>
@@ -199,6 +204,12 @@ export const diagnosticApi = {
   },
   result: (id: string, signal: AbortSignal) =>
     request(`${path(id)}/result`, resultSchema, transport(signal)),
+  reviews: (id: string, page: number, signal: AbortSignal) =>
+    request(
+      `${path(id)}/reviews?page=${String(page)}`,
+      reviewsSchema,
+      transport(signal),
+    ),
 };
 export function diagnosticError(error: unknown): string {
   if (error instanceof ApiError) {

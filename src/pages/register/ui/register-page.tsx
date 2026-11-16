@@ -4,7 +4,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { brandLogo } from '@/shared/branding';
 import { ApiError, errorMessage } from '@/shared/api';
-import { Alert, Button, Input, Select, Checkbox } from '@/shared/ui';
+import {
+  Alert,
+  Button,
+  Input,
+  Select,
+  Checkbox,
+  OneTimeCodeInput,
+} from '@/shared/ui';
 import { normalizeKyrgyzPhone } from '@/shared/lib/phone';
 import {
   emailSchema,
@@ -463,15 +470,10 @@ export function RegisterPage({
           )}
           {step === 'verify' && (
             <form className="auth-form" onSubmit={submitCode}>
-              <Input
+              <OneTimeCodeInput
                 label="Код подтверждения"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
                 value={code}
-                onChange={(event) => {
-                  setCode(event.target.value.replace(/\D/g, ''));
-                }}
+                onCodeChange={setCode}
               />
               <Button
                 type="submit"
@@ -598,15 +600,10 @@ export function RegisterPage({
           )}
           {step === 'parent-verify' && (
             <form className="auth-form" onSubmit={submitParentCode}>
-              <Input
+              <OneTimeCodeInput
                 label="Код родителя"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
                 value={code}
-                onChange={(event) => {
-                  setCode(event.target.value.replace(/\D/g, ''));
-                }}
+                onCodeChange={setCode}
               />
               {legal}
               <Button

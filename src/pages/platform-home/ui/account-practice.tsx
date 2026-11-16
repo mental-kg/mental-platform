@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { track } from '@/shared/lib/analytics';
+import { SaveButton } from '@/features/save-item';
+import { ReportItem } from '@/features/report-item';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -48,7 +51,7 @@ import { PracticeDailyGoals } from './practice-daily-goals';
 import { practiceArt } from './practice-art';
 import { PracticeExplanation } from './practice-explanation';
 import { usePracticeRepetition } from '../model/use-practice-repetition';
-import { KimiCompanion, type KimiReaction } from '@/shared/ui/animated-kimi';
+import { MikiCompanion, type MikiReaction } from '@/shared/ui/miki';
 
 function SetsGroup({
   title,
@@ -136,7 +139,8 @@ function PracticeSets() {
   const start = useMutation({
     mutationFn: ({ setId }: { setId: string }) =>
       startPractice(setId, new AbortController().signal),
-    onSuccess: (attempt) => {
+    onSuccess: (attempt, { setId }) => {
+      track('practice_start', { item_id: setId });
       client.setQueryData(practiceAttemptOptions(attempt.id).queryKey, attempt);
       void client.invalidateQueries({
         queryKey: practiceSetsOptions().queryKey,
@@ -220,10 +224,10 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
   const [dialog, setDialog] = useState<'exit' | 'explanation' | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const correctStreak = useRef(0);
-  const [kimiReaction, setKimiReaction] = useState<KimiReaction>();
+  const [mikiReaction, setMikiReaction] = useState<MikiReaction>();
   function reactToAnswer(correct: boolean) {
     correctStreak.current = correct ? correctStreak.current + 1 : 0;
-    setKimiReaction({
+    setMikiReaction({
       id: crypto.randomUUID(),
       state: correct
         ? correctStreak.current >= 3
@@ -265,6 +269,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
   const finish = useMutation({
     mutationFn: () => finishPractice(attemptId, new AbortController().signal),
     onSuccess: (result) => {
+      track('practice_finish', { item_id: result.setId });
       sounds.play('complete');
       void client.invalidateQueries({
         queryKey: learningProgressOptions().queryKey,
@@ -518,8 +523,8 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
       <main className="lesson-main" id="platform-main">
         {finished ? (
           <section className="lesson-interlude lesson-result">
-            <KimiCompanion
-              className="kimi-result"
+            <MikiCompanion
+              className="miki-result"
               size={160}
               decorative
               reaction={{
@@ -583,6 +588,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                 className="lesson-question practice-question"
                 key={question.id}
               >
+                <SaveButton kind="bank_item" id={question.id} />
                 {passage && (
                   <details className="account-practice__passage" open>
                     <summary>{passage.title}</summary>
@@ -701,11 +707,11 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
         >
           <div className="lesson-footer__inner">
             <div className="lesson-footer__message" role="status">
-              <span className="practice-kimi-slot" aria-hidden="true">
+              <span className="practice-miki-slot" aria-hidden="true">
                 {review && !repeatIntro && (
-                  <KimiCompanion
-                    size="var(--practice-kimi-size)"
-                    reaction={kimiReaction}
+                  <MikiCompanion
+                    size="var(--practice-miki-size)"
+                    reaction={mikiReaction}
                     active={dialog === null}
                     decorative
                   />
@@ -735,6 +741,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
               )}
             </div>
             <div className="lesson-footer__actions">
+              {review && !repeatIntro && <ReportItem itemId={question.id} />}
               {review && !repeatIntro && (
                 <Button
                   variant="ghost"

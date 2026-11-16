@@ -19,6 +19,9 @@ const schema = z.object({
     )
     .optional(),
   VITE_CONSULTATION_URL: z.url({ protocol: /^https?$/ }).optional(),
+  VITE_SUPPORT_URL: z
+    .union([z.literal(''), z.url({ protocol: /^https?$/ })])
+    .optional(),
   VITE_PLATFORM_URL: z
     .union([z.literal(''), z.url({ protocol: /^https?$/ })])
     .optional(),
@@ -41,6 +44,7 @@ export const env = {
       : (parsed.data.VITE_API_URL ?? defaultApiUrl))
   ).replace(/\/$/, ''),
   platformUrl: parsed.data.VITE_PLATFORM_URL || undefined,
+  supportUrl: parsed.data.VITE_SUPPORT_URL || undefined,
   consultationUrl:
     parsed.data.VITE_CONSULTATION_URL ?? 'https://mental.kg/ru/consultation',
 };
