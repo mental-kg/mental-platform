@@ -1,3 +1,4 @@
+import type { PracticeAttempt } from '../../src/pages/platform-home/model/practice/schema';
 import { expect, test } from '../fixtures/platform-test';
 
 test.use({
@@ -199,3 +200,142 @@ test('a reading attempt waits for its server passage before showing the question
   await expect(page.getByText('Ученики посадили яблони.')).toBeVisible();
   await expect(page.getByRole('radio', { name: /О саде/ })).toBeEnabled();
 });
+
+for (const setId of [
+  'reading-practice',
+  'reading-pair-practice',
+  'reading-exam-practice',
+]) {
+  test(`${setId} associates each question with its passage and server explanation`, async ({
+    page,
+  }, testInfo) => {
+    if (testInfo.project.name.includes('mobile'))
+      await page.setViewportSize({ width: 360, height: 780 });
+    const id = '4477f16e-a85b-4b7d-a0ec-968b35354214';
+    const paired = setId === 'reading-pair-practice';
+    let state: PracticeAttempt = {
+      id,
+      setId,
+      subjectId: 'reading',
+      title: 'Практика чтения',
+      minutes: 6,
+      number: 1,
+      status: 'active',
+      startedAt: '2026-11-16T00:00:00Z',
+      finishedAt: null,
+      result: null,
+      progress: { answered: 0, correct: 0, total: 2 },
+      questions: [1, 2].map((n) => ({
+        id: `q${String(n)}`,
+        position: n,
+        topic: 'Чтение',
+        prompt: `Вопрос ${String(n)}`,
+        stem: `Вопрос ${String(n)}`,
+        columnA: null,
+        columnB: null,
+        options: [
+          { id: 'А', text: 'Первый ответ' },
+          { id: 'Б', text: 'Второй ответ' },
+        ],
+        review: null,
+      })),
+    };
+    await page.route(`**/auth-api/practice/attempts/${id}`, (route) =>
+      route.fulfill({ json: state }),
+    );
+    await page.route(`**/auth-api/practice/attempts/${id}/passages`, (route) =>
+      route.fulfill({
+        json: {
+          attemptId: id,
+          questions: [
+            { questionId: 'q2', passageId: 'p2' },
+            { questionId: 'q1', passageId: 'p1' },
+          ],
+          passages: [2, 1].map((n) => ({
+            id: `p${String(n)}`,
+            kind: paired ? 'pair' : 'standalone',
+            title: `Отрывок ${String(n)}`,
+            attribution: null,
+            paragraphs: paired ? null : [`Содержание отрывка ${String(n)}.`],
+            textA: paired
+              ? {
+                  title: 'Текст А',
+                  paragraphs: [`Первая позиция отрывка ${String(n)}.`],
+                }
+              : null,
+            textB: paired
+              ? {
+                  title: 'Текст Б',
+                  paragraphs: [`Вторая позиция отрывка ${String(n)}.`],
+                }
+              : null,
+          })),
+        },
+      }),
+    );
+    await page.route(
+      `**/auth-api/practice/attempts/${id}/answers`,
+      async (route) => {
+        const input: unknown = route.request().postDataJSON();
+        expect(input).toEqual({ questionId: 'q1', optionId: 'А' });
+        const review = {
+          selectedOptionId: 'А' as const,
+          correct: true,
+          correctOptionId: 'А' as const,
+          correctText: 'Первый ответ',
+          explanation: 'Вывод подтверждается первым отрывком.',
+          explanationKind: 'solution' as const,
+          mistake: null,
+          solution: 'Автор прямо указывает на этот вывод.',
+        };
+        state = {
+          ...state,
+          progress: { answered: 1, correct: 1, total: 2 },
+          questions: state.questions.map((q) =>
+            q.id === 'q1' ? { ...q, review } : q,
+          ),
+        };
+        await route.fulfill({
+          json: { questionId: 'q1', review, progress: state.progress },
+        });
+      },
+    );
+    await page.goto(`/practice?attempt=${id}`);
+    await expect(page.getByText('Отрывок 1', { exact: true })).toBeVisible();
+    await expect(page.getByText('Отрывок 2', { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByText(
+        paired ? 'Первая позиция отрывка 1.' : 'Содержание отрывка 1.',
+      ),
+    ).toBeVisible();
+    if (paired)
+      await expect(page.getByText('Вторая позиция отрывка 1.')).toBeVisible();
+    await page.getByRole('radio', { name: 'А. Первый ответ' }).check();
+    await page.getByRole('button', { name: 'Проверить ответ' }).click();
+    await page.getByRole('button', { name: 'Почему?' }).click();
+    await expect(page.getByRole('dialog')).toContainText(
+      'Вывод подтверждается первым отрывком.',
+    );
+    await page.getByRole('button', { name: 'Понятно', exact: true }).click();
+    await page.getByRole('button', { name: 'Следующий вопрос' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Вопрос 2', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText('Отрывок 2', { exact: true })).toBeVisible();
+    await expect(page.getByText('Отрывок 1', { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByText(
+        paired ? 'Первая позиция отрывка 2.' : 'Содержание отрывка 2.',
+      ),
+    ).toBeVisible();
+    if (paired)
+      await expect(page.getByText('Вторая позиция отрывка 2.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Отрывок 2', { exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
