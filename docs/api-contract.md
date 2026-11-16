@@ -164,3 +164,9 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 `GET /mock-exam/attempts/{id}/reviews?page=` доступен после завершения пробника. Сервер возвращает страницу разборов, исход ответа, ключ, объяснение и счётчик недоступных разборов.
 
 `POST /complaints` принимает `item_ref` до 200 символов и `text` до 2000 символов, включающий выбранную причину. Лимит — пять отправок в сутки. `GET /complaints` возвращает свои записи в `items`. Статусы: `new`, `in_progress`, `fixed`, `rejected`. Если есть `reply`, он отображается в настройках.
+
+## Client error reports
+
+`POST /client-errors` accepts `{ visitor_id, errors }` (up to 10). Each record has bounded message/stack, page URL without query/fragment, commit SHA release, user_agent and ISO ts. Server returns 202 `{ accepted }`, redacts personal data and associates an optional cookie session. Browser batches five reports, deduplicates and limits to 20/minute; no reporting in development or tests. Request failures are dropped without retry/recursive reporting. Server deployment must precede this client.
+
+Production browser check: after `pnpm build`, run `pnpm exec playwright test -c playwright.errors.config.ts`. Desktop/mobile tests intercept all API traffic and verify real global listeners, deduplication, sanitization and pagehide delivery without contacting the server.

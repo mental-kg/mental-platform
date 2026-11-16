@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+import { z } from 'zod';
+const batchSchema = z.object({
+  visitor_id: z.uuid(),
+  errors: z.array(
+    z.object({
+      message: z.string(),
+      stack: z.string(),
+      url: z.string(),
+      release: z.string().regex(/^[a-f0-9]{40}$/),
+    }),
+  ),
+});
+test('production captures and sanitizes duplicate global errors on pagehide', async ({
+  page,
+}) => {
+  const batches: z.infer<typeof batchSchema>[] = [];
+  await page.route('**/api/v1/**', (route) =>
+    route.fulfill({ status: 401, json: { error: { code: 'unauthorized' } } }),
+  );
+  await page.route('**/api/v1/client-errors', async (route) => {
+    const body: unknown = route.request().postDataJSON();
+    const parsed = batchSchema.parse(body);
+    batches.push(parsed);
+    await route.fulfill({
+      status: 202,
+      json: { accepted: parsed.errors.length },
+    });
+  });
+  await page.goto('/login?token=private#hidden');
+  await expect(page.getByRole('heading', { name: /Войти/ })).toBeVisible();
+  await page.evaluate(() => {
+    const error = new Error(
+      'Contact test@example.invalid +996 (555) 123-456 token=private-value',
+    );
+    window.dispatchEvent(new ErrorEvent('error', { error }));
+    window.dispatchEvent(new ErrorEvent('error', { error }));
+    window.dispatchEvent(
+      new PromiseRejectionEvent('unhandledrejection', {
+        promise: Promise.resolve(),
+        reason: new Error('Promise failed'),
+      }),
+    );
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+  });
+  await expect.poll(() => batches.length).toBe(1);
+  expect(batches[0]?.errors).toHaveLength(2);
+  expect(batches[0]?.errors[0]?.message).toBe(
+    'Contact [email] [phone] [secret]',
+  );
+  expect(batches[0]?.errors[0]?.url).toBe('http://127.0.0.1:4275/login');
+  expect(JSON.stringify(batches)).not.toMatch(
+    /private-value|test@example|555|token=private|#hidden/,
+  );
+});

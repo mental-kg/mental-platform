@@ -1,3 +1,5 @@
+import { startErrorReporting } from './bootstrap/error-reporting';
+import { reportClientError } from '@/shared/lib/client-errors';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Application } from './bootstrap/application';
@@ -8,6 +10,7 @@ const reportUnexpected = () =>
   window.dispatchEvent(new Event('mental:unexpected-error'));
 window.addEventListener('error', reportUnexpected);
 window.addEventListener('unhandledrejection', reportUnexpected);
+startErrorReporting();
 async function bootstrap() {
   if ('serviceWorker' in navigator) {
     const registrations = await navigator.serviceWorker
@@ -39,7 +42,8 @@ async function bootstrap() {
     </StrictMode>,
   );
 }
-void bootstrap().catch(() => {
+void bootstrap().catch((error: unknown) => {
+  reportClientError(error);
   const root = document.getElementById('root');
   if (root)
     root.textContent =
