@@ -3,7 +3,7 @@ import { SavedPage } from '@/pages/saved';
 import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/saved')({
-  head: () => pageHead('Сохранённые'),
+  head: () => pageHead('Сохранённые', { noindex: true }),
   component: () => (
     <div className="platform-workspace">
       <SavedPage />

@@ -8,7 +8,7 @@ import { safeReturnTo } from '@/features/authentication';
 import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/login')({
-  head: () => pageHead('Вход'),
+  head: () => pageHead('Вход', { noindex: true }),
   validateSearch: loginSearch,
   component: LoginRoute,
 });

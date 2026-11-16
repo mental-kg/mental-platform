@@ -4,7 +4,7 @@ import { StudyPlanPage } from '@/pages/study-plan';
 import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/homework')({
-  head: () => pageHead('Мой план'),
+  head: () => pageHead('Мой план', { noindex: true }),
   validateSearch: z.object({
     first: z.coerce.number().int().min(1).max(1).optional().catch(undefined),
     item: z.string().max(100).optional().catch(undefined),

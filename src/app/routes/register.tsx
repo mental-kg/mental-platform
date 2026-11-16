@@ -25,7 +25,7 @@ function parseSubjects(value: unknown): RegistrationSubject[] {
 }
 
 export const Route = createFileRoute('/register')({
-  head: () => pageHead('Регистрация'),
+  head: () => pageHead('Регистрация', { noindex: true }),
   validateSearch: (
     search: Record<string, unknown>,
   ): { redirect: string; subjects?: string } => {

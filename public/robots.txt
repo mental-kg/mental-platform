@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /ort
+Allow: /exams/
+Disallow: /ort/exam/
+Disallow: /ort/result/
+Disallow: /ort/start
+Disallow: /homework
+Disallow: /assignments
+Disallow: /practice
+Disallow: /probniki
+Disallow: /progress
+Disallow: /saved
+Disallow: /settings
+Disallow: /premium
+Disallow: /lessons/
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard
+
+Sitemap: https://app.mental.kg/sitemap.xml

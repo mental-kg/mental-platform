@@ -4,7 +4,7 @@ import { PlatformHomePage } from '@/pages/platform-home';
 import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/practice')({
-  head: () => pageHead('Практика'),
+  head: () => pageHead('Практика', { noindex: true }),
   validateSearch: z.object({
     attempt: z.uuid().optional().catch(undefined),
   }),

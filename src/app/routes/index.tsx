@@ -3,6 +3,6 @@ import { PlatformHomePage } from '@/pages/platform-home';
 import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/')({
-  head: () => pageHead('Главная'),
+  head: () => pageHead('Главная', { noindex: true }),
   component: PlatformHomePage,
 });

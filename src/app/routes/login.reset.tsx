@@ -3,7 +3,7 @@ import { loginSearch, ResetPasswordPage } from '@/pages/login';
 import { pageHead } from '../lib/page-head';
 
 export const Route = createFileRoute('/login/reset')({
-  head: () => pageHead('Восстановление доступа'),
+  head: () => pageHead('Восстановление доступа', { noindex: true }),
   validateSearch: loginSearch,
   component: ResetRoute,
 });
