@@ -1,6 +1,7 @@
 import { reportClientError } from '@/shared/lib/client-errors';
 import { z } from 'zod';
 import { env } from '@/shared/config';
+import { errorPath } from './error-path';
 export class ApiError extends Error {
   constructor(
     public readonly kind: 'http' | 'network' | 'timeout' | 'invalid',
@@ -67,10 +68,11 @@ export async function request<T>(
         : { body: JSON.stringify(options.body) }),
     });
     if (!response.ok) {
-      if (response.status >= 500 && path !== '/client-errors')
+      if (response.status >= 500 && errorPath(path) !== '/client-errors')
         reportClientError(
-          new Error(
-            `HTTP ${String(response.status)} ${options.method ?? 'GET'}`,
+          `HTTP ${String(response.status)} ${options.method ?? 'GET'} ${errorPath(path)}`.slice(
+            0,
+            500,
           ),
         );
       const raw: unknown = await response.json().catch(() => undefined);

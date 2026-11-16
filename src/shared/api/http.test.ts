@@ -78,11 +78,80 @@ it('reports unexpected 5xx without query/body or recursion', async () => {
   await expect(
     request('/test?token=private', z.unknown()),
   ).rejects.toMatchObject({ status: 503 });
-  expect(reportClientError).toHaveBeenCalledWith(
-    expect.objectContaining({ message: 'HTTP 503 GET' }),
-  );
+  expect(reportClientError).toHaveBeenCalledWith('HTTP 503 GET /test');
   await expect(request('/client-errors', z.unknown())).rejects.toMatchObject({
     status: 503,
   });
+  expect(reportClientError).toHaveBeenCalledTimes(1);
+});
+
+it('groups requests with different ids and keeps methods distinct', async () => {
+  const { createErrorReporter } = await vi.importActual<
+    typeof import('@/shared/lib/client-errors')
+  >('@/shared/lib/client-errors');
+  const send = vi.fn().mockResolvedValue(undefined);
+  const reporter = createErrorReporter(send);
+  vi.mocked(reportClientError).mockImplementation((message) => {
+    reporter.report({
+      message: String(message),
+      stack: '',
+      url: 'https://app.mental.kg/practice',
+      release: '0000000',
+      user_agent: 'test',
+      ts: '2026-11-16T00:00:00Z',
+    });
+  });
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(new Response('private', { status: 500 })),
+      ),
+  );
+  for (const id of ['first-slug', 'second-slug']) {
+    await expect(
+      request(`/practice/attempts/${id}/answers?secret=x`, z.unknown(), {
+        method: 'POST',
+      }),
+    ).rejects.toMatchObject({ status: 500 });
+  }
+  await expect(
+    request('/practice/attempts/third-slug/answers', z.unknown(), {
+      method: 'PUT',
+    }),
+  ).rejects.toMatchObject({ status: 500 });
+  reporter.flush();
+  expect(send).toHaveBeenCalledWith(
+    [
+      expect.objectContaining({
+        message: 'HTTP 500 POST /practice/attempts/:id/answers',
+      }),
+      expect.objectContaining({
+        message: 'HTTP 500 PUT /practice/attempts/:id/answers',
+      }),
+    ],
+    false,
+  );
+});
+
+it('bounds HTTP messages and avoids recursion with query strings', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(new Response('', { status: 500 })),
+      ),
+  );
+  await expect(
+    request('/check'.repeat(100), z.unknown()),
+  ).rejects.toMatchObject({ status: 500 });
+  expect(String(vi.mocked(reportClientError).mock.calls[0]?.[0]).length).toBe(
+    500,
+  );
+  await expect(
+    request('/client-errors?source=app', z.unknown()),
+  ).rejects.toMatchObject({ status: 500 });
   expect(reportClientError).toHaveBeenCalledTimes(1);
 });
