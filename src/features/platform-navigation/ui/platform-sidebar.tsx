@@ -57,7 +57,7 @@ function SidebarContent({
       <Link
         to="/"
         className="platform-sidebar__brand"
-        aria-label="mental — главная"
+        aria-label="mental.kg — главная"
         onClick={onNavigate}
       >
         <img src={brandLogo} alt="" className="platform-sidebar__logo" />
@@ -123,7 +123,7 @@ export function PlatformSidebar({ home = true }: { home?: boolean }) {
         <SidebarContent home={home} />
       </aside>
       <header className="platform-mobile-header">
-        <Link to="/" aria-label="mental — главная">
+        <Link to="/" aria-label="mental.kg — главная">
           <img src={brandLogo} alt="" width={36} height={36} />
           {home && <span className="home-brand-name">mental.kg</span>}
         </Link>

@@ -44,7 +44,7 @@
   font-size: 15px;
   line-height: 20px;
   text-align: left;
-  color: #747474;
+  color: var(--muted-foreground);
 }
 [data-home='true'] .platform-sidebar__link[aria-current='page'] {
   color: var(--primary-foreground);
@@ -75,7 +75,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0;
-  color: #858585;
+  color: var(--muted-foreground);
 }
 [data-home='true'] .platform-sidebar__group::after {
   content: '';
