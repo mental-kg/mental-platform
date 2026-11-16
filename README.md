@@ -39,6 +39,8 @@ rtk proxy pnpm build
 
 ## Документы
 
+Заголовки вкладок задаются маршрутами. Статическое превью ссылок на приложение находится в `index.html` и использует постоянную обложку лендинга `https://mental.kg/og/ort.png`.
+
 - [Контракт API](docs/api-contract.md)
 - [Мой план](docs/study-plan.md)
 - [Занятия курса](docs/course-learning.md)

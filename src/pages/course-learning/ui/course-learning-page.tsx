@@ -29,6 +29,9 @@ import './course-learning.css';
 
 export function CourseLearningPage({ lessonId }: { lessonId: string }) {
   const query = useQuery(lessonOptions(lessonId));
+  useEffect(() => {
+    if (query.data) document.title = `${query.data.title} · mental`;
+  }, [query.data]);
   if (query.isPending) return <LoadingState text="Загружаем занятие…" />;
   if (query.isError)
     return (

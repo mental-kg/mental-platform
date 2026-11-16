@@ -3,7 +3,9 @@ import { reportClientError } from '@/shared/lib/client-errors';
 import { createRootRoute, Link } from '@tanstack/react-router';
 import { SessionLayout } from '../layout/session-layout';
 import { ErrorState } from '@/shared/ui';
+import { pageHead } from '../lib/page-head';
 export const Route = createRootRoute({
+  head: () => pageHead('Страница не найдена'),
   component: SessionLayout,
   notFoundComponent: () => (
     <ErrorState

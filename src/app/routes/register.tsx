@@ -10,6 +10,7 @@ import {
   type RegistrationSubject,
 } from '@/features/registration';
 import { RegisterPage } from '@/pages/register';
+import { pageHead } from '../lib/page-head';
 
 function parseSubjects(value: unknown): RegistrationSubject[] {
   if (typeof value !== 'string') return [];
@@ -24,6 +25,7 @@ function parseSubjects(value: unknown): RegistrationSubject[] {
 }
 
 export const Route = createFileRoute('/register')({
+  head: () => pageHead('Регистрация'),
   validateSearch: (
     search: Record<string, unknown>,
   ): { redirect: string; subjects?: string } => {

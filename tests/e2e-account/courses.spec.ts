@@ -116,6 +116,7 @@ test('loads lessons from the course API and confirms completion only after the r
   await page.goto('/assignments');
   await page.getByRole('link', { name: /Курс чтения/ }).click();
   await page.getByRole('link', { name: lesson.title }).click();
+  await expect(page).toHaveTitle('Главная мысль текста · mental');
   await expect(page.getByText('Ученики посадили яблони.')).toBeVisible();
   await page.getByRole('radio', { name: 'О саде' }).check();
   const submit = page.getByRole('button', { name: 'Отправить ответы' });
