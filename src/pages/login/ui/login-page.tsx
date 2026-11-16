@@ -1,3 +1,4 @@
+import { env } from '@/shared/config';
 import { Link } from '@tanstack/react-router';
 import { brandLogo } from '@/shared/branding';
 import { Alert } from '@/shared/ui';
@@ -52,6 +53,11 @@ export function LoginPage({
             initialMethod={initialMethod}
             initialContact={initialContact}
           />
+          <p>
+            <a href={env.privacyUrl}>Политика конфиденциальности</a>
+            {' · '}
+            <a href={env.termsUrl}>Пользовательское соглашение</a>
+          </p>
           <p className="auth-note">
             Войдите по телефону или почте и паролю вашего аккаунта.
           </p>

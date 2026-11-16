@@ -1,3 +1,4 @@
+import { env } from '@/shared/config';
 import { useQuery } from '@tanstack/react-query';
 import { sessionOptions } from '@/entities/session';
 import { ProfileSection } from './profile-section';
@@ -36,6 +37,11 @@ export function SettingsPage() {
           <SubscriptionSettings />
           <SecuritySection />
           <AccountDataSection />
+          <p>
+            <a href={env.privacyUrl}>Политика конфиденциальности</a>
+            {' · '}
+            <a href={env.termsUrl}>Пользовательское соглашение</a>
+          </p>
           <ComplaintsSection />
         </div>
       </div>

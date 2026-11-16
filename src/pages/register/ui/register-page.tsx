@@ -1,3 +1,4 @@
+import { env } from '@/shared/config';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -357,6 +358,11 @@ export function RegisterPage({
           </Button>
         </>
       )}
+      <p>
+        <a href={env.privacyUrl}>Политика конфиденциальности</a>
+        {' · '}
+        <a href={env.termsUrl}>Пользовательское соглашение</a>
+      </p>
       {consentError && consent && (
         <p>Текст согласия обновился. Загрузите его ещё раз.</p>
       )}
