@@ -156,6 +156,11 @@ function Price({
         {renew ? 'Продлить за ' : 'Оплатить '}
         {money(price)}
       </Button>
+      <p>
+        <a href={env.privacyUrl}>Политика конфиденциальности</a>
+        {' · '}
+        <a href={env.termsUrl}>Пользовательское соглашение</a>
+      </p>
       {(!available || paymentHint) && (
         <p>
           Онлайн-оплата картой скоро появится.

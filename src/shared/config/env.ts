@@ -18,6 +18,8 @@ const schema = z.object({
       'Use an absolute HTTP URL or a root-relative URL',
     )
     .optional(),
+  VITE_PRIVACY_URL: z.url({ protocol: /^https?$/ }).optional(),
+  VITE_TERMS_URL: z.url({ protocol: /^https?$/ }).optional(),
   VITE_CONSULTATION_URL: z.url({ protocol: /^https?$/ }).optional(),
   VITE_SUPPORT_URL: z
     .union([z.literal(''), z.url({ protocol: /^https?$/ })])
@@ -45,6 +47,8 @@ export const env = {
   ).replace(/\/$/, ''),
   platformUrl: parsed.data.VITE_PLATFORM_URL || undefined,
   supportUrl: parsed.data.VITE_SUPPORT_URL || undefined,
+  privacyUrl: parsed.data.VITE_PRIVACY_URL ?? 'https://mental.kg/ru/privacy',
+  termsUrl: parsed.data.VITE_TERMS_URL ?? 'https://mental.kg/ru/terms',
   consultationUrl:
     parsed.data.VITE_CONSULTATION_URL ?? 'https://mental.kg/ru/consultation',
 };
