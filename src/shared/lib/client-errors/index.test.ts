@@ -15,6 +15,26 @@ const report = {
   ts: '2026-11-16T00:00:00Z',
 };
 describe('client errors', () => {
+  it('groups the same HTTP route across different resource pages', () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    const reporter = createErrorReporter(send);
+    for (const id of ['first', 'second']) {
+      reporter.report({
+        ...report,
+        message: 'HTTP 500 POST /practice/attempts/:id/answers',
+        url: `https://app.mental.kg/practice/${id}`,
+      });
+    }
+    reporter.flush();
+    expect(send).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          message: 'HTTP 500 POST /practice/attempts/:id/answers',
+        }),
+      ],
+      false,
+    );
+  });
   it('deduplicates, sanitizes and flushes a keepalive batch', () => {
     const send = vi
       .fn<(errors: ClientErrorReport[], keepalive: boolean) => Promise<void>>()
