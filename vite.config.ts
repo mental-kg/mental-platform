@@ -54,6 +54,20 @@ export default defineConfig({
         });
       },
     },
+    {
+      name: 'public-index-files',
+      generateBundle() {
+        for (const fileName of ['robots.txt', 'sitemap.xml']) {
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: readFileSync(
+              new URL(`./public/${fileName}`, import.meta.url),
+            ),
+          });
+        }
+      },
+    },
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

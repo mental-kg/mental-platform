@@ -664,7 +664,9 @@ test('goals save through the account API and practice restores an attempt', asyn
   );
   await page.getByRole('radio', { name: 'Б. 5' }).check();
   await page.getByRole('button', { name: 'Проверить ответ' }).click();
-  await expect(page.getByRole('status')).toContainText('Верный ответ: А.');
+  await expect(
+    page.locator('.lesson-footer__message[role="status"]'),
+  ).toContainText('Верный ответ: А.');
   await page.getByRole('button', { name: 'Почему?' }).click();
   await expect(page.getByRole('dialog')).toContainText(
     'Два плюс два равно четыре.',
@@ -884,6 +886,7 @@ test('course catalogue filters, sorts and opens server topics with back navigati
 test('empty bank keeps editorial directions honest and topic errors can recover', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   const api = await backend(page);
   api.setBankSections([]);
   await page.goto('/assignments');

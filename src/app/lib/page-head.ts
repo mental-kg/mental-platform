@@ -1,3 +1,8 @@
-export function pageHead(name: string) {
-  return { meta: [{ title: `${name} · mental` }] };
+export function pageHead(name: string, options: { noindex?: boolean } = {}) {
+  return {
+    meta: [
+      { title: `${name} · mental` },
+      ...(options.noindex ? [{ name: 'robots', content: 'noindex' }] : []),
+    ],
+  };
 }
