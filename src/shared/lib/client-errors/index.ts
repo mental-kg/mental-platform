@@ -54,7 +54,12 @@ export function createErrorReporter(send: Send, now = () => performance.now()) {
         url: cleanErrorText(cleanErrorUrl(report.url)).slice(0, 2048),
         user_agent: cleanErrorText(report.user_agent).slice(0, 500),
       };
-      const key = `${sanitized.message}|${sanitized.stack}|${sanitized.url}`;
+      const httpFailure =
+        !sanitized.stack &&
+        /^HTTP 5\d\d (GET|POST|PUT|PATCH|DELETE) /.test(sanitized.message);
+      const key = httpFailure
+        ? sanitized.message
+        : `${sanitized.message}|${sanitized.stack}|${sanitized.url}`;
       if (seen.has(key) || count >= 20 || queue.length >= 20) return;
       seen.add(key);
       count += 1;
