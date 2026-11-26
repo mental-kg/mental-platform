@@ -139,17 +139,6 @@
   color: var(--error-text);
   margin-top: 16px;
 }
-.practice-question {
-  max-width: 760px;
-  margin: auto;
-}
-.practice-workspace .lesson-option__text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.practice-workspace .lesson-header__labels {
-  overflow-wrap: anywhere;
-}
 @media (max-width: 700px) {
   .account-practice__columns {
     grid-template-columns: 1fr;
@@ -197,26 +186,6 @@
   }
 }
 
-.practice-workspace {
-  --practice-miki-size: 72px;
-}
-.practice-miki-slot {
-  width: var(--practice-miki-size);
-  height: var(--practice-miki-size);
-  flex: 0 0 var(--practice-miki-size);
-}
-.practice-workspace .lesson-footer .lesson-footer__message {
-  display: flex;
-  min-height: var(--practice-miki-size);
-}
-@media (max-width: 640px) {
-  .practice-workspace {
-    --practice-miki-size: 56px;
-  }
-  .practice-workspace .lesson-footer__message {
-    gap: 12px;
-  }
-}
 .account-practice__passage {
   margin-block-end: 20px;
   max-height: 45vh;
@@ -229,33 +198,4 @@
 
 .account-practice__passage p {
   margin-block: 12px;
-}
-.practice-question__heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.practice-question__heading .question-text {
-  flex: 1;
-  margin-top: 5px;
-}
-.practice-question__tools {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 2px;
-}
-@media (max-width: 540px) {
-  .practice-question__heading {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 4px;
-  }
-  .practice-question__tools {
-    align-self: flex-end;
-  }
-  .practice-question__heading .question-text {
-    inline-size: 100%;
-    margin-inline: 0;
-  }
 }

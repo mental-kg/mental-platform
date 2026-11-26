@@ -1,12 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/shared/lib/classes';
 import './scenes.css';
+import { pathSceneSvg } from './path-scene-svg';
 import {
   sceneOptions,
   sceneSubjectSchema,
   type CharacterScene,
 } from '../model/scenes';
+
+// The global reduced-motion rule removes keyframes, including coordinates of
+// travelling characters. Freeze the authored scene at a still pose on the map.
+function freezePathScene(sheet: CSSStyleSheet, key: string) {
+  const still = Array.from(sheet.cssRules).flatMap((rule) => {
+    if (!(rule instanceof CSSStyleRule) || !rule.style.animation) return [];
+    const selector = rule.selectorText.replaceAll(
+      `.${key}`,
+      `.cs-scene--path.${key}`,
+    );
+    return `${selector} { animation: ${rule.style.animation} !important;
+      animation-delay: calc(-0.35 * var(--t)) !important;
+      animation-play-state: paused !important; }`;
+  });
+  if (still.length)
+    sheet.insertRule(
+      `@media (prefers-reduced-motion: reduce) { ${still.join(' ')} }`,
+      sheet.cssRules.length,
+    );
+}
 
 const styles = new Map<string, { node: HTMLStyleElement; users: number }>();
 
@@ -21,6 +42,7 @@ function useSceneStyle(scene: CharacterScene) {
       style.node.textContent = scene.css;
       style.node.dataset.scene = scene.key;
       document.head.append(style.node);
+      if (style.node.sheet) freezePathScene(style.node.sheet, scene.key);
       styles.set(scene.key, style);
     }
     style.users++;
@@ -39,6 +61,7 @@ interface Props {
   subject: string;
   locked?: boolean;
   interactive?: boolean;
+  onPath?: boolean;
   className?: string;
 }
 
@@ -65,6 +88,7 @@ function Scene({
   scene,
   locked = false,
   interactive = true,
+  onPath = false,
   className,
 }: Omit<Props, 'sceneKey' | 'subject'> & { scene: CharacterScene }) {
   const root = useRef<HTMLDivElement>(null);
@@ -111,16 +135,22 @@ function Scene({
   const name = `${scene.name}. ${scene.loop}`;
   const canTap = interactive && !locked;
   const classes = cn('cs-scene', scene.key, {
+    'cs-scene--path': onPath,
     locked,
     tap: tapping && !locked,
     paused: !visible || !foreground,
   });
+  const markup = useMemo(
+    () => ({ __html: onPath ? pathSceneSvg(scene) : scene.svg }),
+    [onPath, scene],
+  );
   // Only the checked-in scene assets provide SVG and CSS.
   const svg = (
     <svg
       aria-hidden="true"
+      onClick={canTap ? reactToTap : undefined}
       viewBox={scene.viewBox}
-      dangerouslySetInnerHTML={{ __html: scene.svg }}
+      dangerouslySetInnerHTML={markup}
     />
   );
   return (

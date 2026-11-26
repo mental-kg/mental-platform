@@ -555,7 +555,7 @@ test('account uses server identity and history, with a shared responsive layout'
     ).toBeVisible();
     if (path === '/path') {
       await expect(
-        page.getByRole('heading', { name: 'Мой путь', exact: true }),
+        page.getByRole('combobox', { name: 'Предмет', exact: true }),
       ).toBeVisible();
       expect(
         api.requests.some(

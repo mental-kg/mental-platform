@@ -14,3 +14,18 @@
   background: none;
   cursor: pointer;
 }
+
+/* Scale the artwork inside its original positioning and animation groups. */
+.cs-scene--path svg .cs-path-actor {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  scale: var(--cs-actor-scale);
+}
+
+.cs-scene--path.an_u05 svg .f1 .cs-path-actor {
+  transform-origin: center;
+}
+
+.cs-scene:has(.cs-scene__trigger) svg {
+  cursor: pointer;
+}

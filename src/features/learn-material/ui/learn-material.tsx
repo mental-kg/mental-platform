@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useState } from 'react';
+import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { LearnPassage, LearnQuestion } from '@/entities/learning-path';
 import { LoadingState, MathText } from '@/shared/ui';
@@ -6,12 +6,32 @@ import './learn-material.css';
 
 const BankFigure = lazy(() => import('./bank-figure'));
 
-export function QuestionContent({ question }: { question: LearnQuestion }) {
+export function QuestionContent({
+  question,
+  actions,
+}: {
+  question: LearnQuestion;
+  actions?: ReactNode;
+}) {
+  const title = (
+    <h2
+      className="learn-question-title lesson-question__title question-text"
+      tabIndex={-1}
+      aria-label={question.stem}
+    >
+      <MathText text={question.stem} />
+    </h2>
+  );
   return (
     <>
-      <h2 className="learn-question-title" tabIndex={-1}>
-        <MathText text={question.stem} />
-      </h2>
+      {actions ? (
+        <div className="lesson-question__heading">
+          {title}
+          <div className="lesson-question__tools">{actions}</div>
+        </div>
+      ) : (
+        title
+      )}
       {question.columnA != null && question.columnB != null && (
         <dl className="learn-comparison">
           <div>

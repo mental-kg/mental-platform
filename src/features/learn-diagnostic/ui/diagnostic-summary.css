@@ -67,3 +67,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+.learn-diagnostic-summary--lesson {
+  max-width: 760px;
+  margin: auto;
+}
+
+.learn-diagnostic-summary--lesson > h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  text-align: center;
+}
+
+.learn-diagnostic-summary--lesson > h2:focus {
+  outline: none;
+}
+
+.learn-diagnostic-summary--lesson .lesson-result__stats {
+  margin-block: 8px 20px;
+  text-align: center;
+}
+
+.learn-diagnostic-summary--lesson .learn-assessment[data-rating='strong'] {
+  color: var(--game-success-text);
+}

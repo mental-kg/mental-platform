@@ -1,11 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { MikiSpeech } from '@/shared/ui/miki';
 import type { LearnQuestion, LearnReceipt } from '@/entities/learning-path';
 import { QuestionContent } from '@/features/learn-material';
-import { AnswerFeedback, Button, MathText, TextField } from '@/shared/ui';
+import {
+  AnswerFeedback,
+  Button,
+  LessonChoice,
+  focusLessonHeading,
+  LessonDialog,
+  LessonExplanationText,
+  MathText,
+  TextField,
+} from '@/shared/ui';
 
 export function SessionQuestion({
   question,
-  label,
+  actions,
   formId,
   disabled,
   submitted,
@@ -16,7 +26,7 @@ export function SessionQuestion({
   onValidity,
 }: {
   question: LearnQuestion;
-  label: string;
+  actions?: ReactNode;
   formId: string;
   disabled: boolean;
   submitted: LearnReceipt | null;
@@ -28,7 +38,7 @@ export function SessionQuestion({
 }) {
   const [answer, setAnswer] = useState('');
   const [hintUsed, setHintUsed] = useState(false);
-  const body = useRef<HTMLFormElement>(null);
+  const body = useRef<HTMLElement>(null);
   const locked = Boolean(submitted) || disabled;
   const chosen = submitted ? (submittedAnswer ?? '') : answer;
 
@@ -38,7 +48,7 @@ export function SessionQuestion({
   }
 
   useEffect(() => {
-    body.current?.querySelector('h2')?.focus({ preventScroll: true });
+    focusLessonHeading(body.current?.querySelector('h2') ?? null);
   }, []);
 
   useEffect(() => {
@@ -78,101 +88,104 @@ export function SessionQuestion({
   }, [locked, onValidity, question]);
 
   return (
-    <form
-      id={formId}
+    <section
       ref={body}
-      className="learn-question"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!locked && answer.trim()) onAnswer(answer.trim(), hintUsed);
-      }}
+      className="lesson-question lesson-question--practice learn-question"
     >
-      <p className="learn-question-label">
-        {similar ? 'Похожая задача' : label}
-      </p>
-      <QuestionContent question={question} />
-      {question.answerKind === 'input' ? (
-        <TextField
-          label="Впиши ответ"
-          name="learn-answer"
-          value={chosen}
-          inputMode="text"
-          maxLength={300}
-          disabled={locked}
-          autoComplete="off"
-          onChange={(event) => {
-            select(event.target.value);
-          }}
-        />
-      ) : (
-        <fieldset className="learn-answer-options" disabled={locked}>
-          <legend className="sr-only">Выбери один ответ</legend>
-          {question.options.map((option) => {
-            const feedback = submitted?.feedback;
-            const correct = feedback?.correctAnswer === option.id;
-            const state = correct
-              ? 'correct'
-              : feedback && !feedback.isCorrect && chosen === option.id
-                ? 'incorrect'
-                : undefined;
-            return (
-              <label
-                key={option.id}
-                className="learn-answer-option answer-feedback-option"
-                data-answer-result={state}
-              >
-                <input
-                  type="radio"
-                  name="learn-answer"
-                  value={option.id}
-                  checked={chosen === option.id}
-                  onChange={() => {
+      {similar && <p className="learn-question-label">Похожая задача</p>}
+      <QuestionContent question={question} actions={actions} />
+      <form
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!locked && answer.trim()) onAnswer(answer.trim(), hintUsed);
+        }}
+      >
+        {question.answerKind === 'input' ? (
+          <TextField
+            label="Впиши ответ"
+            name="learn-answer"
+            value={chosen}
+            inputMode="text"
+            maxLength={300}
+            disabled={locked}
+            autoComplete="off"
+            onChange={(event) => {
+              select(event.target.value);
+            }}
+          />
+        ) : (
+          <fieldset className="lesson-options" disabled={locked}>
+            <legend className="sr-only">Выбери один ответ</legend>
+            {question.options.map((option) => {
+              const feedback = submitted?.feedback;
+              const correct = feedback?.correctAnswer === option.id;
+              const state = correct
+                ? 'correct'
+                : feedback && !feedback.isCorrect && chosen === option.id
+                  ? 'incorrect'
+                  : undefined;
+              return (
+                <LessonChoice
+                  key={option.id}
+                  group="learn-answer"
+                  marker={option.id}
+                  text={option.text}
+                  selected={chosen === option.id}
+                  result={state}
+                  onSelect={() => {
                     select(option.id);
                   }}
                 />
-                <span className="learn-answer-letter">{option.id}</span>
-                <span>
-                  <MathText text={option.text} />
-                </span>
-                {state && (
-                  <span className="sr-only">
-                    {state === 'correct' ? 'Верный ответ' : 'Неверный ответ'}
-                  </span>
-                )}
-              </label>
-            );
-          })}
-        </fieldset>
-      )}
-      {question.hint &&
-        (hintUsed ? (
-          <p className="learn-question-hint">
-            <MathText text={question.hint} />
-          </p>
-        ) : (
+              );
+            })}
+          </fieldset>
+        )}
+        <p className="lesson-question__help">
+          {submitted
+            ? submitted.feedback
+              ? 'Можно разобрать ответ или продолжить занятие.'
+              : 'Можно переходить дальше.'
+            : question.answerKind === 'input'
+              ? 'Впиши ответ и нажми «Проверить ответ».'
+              : 'Выбери вариант и нажми «Проверить ответ».'}
+        </p>
+        {question.hint &&
+          (hintUsed ? (
+            <p className="learn-question-hint">
+              <MathText text={question.hint} />
+            </p>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={locked}
+              onClick={() => {
+                setHintUsed(true);
+              }}
+            >
+              Подсказка
+            </Button>
+          ))}
+        {diagnostic && !submitted && (
           <Button
+            type="button"
             variant="ghost"
             disabled={locked}
             onClick={() => {
-              setHintUsed(true);
+              onAnswer(null, false);
             }}
           >
-            Подсказка
+            Не знаю
           </Button>
-        ))}
-      {diagnostic && !submitted && (
-        <Button
-          variant="ghost"
-          disabled={locked}
-          onClick={() => {
-            onAnswer(null, false);
-          }}
-        >
-          Не знаю
-        </Button>
-      )}
-    </form>
+        )}
+      </form>
+    </section>
   );
+}
+
+function correctText(question: LearnQuestion, answer: string) {
+  return question.options.find(({ id }) => id === answer)?.text ?? answer;
 }
 
 export function SessionFeedback({
@@ -185,41 +198,91 @@ export function SessionFeedback({
   const grade = receipt.feedback;
   if (!grade)
     return (
-      <p role="status" className="learn-receipt-status">
+      <p className="lesson-footer__receipt learn-receipt-status">
         Ответ принят
       </p>
     );
-  const correct =
-    question.options.find(({ id }) => id === grade.correctAnswer)?.text ??
-    grade.correctAnswer;
   return (
-    <div role="status">
-      <AnswerFeedback
-        correct={grade.isCorrect}
-        description={
-          <>
-            {(grade.explanation || grade.solution) && (
-              <p>
-                <MathText text={grade.explanation ?? grade.solution} />
-              </p>
-            )}
-            {!grade.isCorrect && (
-              <p>
-                Правильный ответ: <MathText text={correct} />
-              </p>
-            )}
-            {grade.explanation &&
-              grade.solution &&
-              grade.solution !== grade.explanation && (
-                <details>
-                  <summary>Решение</summary>
-                  <MathText text={grade.solution} />
-                </details>
-              )}
-            {receipt.similar && <p>Сейчас будет похожая задача.</p>}
-          </>
-        }
-      />
-    </div>
+    <AnswerFeedback
+      correct={grade.isCorrect}
+      description={
+        <>
+          {grade.isCorrect ? (
+            'Можно двигаться дальше.'
+          ) : (
+            <p>
+              Правильный ответ:{' '}
+              <MathText text={correctText(question, grade.correctAnswer)} />
+            </p>
+          )}
+          {receipt.similar && <p>Сейчас будет похожая задача.</p>}
+        </>
+      }
+    />
+  );
+}
+
+export function SessionExplanation({
+  receipt,
+  question,
+  open,
+  onOpenChange,
+}: {
+  receipt: LearnReceipt;
+  question: LearnQuestion;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const grade = receipt.feedback;
+  if (!grade) return null;
+  const explanation = grade.explanation?.trim();
+  const solution = grade.solution.trim();
+  return (
+    <LessonDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Разберём ответ"
+      description="Посмотри, как получить правильный ответ."
+      className="lesson-explanation-dialog"
+    >
+      <div className="lesson-explanation">
+        <section
+          className="lesson-explanation__answer"
+          aria-label="Правильный ответ"
+        >
+          <div className="miki-heading">
+            <MikiSpeech decorative messageKey={question.id} />
+            <h3>
+              Правильный ответ
+              {question.options.length ? ` · ${grade.correctAnswer}` : ''}
+            </h3>
+          </div>
+          <LessonExplanationText
+            text={correctText(question, grade.correctAnswer)}
+          />
+        </section>
+        {explanation && (
+          <section>
+            <h3>Почему так</h3>
+            <LessonExplanationText text={explanation} />
+          </section>
+        )}
+        {solution && solution !== explanation && (
+          <section>
+            <h3>Решение</h3>
+            <LessonExplanationText text={solution} />
+          </section>
+        )}
+      </div>
+      <div className="lesson-dialog__actions">
+        <Button
+          onClick={() => {
+            onOpenChange(false);
+          }}
+        >
+          Понятно
+        </Button>
+      </div>
+    </LessonDialog>
   );
 }

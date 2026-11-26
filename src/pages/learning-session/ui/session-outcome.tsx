@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { CircleCheck, ClipboardCheck, Flame, Trophy } from 'lucide-react';
+import { Flame, Target, Zap } from 'lucide-react';
 import { CharacterSceneView } from '@/entities/character-scene';
 import {
   learnMeOptions,
@@ -14,7 +14,8 @@ import {
 import { LearnStartButton } from '@/features/learn-activity';
 import { DiagnosticSummary } from '@/features/learn-diagnostic';
 import { pluralRu } from '@/shared/lib/plural-ru';
-import { Button, MathText } from '@/shared/ui';
+import { Button, MathText, ResultCount, focusLessonHeading } from '@/shared/ui';
+import { MikiCompanion } from '@/shared/ui/miki';
 import { kindLabel } from '../model/session-flow';
 import { SessionFrame } from './session-frame';
 
@@ -72,10 +73,12 @@ export function SessionOutcome({
   session,
   result,
   showStreak,
+  sound,
   dismissStreak,
 }: {
   session: LearnSession;
   result: LearnResult;
+  sound: { enabled: boolean; toggle: () => void };
   showStreak: boolean;
   dismissStreak: () => void;
 }) {
@@ -160,22 +163,27 @@ export function SessionOutcome({
     return (
       <SessionFrame
         title="Серия"
+        sound={sound}
         done={total}
         total={total}
         ms={null}
         subject={subject}
         result
         body={
-          <section className="learn-result">
-            <Flame
-              className="learn-streak-celebration"
-              size={78}
-              strokeWidth={1.5}
-              aria-hidden="true"
+          <section className="lesson-interlude lesson-result learn-result">
+            <MikiCompanion
+              className="miki-result"
+              size={160}
+              state="streak"
+              decorative
             />
-            <h2>Серия продлена!</h2>
+            <h2 tabIndex={-1} ref={focusLessonHeading}>
+              Серия продлена!
+            </h2>
             <p>{streakCaption} подряд</p>
-            <Button onClick={dismissStreak}>Дальше</Button>
+            <div className="lesson-result__actions">
+              <Button onClick={dismissStreak}>Продолжить</Button>
+            </div>
           </section>
         }
       />
@@ -184,6 +192,7 @@ export function SessionOutcome({
   return (
     <SessionFrame
       title="Итог"
+      sound={sound}
       done={total}
       total={total}
       ms={null}
@@ -191,23 +200,29 @@ export function SessionOutcome({
       result
       body={
         result.diagnostic ? (
-          <DiagnosticSummary result={result.diagnostic} />
+          <DiagnosticSummary result={result.diagnostic} lesson />
         ) : (
-          <section className="learn-result">
+          <section className="lesson-interlude lesson-result learn-result">
             {scene && subject ? (
               <CharacterSceneView
                 className="learn-result-scene"
                 subject={subject}
                 sceneKey={scene}
               />
-            ) : result.sectionClosed ? (
-              <Trophy size={50} aria-hidden="true" />
-            ) : result.passed ? (
-              <CircleCheck size={50} aria-hidden="true" />
             ) : (
-              <ClipboardCheck size={50} aria-hidden="true" />
+              <MikiCompanion
+                className="miki-result"
+                size={160}
+                decorative
+                reaction={{
+                  id: session.id,
+                  state: result.passed ? 'celebrate' : 'hello',
+                }}
+              />
             )}
-            <h2>{title}</h2>
+            <h2 tabIndex={-1} ref={focusLessonHeading}>
+              {title}
+            </h2>
             {unit.data && <p>{unit.data.title}</p>}
             {result.kind === 'entry' && result.unitState === 'mini_test' && (
               <p>Ты уже знаешь основы этой темы.</p>
@@ -227,24 +242,31 @@ export function SessionOutcome({
                 Сначала закроем «{base.title}»
               </Link>
             )}
-            <div className="learn-result-tiles">
+            <dl className="lesson-result__stats">
               <div>
-                <span>Точность</span>
-                <strong>{accuracy} %</strong>
+                <Target size={24} aria-hidden="true" />
+                <dt>Точность</dt>
+                <dd>
+                  <ResultCount value={accuracy} suffix="%" />
+                </dd>
               </div>
               {result.xp > 0 && (
                 <div>
-                  <span>Очки</span>
-                  <strong>+{result.xp}</strong>
+                  <Zap size={24} aria-hidden="true" />
+                  <dt>Очки</dt>
+                  <dd>
+                    +<ResultCount value={result.xp} />
+                  </dd>
                 </div>
               )}
               {streakCaption && (
                 <div>
-                  <span>Серия</span>
-                  <strong>{streakCaption}</strong>
+                  <Flame size={24} aria-hidden="true" />
+                  <dt>Серия</dt>
+                  <dd>{streakCaption}</dd>
                 </div>
               )}
-            </div>
+            </dl>
             {result.kind === 'section_test' && (
               <p>
                 {result.correct} из {total} верных ответов
@@ -262,17 +284,17 @@ export function SessionOutcome({
                 .
               </p>
             )}
-            <div className="learn-result-actions">
-              <Button variant="outline" asChild>
-                <Link to="/path" search={search}>
-                  К пути
-                </Link>
-              </Button>
+            <div className="lesson-result__actions">
               {next && (
                 <LearnStartButton action={{ kind: 'unit', slug: next.slug }}>
                   {next.text}
                 </LearnStartButton>
               )}
+              <Button variant={next ? 'ghost' : 'default'} asChild>
+                <Link to="/path" search={search}>
+                  К пути
+                </Link>
+              </Button>
             </div>
             <ResultReviews result={result} session={session} />
           </section>

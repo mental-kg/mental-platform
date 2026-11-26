@@ -80,6 +80,18 @@ export function applyReceipt(
   return advanced;
 }
 
+export function nextCorrectRun(
+  previous: { sequence: number; count: number },
+  receipt: Pick<LearnReceipt, 'sequence' | 'isCorrect'>,
+) {
+  if (receipt.sequence <= previous.sequence) return previous;
+  const consecutive = receipt.sequence === previous.sequence + 1;
+  return {
+    sequence: receipt.sequence,
+    count: receipt.isCorrect ? (consecutive ? previous.count + 1 : 1) : 0,
+  };
+}
+
 export function remainingMs(session: LearnSession, now: number) {
   if (!session.deadlineAt || session.finishedAt) return null;
   return Math.max(

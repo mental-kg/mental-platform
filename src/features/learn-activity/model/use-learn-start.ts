@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { ApiError } from '@/shared/api';
@@ -14,6 +15,7 @@ type Activity = LearnStart | { kind: 'theory_complete'; slug: string };
 export function useLearnStart() {
   const client = useQueryClient();
   const navigate = useNavigate();
+  const starting = useRef(false);
   const mutation = useMutation({
     mutationFn: async (action: Activity) => {
       const signal = new AbortController().signal;
@@ -54,6 +56,9 @@ export function useLearnStart() {
         );
       }
     },
+    onSettled: () => {
+      starting.current = false;
+    },
     onError: (error, action) => {
       if (
         !(error instanceof ApiError) ||
@@ -71,7 +76,8 @@ export function useLearnStart() {
   return {
     ...mutation,
     mutate: (action: Activity) => {
-      if (mutation.isPending) return;
+      if (starting.current) return;
+      starting.current = true;
       mutation.mutate(action, {
         onSuccess: ({ session, theory }) => {
           if (theory)

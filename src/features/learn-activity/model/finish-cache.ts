@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import {
   learnMeOptions,
+  learnUnitOptions,
   learnPathOptions,
   learnTodayOptions,
   learnDiagnosticOptions,
@@ -9,6 +10,13 @@ import {
   type LearnResult,
   type LearnSession,
 } from '@/entities/learning-path';
+
+import { pathUnlockKey, type PendingPathUnlock } from './path-unlock';
+
+export const learnPlanBeforeFinishKey = [
+  'learn',
+  'plan-before-finish',
+] as const;
 
 export const learnResultKey = (id: string) => ['learn', 'result', id] as const;
 
@@ -51,6 +59,17 @@ export function updateLearnAfterFinish(
   if (session.finishedAt) return;
   const subject = learnSubjectFromSlug(session.sectionSlug ?? session.unitSlug);
   if (subject) {
+    const before = client.getQueryData(learnPathOptions(subject).queryKey);
+    if (outcome.unitClosed && session.unitSlug && before) {
+      const unit = client.getQueryData(
+        learnUnitOptions(session.unitSlug).queryKey,
+      );
+      client.setQueryData<PendingPathUnlock>(pathUnlockKey(subject), {
+        before,
+        closed: session.unitSlug,
+        previousStep: unit?.currentStep ?? session.kind,
+      });
+    }
     client.setQueryData(
       learnPathOptions(subject).queryKey,
       (previous) => previous && pathAfterFinish(previous, session, outcome),
@@ -73,6 +92,9 @@ export function updateLearnAfterFinish(
         },
     );
   }
+  const planBeforeFinish = client.getQueryData(learnTodayOptions().queryKey);
+  if (planBeforeFinish)
+    client.setQueryData(learnPlanBeforeFinishKey, planBeforeFinish);
   client.setQueryData(
     learnTodayOptions().queryKey,
     (previous) =>

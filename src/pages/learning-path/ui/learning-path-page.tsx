@@ -1,39 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { BookOpen, CalendarDays } from 'lucide-react';
-import { CharacterSceneView } from '@/entities/character-scene';
+import { ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
 import {
   currentLearnUnit,
   learnDiagnosticOptions,
   learnForecastOptions,
   learnLibraryOptions,
   learnMeOptions,
-  learnMistakesOptions,
   learnPathOptions,
   learnSubjectFromSlug,
   learnSubjectsOptions,
   learnTodayOptions,
   learnUnitOptions,
-  mistakeCount,
   selectLearnSubject,
   type LearnPath,
   type LearnSubject,
+  subjectSchema,
 } from '@/entities/learning-path';
-import { LearnStartButton } from '@/features/learn-activity';
 import { ApiError } from '@/shared/api';
-import { Button, ErrorState, Sheet, Skeleton } from '@/shared/ui';
-import { unitColors } from '../model/path-layout';
+import { Dropdown, ErrorState, Skeleton } from '@/shared/ui';
+import { pathOffset, sectionSceneIndices } from '../model/path-layout';
 import { EarlyTest, PathNode, SectionTest } from './path-node';
-import { LearnStats, TodayPanel } from './today-panel';
+import { ExamCountdown, TodayPanel } from './today-panel';
+import { usePathUnlock } from '../model/use-path-unlock';
+import { useBannerSection } from '../model/use-banner-section';
+import { PathBanner } from './path-banner';
 import './learning-path.css';
-
-const palette: Record<LearnSubject, string> = {
-  math: '#C98F00',
-  analogies: '#7F5AF0',
-  grammar: '#C2401F',
-  reading: '#4F5BD5',
-};
 
 function PathLoading() {
   return (
@@ -56,22 +49,20 @@ export function LearningPathPage({
   subject?: string;
   unit?: string;
 }) {
-  const [todayOpen, setTodayOpen] = useState(false);
-  const [diagnosticSkipped, setDiagnosticSkipped] = useState(false);
   const navigate = useNavigate();
   const plan = useQuery(learnTodayOptions());
-  const subject = selectLearnSubject(requested, plan.data);
-  const waitingForSubject = requested === undefined && plan.isPending;
+  const requestedSubject = requested ?? learnSubjectFromSlug(selected);
+  const subject = selectLearnSubject(requestedSubject, plan.data);
+  const waitingForSubject = requestedSubject === undefined && plan.isPending;
   const path = useQuery({
     ...learnPathOptions(subject),
     enabled: !waitingForSubject,
   });
   const subjects = useQuery(learnSubjectsOptions());
   const me = useQuery(learnMeOptions());
-  const mistakes = useQuery(learnMistakesOptions());
   const forecast = useQuery(learnForecastOptions());
   const diagnostic = useQuery(learnDiagnosticOptions());
-  const active = currentLearnUnit(path.data, plan.data);
+  const active = currentLearnUnit(path.data, undefined);
   const activeDetail = useQuery({
     ...learnUnitOptions(active?.slug ?? ''),
     enabled: Boolean(active),
@@ -87,7 +78,7 @@ export function LearningPathPage({
     (unit) => unit.slug === active?.slug && unit.theory.length > 0,
   );
   const offerDiagnostic =
-    !diagnosticSkipped &&
+    Boolean(active) &&
     !selected &&
     diagnostic.error instanceof ApiError &&
     diagnostic.error.code === 'learn_diagnostic_not_found' &&
@@ -111,39 +102,100 @@ export function LearningPathPage({
   const activeSection = path.data?.sections.find((section) =>
     section.units.some((unit) => unit.slug === active?.slug),
   );
-  const rail = {
-    plan: plan.data,
-    forecast: forecast.data,
-    mistakes: mistakeCount(mistakes.data),
-    paths,
-  };
+  const checkpoint = !active
+    ? path.data?.sections.find(
+        (section) => section.sectionTest.status === 'test_available',
+      )
+    : undefined;
+  const currentSlug =
+    active?.slug ?? (checkpoint && 'section:' + checkpoint.slug);
   const road = useRef<HTMLDivElement>(null);
-  const lastScroll = useRef<{ subject: LearnSubject; target: string }>(null);
-  const target = selected ?? active?.slug;
-
+  const banner = useRef<HTMLElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const sectionSlug = useBannerSection(path.data, banner, road);
+  const unlock = usePathUnlock(subject, path.data);
+  const waitingToReveal = unlock && unlock.phase !== 'reveal';
+  const sceneUnit = waitingToReveal ? unlock.closed : active?.slug;
+  const previousSection = waitingToReveal
+    ? path.data?.sections.find((s) =>
+        s.units.some((u) => u.slug === unlock.closed),
+      )
+    : undefined;
+  const visibleSection =
+    previousSection ??
+    path.data?.sections.find((s) => s.slug === sectionSlug) ??
+    activeSection ??
+    checkpoint ??
+    path.data?.sections[0];
+  const bannerUnit =
+    previousSection?.units.find((u) => u.slug === unlock?.closed) ??
+    (visibleSection === activeSection
+      ? active
+      : sectionSlug
+        ? visibleSection?.units[0]
+        : undefined);
+  const subjectOptions = (
+    subjects.data?.items ?? (path.data ? [path.data.subject] : [])
+  )
+    .filter((item) => item.published)
+    .map(({ slug, title }) => ({ value: slug, label: title }));
   useEffect(() => {
-    if (
-      !target ||
-      offerDiagnostic ||
-      (lastScroll.current?.subject === subject &&
-        (!selected || lastScroll.current.target === target))
-    )
-      return;
-    const row = Array.from(
-      road.current?.querySelectorAll<HTMLElement>('[data-learn-node]') ?? [],
-    ).find((element) => element.dataset.learnNode === target);
-    if (!row) return;
-    lastScroll.current = { subject, target };
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    if (!reduced || selected)
-      row.scrollIntoView({
-        block: 'center',
-        behavior: reduced ? 'instant' : 'smooth',
-      });
-  }, [offerDiagnostic, selected, target, path.data, subject]);
+    const panel = rail.current;
+    const toolbar = tools.current;
+    const layout = panel?.parentElement;
+    if (!layout || !toolbar) return;
+    const measure = () => {
+      const toolsHeight = toolbar.offsetHeight;
+      layout.style.setProperty(
+        '--subject-tools-height',
+        `${String(toolsHeight)}px`,
+      );
+      layout.dataset.sticky = String(
+        panel.offsetHeight + toolsHeight + 60 <= window.innerHeight,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    observer.observe(toolbar);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  const [returnDirection, setReturnDirection] = useState<'up' | 'down' | null>(
+    null,
+  );
+  useEffect(() => {
+    const current = road.current?.querySelector<HTMLElement>(
+      '[aria-current="step"].learn-map-step',
+    );
+    if (!current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry)
+        setReturnDirection(
+          entry.isIntersecting
+            ? null
+            : entry.boundingClientRect.top < 0
+              ? 'up'
+              : 'down',
+        );
+    });
+    observer.observe(current);
+    return () => {
+      observer.disconnect();
+    };
+  }, [currentSlug]);
 
+  function returnToCurrent() {
+    const current = road.current?.querySelector<HTMLElement>(
+      '[aria-current="step"].learn-map-step',
+    );
+    current?.focus({ preventScroll: true });
+    current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
   const selectUnit = useCallback(
     (unit: string | undefined) => {
       void navigate({
@@ -156,167 +208,165 @@ export function LearningPathPage({
     [navigate, subject],
   );
 
-  if (path.isError) {
-    return (
-      <ErrorState
-        title="Не удалось загрузить путь"
-        error={path.error}
-        onRetry={() => void path.refetch()}
-      />
-    );
-  }
   return (
-    <div className="learn-path-page">
-      <div className="learn-path-main">
-        <div className="learn-path-heading">
-          <h1>Мой путь</h1>
-          <nav className="learn-subject-tabs" aria-label="Предметы">
-            {(
-              subjects.data?.items ?? (path.data ? [path.data.subject] : [])
-            ).map((item) => (
-              <Link
-                key={item.slug}
-                to="/path"
-                search={{ subject: item.slug }}
-                aria-current={subject === item.slug ? 'page' : undefined}
-              >
-                <i
-                  style={{ background: palette[item.slug] }}
-                  aria-hidden="true"
-                />
-                {item.title}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <div className="learn-mobile-today">
-          {me.data && <LearnStats me={me.data} />}
-          <Sheet
-            open={todayOpen}
-            onOpenChange={setTodayOpen}
-            title="Сегодня"
-            description="План и прогноз подготовки"
-            closeLabel="Закрыть план"
-            trigger={
-              <Button className="learn-button" variant="outline">
-                <CalendarDays size={16} aria-hidden="true" /> Сегодня
-              </Button>
-            }
+    <div className="learn-path-page" data-subject={subject}>
+      <div className="learn-path-tools" ref={tools}>
+        {subjectOptions.length ? (
+          <Dropdown
+            label="Предмет"
+            className="learn-subject-switch"
+            value={subject}
+            options={subjectOptions}
+            onValueChange={(value) => {
+              const parsed = subjectSchema.safeParse(value);
+              if (parsed.success)
+                void navigate({
+                  to: '/path',
+                  search: { subject: parsed.data },
+                });
+            }}
+          />
+        ) : subjects.isPending ? (
+          <Skeleton className="learn-subject-placeholder" />
+        ) : null}
+        {me.data && <ExamCountdown me={me.data} />}
+        {subjects.isError && (
+          <button
+            type="button"
+            className="learn-text-button"
+            onClick={() => void subjects.refetch()}
           >
-            <TodayPanel
-              {...rail}
-              onOpenUnit={() => {
-                setTodayOpen(false);
-              }}
-            />
-          </Sheet>
-        </div>
-        {path.isPending && <PathLoading />}
-        {offerDiagnostic && path.data && (
-          <section className="learn-diagnostic-offer">
-            {path.data.subject.character.isActive && active && (
-              <CharacterSceneView
-                subject={subject}
-                sceneKey={active.animationKey}
-              />
-            )}
-            <h2>Начни с диагностики</h2>
-            <p>
-              За 15 минут мы узнаем, что ты уже знаешь, и подберём твой путь.
-            </p>
-            <div>
-              <Button asChild className="learn-button">
-                <Link to="/path/diagnostic">Начать диагностику</Link>
-              </Button>
-              {active && (
-                <LearnStartButton
-                  variant="outline"
-                  action={{ kind: 'unit', slug: active.slug }}
-                >
-                  Начать с первого юнита
-                </LearnStartButton>
-              )}
-              <button
-                className="learn-text-button"
-                type="button"
-                onClick={() => {
-                  setDiagnosticSkipped(true);
-                }}
-              >
-                Посмотреть путь
-              </button>
-            </div>
-          </section>
+            Загрузить предметы ещё раз
+          </button>
         )}
-        {path.data && !offerDiagnostic && (
+      </div>
+      <div className="learn-path-main">
+        {path.isError && (
+          <ErrorState
+            title="Не удалось загрузить путь"
+            error={path.error}
+            onRetry={() => void path.refetch()}
+          />
+        )}
+        {path.isPending && <PathLoading />}
+        {path.data && (
           <>
-            {active && activeSection && (
-              <div
-                className="learn-unit-banner"
-                style={unitColors(active.color)}
-              >
-                <div>
-                  <p>
-                    {activeSection.label} · Юнит {active.number}
-                  </p>
-                  <h2>{active.title}</h2>
-                </div>
-                <Button asChild variant="outline">
-                  {hasNotes || theoryStep ? (
-                    <Link
-                      to="/path/units/$slug/theory"
-                      params={{ slug: active.slug }}
-                      search={theoryStep ? {} : { mode: 'read' }}
-                    >
-                      <BookOpen size={17} aria-hidden="true" /> Теория
-                    </Link>
-                  ) : (
-                    <Link to="/library/$subject" params={{ subject }}>
-                      <BookOpen size={17} aria-hidden="true" /> Библиотека
-                    </Link>
-                  )}
-                </Button>
-              </div>
+            <PathBanner
+              path={path.data}
+              section={visibleSection}
+              unit={bannerUnit}
+              isCurrent={Boolean(
+                bannerUnit && bannerUnit.slug === active?.slug,
+              )}
+              checkpoint={Boolean(
+                checkpoint && visibleSection === checkpoint && !waitingToReveal,
+              )}
+              theoryStep={theoryStep}
+              hasNotes={Boolean(hasNotes)}
+              onSelect={selectUnit}
+              bannerRef={banner}
+            />
+            {offerDiagnostic && (
+              <details className="learn-diagnostic-offer">
+                <summary>
+                  Диагностика · 15 минут{' '}
+                  <ChevronDown size={16} aria-hidden="true" />
+                </summary>
+                <p>Ответь на вопросы, чтобы подобрать темы для занятий.</p>
+                <Link to="/path/diagnostic">Начать диагностику</Link>
+              </details>
             )}
             <div className="learn-road" ref={road}>
-              {path.data.sections.map((section) => (
-                <section key={section.slug}>
-                  <h2 className="learn-section-title">
-                    {section.label} · {section.title}
-                  </h2>
-                  <EarlyTest section={section} />
-                  <ul className="learn-node-list">
-                    {section.units.map((unit, index) => (
-                      <PathNode
-                        key={unit.slug}
-                        unit={unit}
+              {path.data.sections.map((section, sectionIndex, sections) => {
+                const firstIndex = sections
+                  .slice(0, sectionIndex)
+                  .reduce(
+                    (total, previous) => total + previous.units.length + 1,
+                    0,
+                  );
+                const scenes = sectionSceneIndices(
+                  section.units,
+                  firstIndex,
+                  sceneUnit,
+                );
+                const headingId = `path-heading-${section.slug}`;
+                const showCharacters = path.data.subject.character.isActive;
+                return (
+                  <section
+                    key={section.slug}
+                    data-path-section={section.slug}
+                    aria-labelledby={headingId}
+                  >
+                    <h2 id={headingId} className="learn-section-title">
+                      {section.label} · {section.title}
+                    </h2>
+                    <ul className="learn-node-list">
+                      {section.units.map((unit, index) => {
+                        const offset = pathOffset(firstIndex + index);
+                        return (
+                          <PathNode
+                            key={unit.slug}
+                            unit={unit}
+                            section={section}
+                            offset={offset}
+                            subject={subject}
+                            current={unit.slug === active?.slug}
+                            selected={unit.slug === selected}
+                            onSelect={selectUnit}
+                            showScene={
+                              showCharacters &&
+                              scenes.has(index) &&
+                              !(waitingToReveal && unlock.next === unit.slug)
+                            }
+                            unlock={unlock}
+                          />
+                        );
+                      })}
+                      <SectionTest
                         section={section}
-                        index={index}
+                        current={section === checkpoint}
                         subject={subject}
-                        current={unit.slug === active?.slug}
-                        selected={unit.slug === selected}
+                        showScene={
+                          showCharacters &&
+                          !(
+                            waitingToReveal &&
+                            unlock.next === `section:${section.slug}`
+                          )
+                        }
+                        offset={pathOffset(firstIndex + section.units.length)}
+                        selected={selected === `section:${section.slug}`}
                         onSelect={selectUnit}
-                        character={path.data.subject.character.isActive}
+                        unlock={unlock}
                       />
-                    ))}
-                    <SectionTest
-                      section={section}
-                      subject={subject}
-                      character={path.data.subject.character.isActive}
-                    />
-                  </ul>
-                </section>
-              ))}
+                    </ul>
+                    <EarlyTest section={section} />
+                  </section>
+                );
+              })}
               {path.data.sections.length === 0 && (
                 <p>Для этого предмета пока нет опубликованных юнитов.</p>
+              )}
+              {currentSlug && returnDirection && !selected && (
+                <button
+                  type="button"
+                  className="learn-return-current"
+                  onClick={returnToCurrent}
+                  aria-label="К текущей теме"
+                  title="К текущей теме"
+                >
+                  {returnDirection === 'up' ? (
+                    <ArrowUp aria-hidden="true" />
+                  ) : (
+                    <ArrowDown aria-hidden="true" />
+                  )}
+                </button>
               )}
             </div>
           </>
         )}
       </div>
-      <aside className="learn-path-rail" aria-label="План и прогноз">
-        {me.data && <LearnStats me={me.data} />}
-        <TodayPanel {...rail} />
+      <aside ref={rail} className="learn-path-rail" aria-label="План и прогноз">
+        <TodayPanel paths={paths} />
       </aside>
     </div>
   );

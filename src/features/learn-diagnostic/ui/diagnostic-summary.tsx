@@ -1,6 +1,8 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
+  Clock3,
+  Target,
   CircleHelp,
   CircleCheck,
   CircleMinus,
@@ -12,7 +14,8 @@ import {
   learnSubjectsOptions,
   type LearnDiagnostic,
 } from '@/entities/learning-path';
-import { Button } from '@/shared/ui';
+import { Button, focusLessonHeading } from '@/shared/ui';
+import { MikiCompanion } from '@/shared/ui/miki';
 import './diagnostic-summary.css';
 
 const labels = {
@@ -22,28 +25,76 @@ const labels = {
   insufficient: { text: 'Мало данных', Icon: CircleHelp },
 };
 
-export function DiagnosticSummary({ result }: { result: LearnDiagnostic }) {
+export function DiagnosticSummary({
+  result,
+  lesson = false,
+}: {
+  result: LearnDiagnostic;
+  lesson?: boolean;
+}) {
   const subjects = useQuery(learnSubjectsOptions());
   const paths = useQueries({
     queries: (subjects.data?.items ?? []).map(({ slug }) =>
       learnPathOptions(slug),
     ),
   });
+  const toPath = (
+    <Button asChild className={lesson ? undefined : 'learn-button'}>
+      <Link to="/path">Перейти к пути</Link>
+    </Button>
+  );
   return (
-    <div className="learn-diagnostic-summary">
-      <h2>Результат диагностики</h2>
-      <div className="learn-diagnostic-metrics">
-        <div className="learn-content-card">
-          <strong>
-            {result.forecast.lower}–{result.forecast.upper} из 245
-          </strong>
-          <p>Приблизительный прогноз балла</p>
+    <section
+      className={
+        lesson
+          ? 'learn-diagnostic-summary learn-diagnostic-summary--lesson lesson-result'
+          : 'learn-diagnostic-summary'
+      }
+    >
+      {lesson && (
+        <MikiCompanion
+          className="miki-result"
+          size={160}
+          decorative
+          state="hello"
+        />
+      )}
+      <h2
+        ref={lesson ? focusLessonHeading : undefined}
+        tabIndex={lesson ? -1 : undefined}
+      >
+        Результат диагностики
+      </h2>
+      {lesson ? (
+        <dl className="lesson-result__stats">
+          <div>
+            <Target size={24} aria-hidden="true" />
+            <dt>Приблизительный прогноз балла</dt>
+            <dd>
+              {result.forecast.lower}–{result.forecast.upper} из 245
+            </dd>
+          </div>
+          <div>
+            <Clock3 size={24} aria-hidden="true" />
+            <dt>Рекомендуемое время подготовки к ОРТ</dt>
+            <dd>Около {result.recommendedDailyMinutes} мин в день</dd>
+          </div>
+        </dl>
+      ) : (
+        <div className="learn-diagnostic-metrics">
+          <div className="learn-content-card">
+            <strong>
+              {result.forecast.lower}–{result.forecast.upper} из 245
+            </strong>
+            <p>Приблизительный прогноз балла</p>
+          </div>
+          <div className="learn-content-card">
+            <strong>Около {result.recommendedDailyMinutes} мин в день</strong>
+            <p>Рекомендуемое время подготовки к ОРТ</p>
+          </div>
         </div>
-        <div className="learn-content-card">
-          <strong>Около {result.recommendedDailyMinutes} мин в день</strong>
-          <p>Рекомендуемое время подготовки к ОРТ</p>
-        </div>
-      </div>
+      )}
+      {lesson && <div className="lesson-result__actions">{toPath}</div>}
       <div className="learn-diagnostic-subjects">
         {subjects.data?.items.map((subject, index) => {
           const sections = paths[index]?.data?.sections ?? [];
@@ -88,9 +139,7 @@ export function DiagnosticSummary({ result }: { result: LearnDiagnostic }) {
           );
         })}
       </div>
-      <Button asChild className="learn-button">
-        <Link to="/path">Перейти к пути</Link>
-      </Button>
-    </div>
+      {!lesson && toPath}
+    </section>
   );
 }

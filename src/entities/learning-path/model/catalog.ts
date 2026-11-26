@@ -137,6 +137,7 @@ const planItem = z.object({
   ]),
   status: z.enum(['pending', 'done']),
   reason: z.string(),
+  reasonCode: z.string().nullish(),
   minutes: count,
   subjectSlug: subjectSchema.nullable(),
   unitSlug: z.string().nullable(),

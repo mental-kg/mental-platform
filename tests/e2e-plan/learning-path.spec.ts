@@ -24,9 +24,15 @@ async function answer(page: Page, correct = true, advance = true) {
   await page
     .getByRole('radio', { name: correct ? /Чётное/ : /Нечётное/ })
     .check();
-  await page.getByRole('button', { name: 'Проверить', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Проверить ответ', exact: true })
+    .click();
   if (advance)
-    await page.getByRole('button', { name: 'Дальше', exact: true }).click();
+    await page
+      .getByRole('button', {
+        name: /^(Следующий вопрос|Завершить занятие|Продолжить)$/,
+      })
+      .click();
 }
 
 test('current unit opens by keyboard and scenes respect reduced motion', async ({
@@ -36,7 +42,7 @@ test('current unit opens by keyboard and scenes respect reduced motion', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/path?subject=math');
   const unit = page.getByRole('button', { name: /Юнит 1. Свойства чисел/ });
-  const scene = page.locator('.learn-node-scene .cs-scene');
+  const scene = page.locator('[data-learn-node="math-u01"] .pi_u01');
   await expect(scene).toBeVisible();
   await expect(scene.locator('.eye').first()).toHaveCSS(
     'animation-name',
@@ -55,13 +61,14 @@ test('current unit opens by keyboard and scenes respect reduced motion', async (
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(unit).toBeFocused();
+  await expect(
+    page.getByRole('combobox', { name: 'Предмет', exact: true }),
+  ).toBeVisible();
   if (isMobile) {
-    await page.getByRole('button', { name: 'Сегодня' }).click();
-    const today = page.getByRole('dialog', { name: 'Сегодня' });
+    const rail = page.getByRole('complementary', { name: 'План и прогноз' });
     await expect(
-      today.getByRole('heading', { name: 'Прогноз балла' }),
+      rail.getByRole('heading', { name: 'Прогноз балла' }),
     ).toBeVisible();
-    await page.keyboard.press('Escape');
   }
   await noViolations(page, '.learn-path-page');
   await page.screenshot({
@@ -210,6 +217,48 @@ async function mockUnitFlow(page: Page, firstTestPasses = true) {
   });
 }
 
+test('a new student can start from the map before taking the diagnostic', async ({
+  page,
+}) => {
+  await mockUnitFlow(page);
+  await page.route(`**${root}/diagnostic/result`, (route) =>
+    route.fulfill({
+      status: 404,
+      json: { error: { code: 'learn_diagnostic_not_found' } },
+    }),
+  );
+  await page.goto('/path?subject=math');
+  const banner = page.locator('.learn-unit-banner');
+  await expect(banner).toContainText('Свойства чисел');
+  await expect(
+    page.getByRole('heading', { name: 'Мой путь', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Предмет' })).toBeInViewport({
+    ratio: 1,
+  });
+  await page.getByText('Диагностика · 15 минут', { exact: true }).click();
+  await expect(
+    page.getByRole('link', { name: 'Начать диагностику' }),
+  ).toBeVisible();
+  await banner.getByRole('button', { name: /начать/i }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Вход', exact: true }),
+  ).toBeVisible();
+});
+
+test('a link to a later unit opens the requested topic and restores focus', async ({
+  page,
+}) => {
+  await page.goto('/path?subject=math&unit=math-u05');
+  const details = page.getByRole('dialog', { name: 'Линейные уравнения' });
+  await expect(details).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: /Юнит 5. Линейные уравнения/ }),
+  ).toBeFocused();
+});
+
 async function enterPractice(page: Page) {
   await page.goto('/path?subject=math&unit=math-u01');
   await page
@@ -222,8 +271,19 @@ async function enterPractice(page: Page) {
   await answer(page);
   await page.getByRole('button', { name: 'К теории' }).click();
   await expect(page.getByText('Разобранный пример')).toBeVisible();
+  const choices = page.getByRole('group', {
+    name: 'Варианты ответа к примеру',
+  });
+  await choices.getByRole('radio', { name: /Нечётное/ }).check();
+  await expect(choices.getByRole('radio', { name: /Нечётное/ })).toBeChecked();
   await page.getByText('Показать решение').click();
-  await expect(page.getByText('6 делится на 2.')).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByText('6 делится на 2.'),
+  ).toBeVisible();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Понятно', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Понятно, дальше' }).click();
   await expect(
     page.getByRole('heading', { name: 'Практика', exact: true }),
@@ -235,18 +295,26 @@ test('unit goes from entry through theory and practice to a confirmed unlock', a
 }, info) => {
   await mockUnitFlow(page);
   await enterPractice(page);
-  await noViolations(page, '.learn-workspace');
+  await noViolations(page, '.lesson-workspace');
   await answer(page, false, false);
   await expect(page.getByText('Сейчас будет похожая задача.')).toBeVisible();
   await expect(page.getByText('Не совсем', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Дальше' }).click();
+  await page
+    .getByRole('button', {
+      name: /^(Следующий вопрос|Завершить занятие|Продолжить)$/,
+    })
+    .click();
   await expect(page.getByText('Похожая задача', { exact: true })).toBeVisible();
   await answer(page);
   await page.getByRole('button', { name: 'К мини-тесту' }).click();
   await answer(page, true, false);
   await expect(page.getByText('Ответ принят', { exact: true })).toBeVisible();
   await expect(page.getByText('Верно!', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Дальше' }).click();
+  await page
+    .getByRole('button', {
+      name: /^(Следующий вопрос|Завершить занятие|Продолжить)$/,
+    })
+    .click();
   await expect(
     page.getByRole('heading', { name: 'Юнит закрыт!' }),
   ).toBeVisible();
@@ -254,7 +322,7 @@ test('unit goes from entry through theory and practice to a confirmed unlock', a
     page.getByRole('button', { name: 'Следующий юнит' }),
   ).toBeVisible();
   await expect(page.locator('.learn-result-scene')).toBeVisible();
-  await noViolations(page, '.learn-workspace');
+  await noViolations(page, '.lesson-workspace');
   await page.screenshot({
     path: info.outputPath('unit-complete.png'),
     animations: 'disabled',
@@ -439,6 +507,58 @@ test('reading shows paired texts with a single panel for consecutive questions',
   ).toHaveCount(1);
 });
 
+test('five confirmed correct answers celebrate once before the sixth question', async ({
+  page,
+}) => {
+  const questions = Array.from({ length: 6 }, (_, index) =>
+    q(`even-${String(index + 1)}`, `Число ${String((index + 1) * 2)} чётное?`),
+  );
+  const snapshot = testLearnSession({ kind: 'practice', questions });
+  let accepted = 0;
+  await page.route(`**${root}/sessions/${snapshot.id}`, (route) =>
+    route.fulfill({ json: snapshot }),
+  );
+  await page.route(`**${root}/sessions/${snapshot.id}/answers`, (route) => {
+    const itemId = questions[accepted]?.id;
+    accepted++;
+    expect(route.request().postDataJSON()).toMatchObject({
+      itemId,
+      sequence: accepted,
+    });
+    return route.fulfill({
+      json: {
+        itemId,
+        sequence: accepted,
+        isCorrect: true,
+        feedback: null,
+        similar: null,
+      },
+    });
+  });
+  await page.goto(sessionUrl);
+  const milestone = page.getByRole('heading', {
+    name: '5 верных ответов подряд!',
+  });
+  for (let i = 0; i < 5; i++) {
+    await expect(milestone).toBeHidden();
+    await answer(page);
+  }
+  await expect(milestone).toBeFocused();
+  await expect(page.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuetext',
+    '5 из 6',
+  );
+  await page
+    .getByRole('button', {
+      name: /^(Следующий вопрос|Завершить занятие|Продолжить)$/,
+    })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Число 12 чётное?' }),
+  ).toBeFocused();
+  expect(accepted).toBe(5);
+});
+
 test('expired test confirms its result exactly once', async ({ page }) => {
   const snapshot = {
     ...testLearnSession({
@@ -530,7 +650,9 @@ test('a server figure renders and a typed answer is sent as entered', async ({
     figure.locator('line[style*="--selection-text"]'),
   ).toBeAttached();
   await page.getByRole('textbox', { name: 'Впиши ответ' }).fill('3');
-  await page.getByRole('button', { name: 'Проверить', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Проверить ответ', exact: true })
+    .click();
   await expect(page.getByText('Верно!', { exact: true })).toBeVisible();
 });
 
@@ -596,13 +718,17 @@ test('diagnostic accepts an unknown answer and opens the personalized path', asy
   await page.goto('/path/diagnostic');
   await page.getByRole('button', { name: 'Начать', exact: true }).click();
   await page.getByRole('button', { name: 'Не знаю' }).click();
-  await page.getByRole('button', { name: 'Дальше' }).click();
+  await page
+    .getByRole('button', {
+      name: /^(Следующий вопрос|Завершить занятие|Продолжить)$/,
+    })
+    .click();
   await expect(
     page.getByRole('heading', { name: 'Результат диагностики' }),
   ).toBeVisible();
   await expect(page.getByText('Около 30 мин в день')).toBeVisible();
   await page.getByRole('link', { name: 'Перейти к пути' }).click();
-  await expect(page.getByRole('heading', { name: 'Мой путь' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Предмет' })).toBeVisible();
 });
 
 test('retry after a lost acknowledgment reuses the submitted answer and sequence', async ({
@@ -656,11 +782,9 @@ test('legacy links redirect and library theory remains read only', async ({
   await installLearnReads(page);
   await page.goto('/homework?subject=grammar');
   await expect(page).toHaveURL('/path?subject=grammar');
-  await expect(
-    page
-      .getByRole('navigation', { name: 'Предметы', exact: true })
-      .getByRole('link', { name: 'Грамматика' }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('combobox', { name: 'Предмет' })).toContainText(
+    'Грамматика',
+  );
   await page.goto('/assignments');
   await expect(page).toHaveURL('/library');
   await page.getByRole('link', { name: 'Открыть теорию' }).first().click();
@@ -708,7 +832,9 @@ test('four character sets render and locked library scenes pause', async ({
       });
     } else {
       await page.goto(`/path?subject=${subject}`);
-      const interactive = page.locator(`.${activeKey}`);
+      const interactive = page.locator(
+        `[data-learn-node="${subject}-u01"] .${activeKey}`,
+      );
       await interactive.getByRole('button').click();
       await expect(interactive).toHaveClass(/\btap\b/);
       await interactive.screenshot({

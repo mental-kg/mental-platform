@@ -7,6 +7,7 @@ import type { LearnReceipt } from '@/entities/learning-path';
 import {
   applyReceipt,
   nextAnswer,
+  nextCorrectRun,
   receiptMatches,
   remainingMs,
   timerLabel,
@@ -50,4 +51,17 @@ it('reuses the next sequence until it applies a matching receipt once', () => {
   ]);
   expect(applyReceipt(advanced, receipt)).toBe(advanced);
   expect(nextAnswer(advanced, 'similar', 'А', false).sequence).toBe(2);
+});
+
+it('counts only consecutive graded receipts, even after retries or skipped sequences', () => {
+  const four = { sequence: 10, count: 4 };
+  const fifth = { sequence: 11, isCorrect: true };
+  const five = nextCorrectRun(four, fifth);
+  expect(five.count).toBe(5);
+  expect(nextCorrectRun(five, fifth)).toBe(five);
+  expect(nextCorrectRun(four, { ...fifth, sequence: 12 }).count).toBe(1);
+  expect(nextCorrectRun(five, { sequence: 12, isCorrect: null }).count).toBe(0);
+  expect(nextCorrectRun(five, { sequence: 12, isCorrect: false }).count).toBe(
+    0,
+  );
 });
