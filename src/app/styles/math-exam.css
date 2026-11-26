@@ -863,10 +863,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.math-review-filters .ui-button[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
 @media (max-width: 960px) {
   .math-session-layout {
     grid-template-columns: minmax(0, 1fr) 292px;

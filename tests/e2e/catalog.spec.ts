@@ -8,7 +8,7 @@ async function start(page: Page, variant = 'short') {
   await page
     .getByRole('textbox', { name: 'Номер телефона' })
     .fill('+996700123456');
-  await page.getByRole('textbox', { name: 'Номер школы' }).fill('12');
+  await page.getByRole('textbox', { name: 'Школа' }).fill('Школа-гимназия №57');
   const region = page.getByRole('combobox', { name: 'Регион' });
   const touch = await page.evaluate(
     () => window.matchMedia('(pointer: coarse)').matches,
@@ -30,7 +30,7 @@ async function start(page: Page, variant = 'short') {
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Ошибка в задании?' }),
+    page.getByRole('button', { name: 'Сообщить об ошибке' }),
   ).toHaveCount(0);
 }
 test('two guest variants expose their real duration and profile requires consent', async ({
@@ -39,7 +39,7 @@ test('two guest variants expose their real duration and profile requires consent
   await page.goto('/ort');
   await expect(page.locator('.diagnostic-choice')).toHaveCount(2);
   await expect(page.locator('.diagnostic-choice--short')).toContainText(
-    '15 минут',
+    '19 минут',
   );
   await expect(page.locator('.diagnostic-choice--full')).toContainText(
     '150 вопросов',
@@ -219,7 +219,7 @@ test('full exam uses 30 questions, queues offline changes and safely finishes on
   await context.setOffline(true);
   await page.getByRole('radio').first().check();
   await expect(page.locator('.diagnostic-save')).toHaveText(
-    'Ожидает подключения',
+    'Ответы на устройстве · ждём сеть',
   );
   await page.getByRole('radio').nth(1).check();
   await context.setOffline(false);
@@ -242,6 +242,40 @@ test('full exam uses 30 questions, queues offline changes and safely finishes on
     .click();
   await expect(page).toHaveURL(/\/ort\/result\//);
   await expect(page.locator('.diagnostic-result-summary')).toContainText('149');
+});
+test('offline finish is queued and reconnect confirms the result without another click', async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await context.setOffline(true);
+  await page.getByRole('radio').first().check();
+  await expect(
+    page.getByText('Связь прервалась', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Дальше', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Вопрос 2 из 4', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('radio').nth(1).check();
+  await expect(page.locator('.diagnostic-save')).toHaveText(
+    'Ответы на устройстве · ждём сеть',
+  );
+  await page
+    .getByRole('button', { name: 'Завершить пробник', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Завершить и увидеть результат' })
+    .click();
+  await expect(
+    page.getByText('Завершение не подтверждено', { exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/ort\/exam\//);
+  await context.setOffline(false);
+  await expect(page).toHaveURL(/\/ort\/result\//);
+  await expect(
+    page.getByRole('heading', { name: 'Ваш результат пробника' }),
+  ).toBeVisible();
 });
 test('another tab cannot edit and server deadline advances the section', async ({
   page,

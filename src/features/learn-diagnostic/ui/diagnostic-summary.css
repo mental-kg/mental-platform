@@ -1,0 +1,69 @@
+.learn-diagnostic-summary {
+  display: grid;
+  gap: 16px;
+  text-align: start;
+}
+
+.learn-diagnostic-summary h2 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.learn-diagnostic-metrics,
+.learn-diagnostic-subjects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+
+.learn-diagnostic-metrics strong {
+  color: var(--selection-text);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.learn-diagnostic-subjects h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.learn-diagnostic-subjects .character-scene {
+  width: min(100%, 165px);
+  margin-inline: auto;
+}
+
+.learn-diagnostic-subjects li {
+  display: grid;
+  gap: 2px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.learn-assessment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.learn-assessment[data-rating='strong'] {
+  color: var(--success);
+}
+
+.learn-assessment[data-rating='gap'] {
+  color: var(--error-text);
+}
+
+.learn-diagnostic-summary > .ui-button {
+  justify-self: start;
+}
+
+@media (max-width: 540px) {
+  .learn-diagnostic-subjects,
+  .learn-diagnostic-metrics {
+    grid-template-columns: 1fr;
+  }
+}

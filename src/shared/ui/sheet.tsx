@@ -7,6 +7,7 @@ export function Sheet({
   trigger,
   title,
   description,
+  closeLabel = 'Закрыть панель вопросов',
   children,
 }: {
   open: boolean;
@@ -14,6 +15,7 @@ export function Sheet({
   trigger: ReactNode;
   title: string;
   description: string;
+  closeLabel?: string;
   children: ReactNode;
 }) {
   return (
@@ -24,10 +26,7 @@ export function Sheet({
         <Dialog.Content className="sheet-content">
           <div className="sheet-heading">
             <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Close
-              className="ui-icon-button"
-              aria-label="Закрыть панель вопросов"
-            >
+            <Dialog.Close className="ui-icon-button" aria-label={closeLabel}>
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
           </div>

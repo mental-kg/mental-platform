@@ -1,6 +1,6 @@
 .miki-says {
-  --miki-bubble-border: #e5e5e5;
-  --miki-ink: #3c3c3c;
+  --miki-bubble-border: var(--border);
+  --miki-ink: var(--foreground);
   --miki-accent: #0593c6;
   display: flex;
   gap: 20px;
@@ -22,7 +22,7 @@
 
 .miki-says__bubble {
   position: relative;
-  background: #fff;
+  background: var(--card);
   border: 2px solid var(--miki-bubble-border);
   border-radius: 16px;
   padding: 14px 18px;
@@ -49,7 +49,7 @@
   top: 50%;
   transform: translateY(-50%);
   border-width: 8px 11px 8px 0;
-  border-right-color: #fff;
+  border-right-color: var(--card);
 }
 .miki-says--top .miki-says__bubble::before {
   bottom: -14px;
@@ -63,7 +63,7 @@
   left: 50%;
   transform: translateX(-50%);
   border-width: 11px 8px 0 8px;
-  border-top-color: #fff;
+  border-top-color: var(--card);
 }
 .miki-says__hl {
   color: var(--miki-accent);

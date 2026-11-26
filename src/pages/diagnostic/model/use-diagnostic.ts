@@ -6,9 +6,11 @@ import {
   type DiagnosticController,
 } from './controller';
 import { journalRepository, reconcileJournal } from './journal';
+import { rememberExamStreak } from './streak-receipt';
 
 export function useDiagnostic(id: string) {
   const client = useQueryClient();
+  const [recovery, setRecovery] = useState(0);
   const [state, setState] = useState<{
     controller?: DiagnosticController;
     error?: string;
@@ -24,6 +26,8 @@ export function useDiagnostic(id: string) {
     const publish = (
       snapshot: Awaited<ReturnType<typeof diagnosticApi.snapshot>>,
     ) => {
+      if (snapshot.status === 'completed' && snapshot.streak)
+        rememberExamStreak(client, id, snapshot.streak, snapshot.server_now);
       client.setQueryData(['diagnostic', id, 'snapshot'], {
         snapshot,
         receivedAt: performance.now(),
@@ -36,6 +40,12 @@ export function useDiagnostic(id: string) {
         await controller?.sync();
         const snapshot = await controller?.refresh();
         if (snapshot && !isCancelled()) publish(snapshot);
+        const operation = controller?.store.getState().journal.operation;
+        if (operation && snapshot?.status === 'in_progress') {
+          await controller?.complete(operation.sectionId ?? undefined);
+          const completed = await controller?.refresh();
+          if (completed && !isCancelled()) publish(completed);
+        }
       } catch (error) {
         if (!isCancelled())
           controller?.store.setState({ error: diagnosticError(error) });
@@ -44,7 +54,8 @@ export function useDiagnostic(id: string) {
       }
     };
     const onOnline = () => {
-      void refresh();
+      if (controller) void refresh();
+      else if (navigator.onLine) setRecovery((value) => value + 1);
     };
     const beforeUnload = (event: BeforeUnloadEvent) => {
       if (
@@ -57,6 +68,7 @@ export function useDiagnostic(id: string) {
     const timer = setTimeout(() => {
       lockCancellation.abort();
     }, 1200);
+    window.addEventListener('online', onOnline);
     const run = async () => {
       if (!('locks' in navigator))
         throw new Error(
@@ -77,14 +89,21 @@ export function useDiagnostic(id: string) {
           const journal = reconcileJournal(snapshot, local);
           await journalRepository.save(journal);
           if (isCancelled()) return;
-          controller = createDiagnosticController(journal);
+          controller = createDiagnosticController(
+            journal,
+            undefined,
+            (change, serverNow) => {
+              if (!isCancelled())
+                rememberExamStreak(client, id, change, serverNow);
+            },
+          );
           publish(snapshot);
           setState({ controller });
-          window.addEventListener('online', onOnline);
           window.addEventListener('focus', onOnline);
           window.addEventListener('beforeunload', beforeUnload);
           interval = setInterval(onOnline, 15_000);
-          void controller.sync();
+          if (journal.operation) void refresh();
+          else void controller.sync();
           await new Promise<void>((resolve) => {
             release = resolve;
             if (isCancelled()) resolve();
@@ -114,6 +133,12 @@ export function useDiagnostic(id: string) {
         });
       else release?.();
     };
-  }, [client, id]);
-  return state;
+  }, [client, id, recovery]);
+  return {
+    ...state,
+    retry: () => {
+      setState({});
+      setRecovery((value) => value + 1);
+    },
+  };
 }

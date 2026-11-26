@@ -59,7 +59,7 @@ input {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 2px solid var(--ring);
+  outline: 3px solid var(--ring);
   outline-offset: 4px;
 }
 ::selection {
@@ -169,24 +169,10 @@ strong {
   gap: 12px;
 }
 .header-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--brand-primary);
-  border-radius: var(--radius-pill);
-  background: var(--card);
-  color: var(--foreground);
-  text-decoration: none;
-  font-weight: 600;
   font-size: 13px;
   white-space: nowrap;
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-.header-cta:hover {
-  background: var(--platform-primary-soft);
 }
 .header-menu {
   position: relative;

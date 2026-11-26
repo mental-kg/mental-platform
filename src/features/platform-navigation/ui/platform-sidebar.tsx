@@ -6,7 +6,8 @@ import {
   Bookmark,
   ChartNoAxesCombined,
   ClipboardList,
-  GraduationCap,
+  LibraryBig,
+  ListRestart,
   House,
   Menu,
   Settings,
@@ -16,6 +17,7 @@ import {
 import { brandLogo } from '@/shared/branding';
 import { useQuery } from '@tanstack/react-query';
 import { subscriptionOptions } from '@/entities/subscription';
+import { learnMistakesOptions, mistakeCount } from '@/entities/learning-path';
 import { lockBadgeIllustration } from '@/shared/illustrations';
 import './platform-sidebar.css';
 
@@ -23,14 +25,15 @@ const homeLinks = [
   { label: 'Главная', to: '/', Icon: House, group: '' },
   { label: 'Сохранённые', to: '/saved', Icon: Bookmark, group: '' },
   {
-    label: 'Мой план',
-    to: '/homework',
+    label: 'Мой путь',
+    to: '/path',
     Icon: ClipboardList,
     group: 'Обучение',
   },
-  { label: 'Курсы', to: '/assignments', Icon: GraduationCap, group: '' },
+  { label: 'Библиотека', to: '/library', Icon: LibraryBig, group: '' },
   { label: 'Практика', to: '/practice', Icon: Target, group: '' },
   { label: 'Пробные тесты', to: '/probniki', Icon: BookOpen, group: '' },
+  { label: 'Мои ошибки', to: '/mistakes', Icon: ListRestart, group: '' },
   {
     label: 'Мой прогресс',
     to: '/progress',
@@ -52,6 +55,8 @@ function SidebarContent({
   });
   const { data: subscription } = useQuery(subscriptionOptions());
   const locked = subscription?.enforced && !subscription.isActive;
+  const mistakes = useQuery({ ...learnMistakesOptions(), enabled: !locked });
+  const count = mistakeCount(mistakes.data);
   return (
     <>
       <Link
@@ -70,7 +75,11 @@ function SidebarContent({
             <Link
               to={to}
               className="platform-sidebar__link"
-              aria-current={pathname === to ? 'page' : undefined}
+              aria-current={
+                pathname === to || (to !== '/' && pathname.startsWith(to + '/'))
+                  ? 'page'
+                  : undefined
+              }
               onClick={onNavigate}
             >
               <Icon
@@ -79,8 +88,13 @@ function SidebarContent({
                 aria-hidden="true"
               />
               <span>{label}</span>
+              {to === '/mistakes' && count > 0 && (
+                <span className="platform-sidebar__count">{count}</span>
+              )}
               {locked &&
-                ['/homework', '/assignments', '/practice'].includes(to) && (
+                ['/path', '/library', '/practice', '/mistakes'].includes(
+                  to,
+                ) && (
                   <img
                     src={lockBadgeIllustration}
                     width={16}
@@ -122,7 +136,7 @@ export function PlatformSidebar({ home = true }: { home?: boolean }) {
       <aside className="platform-sidebar" data-home={home}>
         <SidebarContent home={home} />
       </aside>
-      <header className="platform-mobile-header">
+      <div className="platform-mobile-header">
         <Link to="/" aria-label="mental.kg — главная">
           <img src={brandLogo} alt="" width={36} height={36} />
           {home && <span className="home-brand-name">mental.kg</span>}
@@ -161,7 +175,7 @@ export function PlatformSidebar({ home = true }: { home?: boolean }) {
             </Dialog.Portal>
           </Dialog.Root>
         </div>
-      </header>
+      </div>
     </>
   );
 }

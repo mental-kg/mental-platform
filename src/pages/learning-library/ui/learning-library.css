@@ -1,0 +1,52 @@
+.learn-library,
+.learn-library section {
+  display: grid;
+  gap: 14px;
+}
+
+.learn-library nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px;
+}
+
+.learn-library nav a {
+  flex: none;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+}
+
+.learn-library nav a[aria-current='page'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+  border-color: var(--selection-border);
+}
+
+.learn-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+
+.learn-library-grid article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+
+.learn-library-grid .character-scene {
+  width: min(100%, 175px);
+  align-self: center;
+}
+
+.learn-library-grid h3 {
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.learn-library-grid .ui-button {
+  margin-top: auto;
+  border-radius: var(--radius-control);
+}

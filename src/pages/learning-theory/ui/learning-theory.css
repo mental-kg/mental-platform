@@ -1,0 +1,52 @@
+.learn-theory {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: min(100%, 720px);
+}
+
+.learn-theory > header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.learn-theory > header svg,
+.learn-theory-tag {
+  color: var(--selection-text);
+}
+
+.learn-theory-block {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.learn-theory-block ol {
+  padding-inline-start: 22px;
+  list-style: decimal;
+}
+
+.learn-theory-block li {
+  padding-block: 5px;
+}
+
+.learn-theory-block .ui-button {
+  justify-self: start;
+}
+
+.learn-theory-block h2 {
+  margin: 0;
+}
+
+.learn-theory-block[data-kind='summary'] {
+  border-color: var(--selection-border);
+  background: var(--selection-soft);
+}
+
+.learn-theory-block summary {
+  cursor: pointer;
+  color: var(--selection-text);
+  font-weight: 600;
+  padding-block: 6px;
+}

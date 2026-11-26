@@ -7,7 +7,7 @@
       "title": "Основной ОРТ — оригинальный демонстрационный пробник (RU)",
       "available_locales": ["ru-KG"],
       "question_count": 150,
-      "maximum_duration_sec": 5400,
+      "maximum_duration_sec": 6900,
       "sections": [
         {
           "id": "math_compare",
@@ -33,7 +33,7 @@
         {
           "id": "reading",
           "title": "Чтение и понимание",
-          "duration_sec": 1500,
+          "duration_sec": 3000,
           "count": 30,
           "allowed_option_ids": ["А", "Б", "В", "Г"]
         },
@@ -64,7 +64,7 @@
       "title": "Краткий ОРТ — оригинальный демонстрационный пробник (RU)",
       "available_locales": ["ru-KG"],
       "question_count": 20,
-      "maximum_duration_sec": 900,
+      "maximum_duration_sec": 1140,
       "sections": [
         {
           "id": "math_compare",
@@ -90,7 +90,7 @@
         {
           "id": "reading",
           "title": "Чтение и понимание",
-          "duration_sec": 240,
+          "duration_sec": 480,
           "count": 4,
           "allowed_option_ids": ["А", "Б", "В", "Г"]
         },

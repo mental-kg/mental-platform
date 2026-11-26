@@ -3,9 +3,12 @@ import { reportClientError } from '@/shared/lib/client-errors';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Application } from './bootstrap/application';
+import { initializeTheme } from '@/shared/lib/theme';
 import './styles/global.css';
 import './styles/redesign.css';
 import './styles/platform-shell.css';
+import './styles/learning.css';
+initializeTheme();
 const reportUnexpected = () =>
   window.dispatchEvent(new Event('mental:unexpected-error'));
 window.addEventListener('error', reportUnexpected);

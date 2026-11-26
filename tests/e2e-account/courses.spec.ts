@@ -22,12 +22,6 @@ test.use({
 test('loads lessons from the course API and confirms completion only after the response', async ({
   page,
 }) => {
-  const course = {
-    id: 'reading-main',
-    title: 'Курс чтения',
-    subject: 'reading',
-    published: true,
-  };
   const lesson = {
     id: 'reading-example',
     title: 'Главная мысль текста',
@@ -36,32 +30,11 @@ test('loads lessons from the course API and confirms completion only after the r
     ready: true,
     questionsAvailable: 1,
   };
-  await page.route('**/auth-api/courses', (route) =>
-    route.fulfill({
-      json: { items: [{ ...course, unitCount: 1, lessonCount: 2 }] },
-    }),
-  );
-  await page.route('**/auth-api/courses/reading-main', (route) =>
-    route.fulfill({
-      json: {
-        ...course,
-        units: [
-          { id: 'main-idea', title: 'Понимание текста', lessons: [lesson] },
-        ],
-        final: {
-          ...lesson,
-          id: 'reading-final',
-          title: 'Итоговый тест',
-          kind: 'final',
-        },
-      },
-    }),
-  );
   await page.route('**/auth-api/lessons/reading-example', (route) =>
     route.fulfill({
       json: {
         ...lesson,
-        courseId: course.id,
+        courseId: 'reading-main',
         questions: [
           {
             id: 'main-question',
@@ -113,9 +86,7 @@ test('loads lessons from the course API and confirms completion only after the r
     },
   );
 
-  await page.goto('/assignments');
-  await page.getByRole('link', { name: /Курс чтения/ }).click();
-  await page.getByRole('link', { name: lesson.title }).click();
+  await page.goto('/lessons/reading-example');
   await expect(page).toHaveTitle('Главная мысль текста · mental');
   await expect(page.getByText('Ученики посадили яблони.')).toBeVisible();
   await page.getByRole('radio', { name: 'О саде' }).check();

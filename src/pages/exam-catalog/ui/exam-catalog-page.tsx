@@ -127,7 +127,7 @@ export function ExamCatalogPage() {
           </p>
         </div>
         <a
-          className="exam-catalog-subscription"
+          className="ui-button ui-button-primary exam-catalog-subscription"
           href="https://www.mental.kg/ru#pricing"
           target="_blank"
           rel="noopener noreferrer"
@@ -157,7 +157,7 @@ export function UpcomingExamPage({ examId }: { examId: string }) {
           Задания для этого пробника ещё готовятся. Выберите доступный экзамен в
           каталоге.
         </p>
-        <Link to="/ort">
+        <Link to="/ort" className="ui-button ui-button-primary">
           Все пробные экзамены <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>

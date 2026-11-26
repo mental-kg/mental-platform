@@ -64,7 +64,7 @@ function RegisterRoute() {
         onRetry={() => void session.refetch()}
       />
     );
-  if (canStudy(session.data)) return <Navigate to="/homework" replace />;
+  if (canStudy(session.data)) return <Navigate to="/path" replace />;
   // A previously created child account can finish parent consent without repeating the questionnaire.
   if (session.data.account_status !== 'pending_parent_consent')
     return (

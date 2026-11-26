@@ -32,6 +32,17 @@ import {
   subscriptionOptions,
 } from '@/entities/subscription';
 import { SubscriptionWall } from '@/features/subscription-access';
+import { ApiError } from '@/shared/api';
+
+function ExpiredSession() {
+  const client = useQueryClient();
+  useEffect(() => {
+    void client.cancelQueries({ queryKey: sessionKey }).then(() => {
+      client.setQueryData(sessionKey, null);
+    });
+  }, [client]);
+  return <LoadingState text="Открываем вход…" />;
+}
 
 function RequireSession() {
   const client = useQueryClient();
@@ -87,12 +98,14 @@ function RequireSession() {
   const url = new URL(href, window.location.origin);
   const focused =
     url.pathname.startsWith('/lessons/') ||
+    url.pathname.startsWith('/learn/') ||
+    url.pathname.startsWith('/path/units/') ||
     (url.pathname === '/practice' &&
       z.uuid().safeParse(url.searchParams.get('attempt')).success);
   const learning =
-    ['/homework', '/assignments', '/practice', '/saved'].includes(
+    ['/homework', '/assignments', '/practice', '/saved', '/mistakes'].includes(
       url.pathname,
-    ) || url.pathname.startsWith('/lessons/');
+    ) || /^\/(?:lessons|learn|path|library)(?:\/|$)/.test(url.pathname);
   const locked =
     learning && subscription.data?.enforced && !subscription.data.isActive;
   const content = locked ? (
@@ -102,11 +115,25 @@ function RequireSession() {
   );
   return (
     <ErrorRecoveryContext.Provider
-      value={(error) =>
-        isSubscriptionRequired(error) ? (
-          <SubscriptionWall subscription={subscription.data} />
-        ) : null
-      }
+      value={(error) => {
+        if (isSubscriptionRequired(error))
+          return <SubscriptionWall subscription={subscription.data} />;
+        if (learning && error instanceof ApiError && error.status === 401)
+          return <ExpiredSession />;
+        if (
+          learning &&
+          error instanceof ApiError &&
+          error.code === 'study_access_denied'
+        )
+          return (
+            <ErrorState
+              title="Доступ к занятиям закрыт"
+              error="Проверьте доступ к аккаунту."
+              onRetry={() => void session.refetch()}
+            />
+          );
+        return null;
+      }}
     >
       <AccountAudio>
         {focused ? (

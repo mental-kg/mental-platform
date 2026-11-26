@@ -13,7 +13,7 @@ test('phone and password create a cookie session and open the platform', async (
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Попробовать экзамен без входа' }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   const phone = page.getByRole('textbox', { name: 'Номер телефона' });
   const password = page.locator('input[name="password"]');

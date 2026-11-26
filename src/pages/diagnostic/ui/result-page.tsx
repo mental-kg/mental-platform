@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { diagnosticApi, diagnosticError } from '@/entities/diagnostic';
 import { sessionOptions } from '@/entities/session';
 import { bankSectionsOptions, learningGoalsOptions } from '@/entities/learning';
 import { subscriptionOptions } from '@/entities/subscription';
+import { queueStreakReplay, StreakCelebration } from '@/features/streak';
+import type { StreakChange } from '@/shared/lib/streak-change';
 import { env } from '@/shared/config';
 import { scoreGoalIllustration } from '@/shared/illustrations';
 import { track } from '@/shared/lib/analytics';
@@ -15,6 +17,7 @@ import './diagnostic.css';
 import { MikiCompanion } from '@/shared/ui/miki';
 import { DiagnosticTransitionScreen } from './transition-screen';
 import { ResultReviews } from './result-reviews';
+import { examStreakKey } from '../model/streak-receipt';
 
 function GoalPath({
   points,
@@ -83,6 +86,11 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
   );
   const session = useQuery(sessionOptions());
   const signedIn = Boolean(session.data);
+  const client = useQueryClient();
+  const streak = useQuery<StreakChange | null>({
+    queryKey: examStreakKey(attemptId),
+    queryFn: skipToken,
+  });
   const subscription = useQuery({
     ...subscriptionOptions(),
     enabled: signedIn,
@@ -167,6 +175,15 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
   return (
     <>
       {transition}
+      {signedIn && revealedAttemptId === attemptId && streak.data && (
+        <StreakCelebration
+          change={streak.data}
+          onContinue={() => {
+            if (streak.data) queueStreakReplay(client, streak.data);
+            client.setQueryData(examStreakKey(attemptId), null);
+          }}
+        />
+      )}
       <div
         className="diagnostic diagnostic-result"
         data-revealed={revealedAttemptId === attemptId}
@@ -265,12 +282,7 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                           entry.section === section.section_id &&
                           entry.count > 0,
                       ) ? (
-                        <Link
-                          to="/assignments"
-                          search={{ section: section.section_id }}
-                        >
-                          {section.title}
-                        </Link>
+                        <Link to="/library">{section.title}</Link>
                       ) : (
                         section.title
                       )}
@@ -284,11 +296,11 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                   <p role="status">Проверяем подписку…</p>
                 ) : subscription.data?.isActive ? (
                   <Link
-                    to="/homework"
+                    to="/path"
                     onClick={() => {
                       track('result_cta_click', { placement: 'plan' });
                     }}
-                    className="diagnostic-link diagnostic-link--primary"
+                    className="ui-button ui-button-primary"
                   >
                     Начать занятия по плану{' '}
                     <ArrowRight size={18} aria-hidden="true" />
@@ -299,7 +311,7 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                     onClick={() => {
                       track('result_cta_click', { placement: 'premium' });
                     }}
-                    className="diagnostic-link diagnostic-link--primary"
+                    className="ui-button ui-button-primary"
                   >
                     Открыть план с Premium{' '}
                     <ArrowRight size={18} aria-hidden="true" />
@@ -317,7 +329,7 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                   onClick={() => {
                     track('result_cta_click', { placement: 'consultation' });
                   }}
-                  className="diagnostic-link diagnostic-link--primary"
+                  className="ui-button ui-button-primary"
                 >
                   Получить план подготовки{' '}
                   <ArrowRight size={18} aria-hidden="true" />
@@ -325,12 +337,12 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
               ))}
             <Link
               to={signedIn ? '/probniki' : '/ort'}
-              className="diagnostic-link"
+              className="ui-button ui-button-ghost"
             >
               Пройти ещё раз <ArrowRight size={18} aria-hidden="true" />
             </Link>
             {session.data === null && (
-              <Link to="/login" className="diagnostic-link">
+              <Link to="/login" className="ui-button ui-button-ghost">
                 Войти в платформу <ArrowRight size={18} />
               </Link>
             )}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { streakChangeSchema } from '@/shared/lib/streak-change';
 import { visualFields } from '@/shared/lib/math-visuals';
 
 const passageText = z.object({
@@ -54,6 +55,7 @@ export const practiceResultSchema = z.strictObject({
   total: z.number().int().nonnegative(),
   completed: z.literal(true),
   finishedAt: z.iso.datetime({ offset: true }),
+  streak: streakChangeSchema.nullish(),
   explanations: z.array(explanationSchema),
 });
 const questionSchema = z.strictObject({

@@ -1,42 +1,39 @@
-import { HomeMiki } from './home-miki';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ChevronRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, ChevronRight, Flame, Zap } from 'lucide-react';
 import {
   accountActiveOptions,
   diagnosticApi,
   type DiagnosticMetadata,
 } from '@/entities/diagnostic';
 import { bankSectionsOptions } from '@/entities/learning';
-import { studyPlanOptions } from '@/entities/study-plan';
+import { CharacterSceneView } from '@/entities/character-scene';
+import {
+  currentLearnUnit,
+  learnMeOptions,
+  learnPathOptions,
+  learnTodayOptions,
+  selectLearnSubject,
+} from '@/entities/learning-path';
 import { isSubscriptionRequired } from '@/entities/subscription';
 import { SubscriptionCard } from '@/features/subscription-access';
-import { subjectLabels, type Session } from '@/entities/session';
+import { LearnStartButton } from '@/features/learn-activity';
+import type { Session } from '@/entities/session';
 import { Button, Skeleton } from '@/shared/ui';
 import { errorMessage } from '@/shared/api';
 import {
   stopwatchIllustration,
   examPaperIllustration,
   targetIllustration,
-  calculatorIllustration,
-  openBookIllustration,
-  connectionsIllustration,
-  letterCardsIllustration,
 } from '@/shared/illustrations';
 import { homeDirections } from '../model/home-directions';
-import { nextPlanTask } from '../model/next-plan-task';
+import { pluralRu } from '@/shared/lib/plural-ru';
 import { AttemptHistory } from './attempt-history';
-import { AccountStreak } from './account-streak';
+import { HomeGoalCard } from './home-goal-card';
 import './account-home.css';
 
 const variantTitles = { short: 'Короткий пробник', full: 'Полный пробник' };
-const taskArt: Record<string, string> = {
-  Математика: calculatorIllustration,
-  Чтение: openBookIllustration,
-  Аналогии: connectionsIllustration,
-  Грамматика: letterCardsIllustration,
-};
 
 function HomeIssue({
   title,
@@ -62,12 +59,6 @@ function NextAction({ exams }: { exams: DiagnosticMetadata[] | undefined }) {
   const active = useQuery(accountActiveOptions());
   const candidate = active.data?.attempt;
   const resume = candidate?.status === 'in_progress' ? candidate : undefined;
-  const plan = useQuery({
-    ...studyPlanOptions(),
-    enabled: active.isSuccess && !resume,
-  });
-  const task = plan.data && nextPlanTask(plan.data);
-  const locked = isSubscriptionRequired(plan.error);
   const exam = exams?.find((entry) => entry.variant === resume?.variant);
   const answered = resume?.sections.reduce(
     (total, section) => total + section.answered_count,
@@ -77,18 +68,14 @@ function NextAction({ exams }: { exams: DiagnosticMetadata[] | undefined }) {
     exam && resume?.sections.length && answered !== undefined
       ? Math.min(100, Math.round((answered / exam.question_count) * 100))
       : null;
-  if (active.isPending || (active.isSuccess && !resume && plan.isPending))
+  if (active.isPending)
     return (
       <div className="home-next home-next--loading" role="status">
         <Skeleton className="home-next__art" />
         <div>
           <Skeleton style={{ height: 24, width: '80%' }} />
           <Skeleton style={{ height: 60, marginTop: 20 }} />
-          <span className="sr-only">
-            {active.isPending
-              ? 'Проверяем незавершённый пробник…'
-              : 'Загружаем план…'}
-          </span>
+          <span className="sr-only">Проверяем незавершённый пробник…</span>
         </div>
       </div>
     );
@@ -100,94 +87,97 @@ function NextAction({ exams }: { exams: DiagnosticMetadata[] | undefined }) {
         retry={() => void active.refetch()}
       />
     );
-  const topic = plan.data?.units.find(
-    (unit) => unit.id === task?.unitId,
-  )?.title;
-  const image = task
-    ? (taskArt[task.subject] ?? targetIllustration)
-    : resume?.variant === 'full'
-      ? examPaperIllustration
-      : stopwatchIllustration;
-  const heading = resume
-    ? 'Продолжите свой пробник'
-    : locked
-      ? 'Пробный период закончился'
-      : (task?.title ?? 'Пройдите пробник, чтобы обновить план');
-  const label = resume ? 'Пробник ОРТ' : 'Мой план';
+  if (!resume) return null;
+  const image =
+    resume.variant === 'full' ? examPaperIllustration : stopwatchIllustration;
   return (
-    <>
-      <div className="home-next-stack">
-        <article className="home-next">
-          <div className="home-next__art">
-            <img src={image} width={240} height={180} alt="" />
-          </div>
-          <div className="home-next__body">
-            <span className="home-exam-kind">{label}</span>
-            <h2>{heading}</h2>
-            {resume && <p>Время начатого пробника продолжает идти.</p>}
-            {locked && <p>Оформите подписку, чтобы продолжить занятия.</p>}
-            {resume && (
-              <span className="home-next__detail">
-                {resume.variant ? variantTitles[resume.variant] : 'Пробник ОРТ'}{' '}
-                · в процессе
-              </span>
-            )}
-            {!resume && task && !locked && (
-              <span className="home-next__detail">
-                {task.minutes} мин{topic && ' · ' + topic}
-              </span>
-            )}
-            {percentage !== null && (
-              <div className="home-next__progress">
-                <progress
-                  value={percentage}
-                  max={100}
-                  aria-label="Доля вопросов с ответами"
-                />
-                <span>{percentage}%</span>
-              </div>
-            )}
-            <Button asChild>
-              {resume ? (
-                <Link
-                  to="/ort/exam/$attemptId"
-                  params={{ attemptId: resume.id }}
-                >
-                  Продолжить пробник <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              ) : locked ? (
-                <Link to="/premium">
-                  Посмотреть тарифы <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              ) : task ? (
-                <Link
-                  to="/homework"
-                  search={{ item: task.id, view: 'path', mission: 'all' }}
-                >
-                  Продолжить <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              ) : (
-                <Link to="/probniki">
-                  Выбрать пробник <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
-            </Button>
-          </div>
-        </article>
+    <div className="home-next-stack">
+      <article className="home-next">
+        <div className="home-next__art">
+          <img src={image} width={240} height={180} alt="" />
+        </div>
+        <div className="home-next__body">
+          <span className="home-exam-kind">Пробник ОРТ</span>
+          <h2>Продолжите свой пробник</h2>
+          <p>Время начатого пробника продолжает идти.</p>
+          <span className="home-next__detail">
+            {resume.variant ? variantTitles[resume.variant] : 'Пробник ОРТ'} · в
+            процессе
+          </span>
+          {percentage !== null && (
+            <div className="home-next__progress">
+              <progress
+                value={percentage}
+                max={100}
+                aria-label="Доля вопросов с ответами"
+              />
+              <span>{percentage}%</span>
+            </div>
+          )}
+          <Button asChild>
+            <Link to="/ort/exam/$attemptId" params={{ attemptId: resume.id }}>
+              Продолжить пробник <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function HomeLearningPath() {
+  const plan = useQuery(learnTodayOptions());
+  const subject = selectLearnSubject(undefined, plan.data);
+  const path = useQuery({
+    ...learnPathOptions(subject),
+    enabled: !plan.isPending,
+  });
+  const unit = currentLearnUnit(path.data, plan.data);
+  const locked = isSubscriptionRequired(path.error);
+  return (
+    <article className="home-next home-learning-path">
+      <div className="home-next__art">
+        {unit && path.data?.subject.character.isActive ? (
+          <CharacterSceneView subject={subject} sceneKey={unit.animationKey} />
+        ) : (
+          <img src={targetIllustration} width={240} height={180} alt="" />
+        )}
       </div>
-      {(resume || task || locked) && (
-        <Link className="home-rail-link" to="/probniki">
-          Пройти пробник
-        </Link>
-      )}
-      {!resume && plan.isError && !locked && (
-        <HomeIssue
-          title="Не удалось загрузить план"
-          error={plan.error}
-          retry={() => void plan.refetch()}
-        />
-      )}
-    </>
+      <div className="home-next__body">
+        <span
+          className="home-exam-kind"
+          style={unit ? { color: unit.color.shadow } : undefined}
+        >
+          Мой путь
+        </span>
+        <h2>{unit?.title ?? 'Подготовка по юнитам'}</h2>
+        {unit && (
+          <p>
+            {path.data?.subject.title} · Юнит {unit.number}
+          </p>
+        )}
+        {!unit && !locked && (
+          <p>Открой программу, план на сегодня и прогноз балла.</p>
+        )}
+        {locked && <p>Оформи подписку, чтобы продолжить занятия.</p>}
+        {unit ? (
+          <LearnStartButton
+            className="learn-button"
+            action={{ kind: 'unit', slug: unit.slug }}
+          >
+            Продолжить
+          </LearnStartButton>
+        ) : (
+          <Button asChild className="learn-button">
+            {locked ? (
+              <Link to="/premium">Посмотреть тарифы</Link>
+            ) : (
+              <Link to="/path">Открыть путь</Link>
+            )}
+          </Button>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -212,9 +202,6 @@ function Directions() {
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
-      <p className="home-section__intro">
-        Пять разделов ОРТ. Задания по ним — в пробниках.
-      </p>
       <div className="home-directions" id="home-directions">
         {directions.map((direction) => {
           const published = bank.data?.find(
@@ -235,7 +222,7 @@ function Directions() {
                 <h3>{direction.title}</h3>
                 <p>{direction.description}</p>
                 {published ? (
-                  <Link to="/assignments" search={{ section: direction.id }}>
+                  <Link to="/library">
                     Посмотреть темы <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 ) : (
@@ -259,34 +246,26 @@ function Directions() {
 }
 
 function PreparationRail({ profile }: { profile: Session }) {
+  const me = useQuery(learnMeOptions());
   return (
     <aside className="home-rail" aria-label="Ваша подготовка">
-      <AccountStreak />
-      <section
-        className="home-rail-card home-personal-goal"
-        aria-labelledby="home-goal-title"
-      >
-        <div className="home-rail-heading">
-          <h2 id="home-goal-title">Ваша цель</h2>
-          <img src={targetIllustration} width="72" height="54" alt="" />
-        </div>
-        <p className="home-personal-goal__text">
-          {profile.goal ?? 'Добавьте цель, к которой хотите прийти.'}
-        </p>
-        <p className="home-profile-grade">
-          <GraduationCap size={17} aria-hidden="true" />
-          {profile.grade === null
-            ? 'Класс не указан'
-            : `${String(profile.grade)} класс`}
-        </p>
-        {profile.subjects.length > 0 && (
-          <ul className="home-subjects">
-            {profile.subjects.map((subject) => (
-              <li key={subject}>{subjectLabels[subject]}</li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {me.data && (
+        <section
+          className="learn-content-card home-learning-stats"
+          aria-label="Серия и очки"
+        >
+          <p>
+            <Flame size={18} aria-hidden="true" /> Серия:{' '}
+            {me.data.streak.current}{' '}
+            {pluralRu(me.data.streak.current, ['день', 'дня', 'дней'])}
+          </p>
+          <p>
+            <Zap size={18} aria-hidden="true" /> {me.data.xp}{' '}
+            {pluralRu(me.data.xp, ['очко', 'очка', 'очков'])}
+          </p>
+        </section>
+      )}
+      <HomeGoalCard profile={profile} />
       <SubscriptionCard />
     </aside>
   );
@@ -301,8 +280,7 @@ export function AccountHome({ profile }: { profile: Session }) {
   });
   return (
     <div className="account-platform account-home">
-      <header className="home-greeting miki-heading">
-        <HomeMiki />
+      <header className="home-greeting">
         <h1>
           {profile.name
             ? `Продолжим учиться, ${profile.name.split(' ')[0] ?? profile.name}`
@@ -312,6 +290,7 @@ export function AccountHome({ profile }: { profile: Session }) {
       <div className="home-layout">
         <div className="home-content">
           <NextAction exams={metadata.data?.items} />
+          <HomeLearningPath />
           <Directions />
           <div className="home-section home-recent">
             <AttemptHistory compact />

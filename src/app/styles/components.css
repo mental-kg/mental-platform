@@ -1,70 +1,67 @@
-/* Flat controls shared by the learning platform and public exams. */
+/* Shared controls for the learning platform and public exams. */
 .ui-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 48px;
-  padding: 11px 24px;
+  padding: 10px 20px;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  font: 600 14px/1.4 var(--font-body);
+  border-radius: var(--radius-pill);
+  font: 500 15px/1.4 var(--font-body);
   text-align: center;
   text-decoration: none;
   transition:
-    background-color var(--motion-fast) ease-out,
     border-color var(--motion-fast) ease-out,
-    transform var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-fast) var(--ease-out);
+    transform var(--motion-fast) var(--ease-out);
 }
 .ui-button svg {
   flex-shrink: 0;
 }
 .ui-button-primary {
-  background: var(--primary);
+  background: var(--action);
   color: var(--primary-foreground);
-  box-shadow: none;
 }
 .ui-button-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: var(--action-hover);
+}
+.ui-button-primary:active:not(:disabled, [aria-pressed]) {
+  background: var(--action-pressed);
+  transform: translateY(1px);
 }
 .ui-button-outline {
   background: var(--card);
-  color: var(--foreground);
+  color: var(--selection-text);
   border-color: var(--border);
-  box-shadow: none;
 }
 .ui-button-outline:hover:not(:disabled) {
-  background: var(--muted);
-  border-color: var(--control-border);
+  background: var(--selection-hover);
+  border-color: var(--selection-border);
 }
 .ui-button-ghost {
   background: transparent;
-  color: var(--foreground);
+  color: var(--selection-text);
 }
 .ui-button-ghost:hover:not(:disabled) {
-  background: var(--muted);
+  background: var(--selection-hover);
 }
 .ui-button-destructive {
   background: var(--destructive);
   color: var(--destructive-foreground);
 }
-.ui-button:active:not(:disabled) {
-  transform: none;
-  box-shadow: none;
+.ui-button[aria-pressed='true']:not(:disabled) {
+  background: var(--selection-soft);
+  border-color: var(--selection-border);
+  color: var(--selection-text);
 }
 .ui-button:disabled {
   cursor: not-allowed;
-  background: var(--muted);
+  background: var(--disabled-surface);
   border-color: transparent;
-  box-shadow: none;
   color: var(--muted-foreground);
 }
-.text-field input:hover:not(:disabled) {
-  border-color: var(--control-border);
-}
-.text-field input:focus-visible {
-  border-color: var(--selection);
+.ui-button-full {
+  width: 100%;
 }
 .selection-radio input:checked + .selection-mark {
   background: var(--card);
@@ -285,47 +282,78 @@
   min-height: 44px;
   align-items: center;
 }
-.choice-card {
+.choice-card,
+.ui-answer-option {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 62px;
-  padding: 14px 18px;
-  margin-bottom: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  min-height: 66px;
+  padding: 14px 20px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-field);
   background: var(--card);
   color: var(--foreground);
-  font-size: 15px;
+  font-size: 16px;
   transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out;
+    background-color var(--motion-fast) ease-out,
+    border-color var(--motion-fast) ease-out,
+    transform var(--motion-fast) var(--ease-out);
 }
-.choice-card:hover:not(:has(input:disabled)) {
-  border-color: var(--control-border);
+.choice-card {
+  margin-bottom: 12px;
+}
+.ui-answer-option {
+  position: relative;
+}
+.ui-answer-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ui-answer-marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
   background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  font-size: 12px;
 }
-.choice-card:has(input:checked) {
+:is(.choice-card, .ui-answer-option):hover:not(
+    :has(input:checked, input:disabled)
+  ) {
+  border-color: var(--control-border);
+  background: var(--surface-subtle);
+}
+:is(.choice-card, .ui-answer-option):active:not(:has(input:disabled)) {
+  transform: translateY(2px);
+}
+:is(.choice-card, .ui-answer-option):has(input:checked) {
   background: var(--selection-soft);
-  border-color: var(--selection);
-  color: var(--foreground);
+  border-color: var(--selection-border);
+  color: var(--selection-text);
 }
-.choice-card:has(input:checked):hover:not(:has(input:disabled)) {
-  background: var(--selection-hover);
-  border-color: var(--selection);
+.ui-answer-option:has(input:checked) .ui-answer-marker {
+  background: var(--selection-soft);
+  border-color: var(--selection-border);
+  color: inherit;
 }
 .choice-card:has(input:checked) .selection-mark {
   border-color: var(--selection);
   background: var(--selection);
 }
-.choice-card:has(input:focus-visible) {
-  outline: 2px solid var(--ring);
+:is(.choice-card, .ui-answer-option):has(input:focus-visible) {
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 .choice-card input:focus-visible + .selection-mark {
   outline: none;
 }
-.choice-card:has(input:disabled) {
+:is(.choice-card, .ui-answer-option):has(input:disabled) {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -346,8 +374,8 @@
   font-size: 13px;
 }
 .choice-card[data-feedback='correct']:has(input) {
-  color: var(--foreground);
-  border-color: var(--foreground);
+  color: var(--game-success-text);
+  border-color: var(--success);
   background: var(--success-soft);
 }
 .choice-card[data-feedback='incorrect']:has(input) {
@@ -367,6 +395,12 @@
 }
 .choice-card[data-feedback]:has(input:disabled) {
   opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-button-primary:active:not(:disabled, [aria-pressed]),
+  :is(.choice-card, .ui-answer-option):active:not(:has(input:disabled)) {
+    transform: none;
+  }
 }
 .choice-feedback {
   font-size: 12px;
@@ -428,6 +462,39 @@
 }
 .ui-icon-button:hover {
   background: var(--overlay);
+}
+.material-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+}
+.material-action:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.material-action[data-labeled='true'] {
+  padding-inline: 10px;
+  border-color: var(--border);
+}
+.material-action > svg {
+  flex: none;
+}
+.material-action:disabled {
+  cursor: default;
 }
 .network-alert {
   width: calc(100% - 2 * var(--page-gutter));

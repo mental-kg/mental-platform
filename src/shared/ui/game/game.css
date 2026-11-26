@@ -1,7 +1,7 @@
 /* ---------- Кнопки ---------- */
 .g-button {
-  --bg: var(--game-sky-dark);
-  --fg: #fff;
+  --bg: var(--primary);
+  --fg: var(--primary-foreground);
   --edge: #03506b;
   --border: transparent;
   position: relative;
@@ -141,7 +141,7 @@
     transform 80ms;
 }
 .g-choice:hover {
-  background: #f7fbfd;
+  background: var(--surface-subtle);
 }
 .g-choice:active {
   transform: translateY(2px);
@@ -183,7 +183,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  color: #fff;
+  color: var(--primary-foreground);
 }
 .g-choice.is-selected {
   border-color: var(--game-sky-border);
@@ -198,13 +198,13 @@
 .g-choice.is-correct {
   --result-border: color-mix(
     in srgb,
-    var(--game-success) 28%,
+    var(--game-success-text) 28%,
     var(--game-success-soft)
   );
   border-color: var(--result-border);
   background: var(--game-success-soft);
   box-shadow: 0 var(--game-edge) 0 var(--result-border);
-  color: var(--game-success);
+  color: var(--game-success-text);
 }
 .g-choice.is-correct .g-choice__mark {
   background: var(--game-success);
@@ -212,7 +212,7 @@
 .g-choice.is-wrong {
   --result-border: color-mix(
     in srgb,
-    var(--game-error) 28%,
+    var(--game-error-text) 28%,
     var(--game-error-soft)
   );
   border-color: var(--result-border);
@@ -279,20 +279,20 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
 }
 .is-correct .g-sheet__badge {
-  color: var(--game-success);
+  color: var(--game-success-text);
 }
 .is-wrong .g-sheet__badge {
-  color: var(--game-error);
+  color: var(--game-error-text);
 }
 .g-sheet__title {
   margin: 0 0 4px;
   font: 600 22px/1.2 var(--game-font);
 }
 .is-correct .g-sheet__title {
-  color: var(--game-success);
+  color: var(--game-success-text);
 }
 .is-wrong .g-sheet__title,
 .is-wrong .g-sheet__answer {

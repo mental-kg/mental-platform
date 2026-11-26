@@ -14,7 +14,7 @@ test('server deadline reconciliation fades through Miki and reveals loading fail
   await page
     .getByRole('textbox', { name: 'Номер телефона' })
     .fill('+996700123456');
-  await page.getByRole('textbox', { name: 'Номер школы' }).fill('12');
+  await page.getByRole('textbox', { name: 'Школа' }).fill('12');
   const region = page.getByRole('combobox', { name: 'Регион' });
   await region.press('ArrowDown');
   await expect(

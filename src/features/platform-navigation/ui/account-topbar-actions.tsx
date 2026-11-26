@@ -1,21 +1,41 @@
+import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Gift } from 'lucide-react';
+import { Clock3 } from 'lucide-react';
 import { subscriptionOptions, subscriptionTone } from '@/entities/subscription';
+import { pluralRu } from '@/shared/lib/plural-ru';
 import { Avatar } from '@/shared/ui';
-export function AccountTopbarActions({ profileName }: { profileName: string }) {
+export function AccountTopbarActions({
+  profileName,
+  streak,
+}: {
+  profileName: string;
+  streak?: ReactNode;
+}) {
   const { data } = useQuery(subscriptionOptions());
   const tone = data && subscriptionTone(data);
   const trialing = tone === 'trial' || tone === 'trial-ending';
+  const urgent = tone === 'trial-ending' || tone === 'expired';
+  const days = data?.daysLeft ?? 0;
   return (
     <div className="home-topbar-actions">
+      {streak}
       <Link
         className="home-upgrade"
         to="/premium"
-        data-urgent={tone === 'trial-ending' || tone === 'expired'}
+        data-urgent={urgent}
+        data-trial={trialing}
       >
-        {trialing && data ? (
-          'Пробный: ' + String(data.daysLeft) + ' дн.'
+        {trialing ? (
+          <>
+            <Clock3 size={16} aria-hidden="true" />
+            <span>
+              Пробный период:{' '}
+              <strong>
+                {days} {pluralRu(days, ['день', 'дня', 'дней'])}
+              </strong>
+            </span>
+          </>
         ) : tone === 'premium' ? (
           'Premium'
         ) : data ? (
@@ -26,10 +46,6 @@ export function AccountTopbarActions({ profileName }: { profileName: string }) {
         ) : (
           'Подписка'
         )}
-      </Link>
-      <Link className="home-topbar-trial" to="/probniki">
-        <Gift size={20} aria-hidden="true" />
-        <span>Пробный тест</span>
       </Link>
       <span className="platform-topbar__profile">
         <Avatar name={profileName} size={36} />

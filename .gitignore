@@ -7,7 +7,6 @@ test-results/
 test-results-presentation/
 coverage/
 .DS_Store
-.impeccable/
 .tanstack/tmp/
 
 # Локальная копия чужого репозитория (раньше попадала в git как сломанный submodule)

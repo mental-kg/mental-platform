@@ -15,8 +15,7 @@
   font-size: clamp(23px, 4vw, 30px);
   font-weight: 600;
 }
-.subscription-wall p,
-.subscription-card p {
+.subscription-wall p {
   color: var(--muted-foreground);
 }
 .subscription-actions,
@@ -48,22 +47,4 @@
   border: 0;
   border-radius: var(--radius-control);
   cursor: pointer;
-}
-.subscription-card {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-}
-.subscription-card > :is(p, h2) {
-  margin: 0;
-}
-.subscription-card .home-rail-heading {
-  width: 100%;
-}
-.subscription-card progress {
-  width: 100%;
-}
-.home-upgrade[data-urgent='true'] {
-  background: var(--attention-text);
-  color: var(--attention-foreground);
 }

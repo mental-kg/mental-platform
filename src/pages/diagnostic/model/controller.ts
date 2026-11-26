@@ -5,7 +5,8 @@ import {
   type DiagnosticAnswer,
   type DiagnosticSnapshot,
 } from '@/entities/diagnostic';
-import { ApiError } from '@/shared/api';
+import { ApiError, errorMessage } from '@/shared/api';
+import type { StreakChange } from '@/shared/lib/streak-change';
 import {
   journalRepository,
   reconcileJournal,
@@ -13,6 +14,7 @@ import {
 } from './journal';
 
 type Status = 'saved' | 'saving' | 'offline' | 'error';
+class DiagnosticOperationError extends Error {}
 type State = {
   journal: DiagnosticJournal;
   status: Status;
@@ -24,7 +26,9 @@ type Dependencies = {
   saveRemote: typeof diagnosticApi.saveAnswer;
   readRemote: typeof diagnosticApi.snapshot;
   finishRemote: typeof diagnosticApi.finish;
-  completeRemote: typeof diagnosticApi.completeSection;
+  completeRemote: (
+    ...args: Parameters<typeof diagnosticApi.completeSection>
+  ) => Promise<{ streak?: StreakChange | null | undefined }>;
   online: () => boolean;
 };
 const defaults: Dependencies = {
@@ -40,6 +44,7 @@ const defaults: Dependencies = {
 export function createDiagnosticController(
   initial: DiagnosticJournal,
   dependencies: Dependencies = defaults,
+  onStreak?: (change: StreakChange, serverNow: string) => void,
 ) {
   const store = createStore<State>(() => ({
     journal: initial,
@@ -230,11 +235,10 @@ export function createDiagnosticController(
       if (completing) return completing;
       store.setState({ busy: true, error: null });
       completing = (async () => {
-        await sync();
         await awaitDisk();
-        if (hasDiskFailed() || store.getState().journal.pending.length)
-          throw new Error(
-            'Сначала отправьте все ответы. Проверьте соединение и повторите сохранение.',
+        if (hasDiskFailed())
+          throw new DiagnosticOperationError(
+            'Не удалось сохранить ответы на устройстве. Повторите сохранение.',
           );
         const journal = store.getState().journal;
         const versions = Object.fromEntries(
@@ -252,30 +256,42 @@ export function createDiagnosticController(
         store.setState({ journal: { ...journal, operation } });
         await persist();
         if (hasDiskFailed())
-          throw new Error(
+          throw new DiagnosticOperationError(
             'Не удалось сохранить операцию. Повторите сохранение.',
           );
-        if (operation.sectionId) {
-          await dependencies.completeRemote(
-            initial.attemptId,
-            operation.sectionId,
-            operation.key,
-            operation.versions,
-            cancellation.signal,
+        await sync();
+        await awaitDisk();
+        if (hasDiskFailed() || store.getState().journal.pending.length)
+          throw new DiagnosticOperationError(
+            'Завершение ожидает подключения. Не закрывайте страницу: отправим ответы и завершим после восстановления связи.',
           );
-        } else {
-          await dependencies.finishRemote(
-            initial.attemptId,
-            operation.key,
-            operation.versions,
-            cancellation.signal,
-          );
-          closed = true;
-        }
+        const receipt = operation.sectionId
+          ? await dependencies.completeRemote(
+              initial.attemptId,
+              operation.sectionId,
+              operation.key,
+              operation.versions,
+              cancellation.signal,
+            )
+          : await dependencies.finishRemote(
+              initial.attemptId,
+              operation.key,
+              operation.versions,
+              cancellation.signal,
+            );
+        if (!operation.sectionId) closed = true;
         // Keep an ambiguous operation durable until a server snapshot confirms the transition.
         const snapshot = await refresh();
         if (snapshot && store.getState().journal.operation)
-          throw new Error('Переход ещё не подтверждён. Повторите действие.');
+          throw new DiagnosticOperationError(
+            'Переход ещё не подтверждён. Повторите действие.',
+          );
+        if (
+          snapshot?.status === 'completed' &&
+          receipt.streak &&
+          !hasDiskFailed()
+        )
+          onStreak?.(receipt.streak, snapshot.server_now);
       })()
         .catch(async (error: unknown) => {
           if (
@@ -296,7 +312,14 @@ export function createDiagnosticController(
             }));
             await persist();
           }
-          store.setState({ error: diagnosticError(error) });
+          store.setState({
+            error:
+              error instanceof DiagnosticOperationError
+                ? error.message
+                : error instanceof ApiError
+                  ? diagnosticError(error)
+                  : errorMessage(error),
+          });
           throw error;
         })
         .finally(() => {

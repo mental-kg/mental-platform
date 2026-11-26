@@ -65,15 +65,9 @@
 }
 .account-practice__start.ui-button {
   position: static;
-  padding: 10px 0 0;
-  min-height: 36px;
-  color: var(--selection-text);
-  font-weight: 600;
-  background: transparent;
-  gap: 10px;
-}
-.account-practice__start.ui-button:hover:not(:disabled) {
-  background: transparent;
+  padding: 8px 12px;
+  min-height: 44px;
+  margin: 4px 0 0 -12px;
 }
 .account-practice__start::after {
   content: '';
@@ -235,4 +229,33 @@
 
 .account-practice__passage p {
   margin-block: 12px;
+}
+.practice-question__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.practice-question__heading .question-text {
+  flex: 1;
+  margin-top: 5px;
+}
+.practice-question__tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+@media (max-width: 540px) {
+  .practice-question__heading {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .practice-question__tools {
+    align-self: flex-end;
+  }
+  .practice-question__heading .question-text {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
 }

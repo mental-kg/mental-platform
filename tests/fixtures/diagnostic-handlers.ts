@@ -249,7 +249,7 @@ export async function mockDiagnosticApi(context: BrowserContext) {
                         'Колонка А больше',
                         'Колонка Б больше',
                         'Величины равны',
-                        'Недостаточно данных',
+                        'Множество правильных ответов',
                       ][i]
                     : `Вариант ${option}`,
               })),

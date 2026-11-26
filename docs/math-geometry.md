@@ -104,7 +104,7 @@
 - `src/shared/lib/math.ts`, `math-visuals/index.ts`, `graph-expression.ts`.
 - `src/entities/practice/model/schema.ts`, `src/pages/platform-home/ui/account-practice.tsx`, `practice-explanation.tsx`; `src/pages/main-ort/ui/question-content.tsx`, `src/pages/diagnostic/ui/question-text.tsx`, `src/pages/course-learning/ui/course-learning-page.tsx`.
 - `tests/fixtures/geometry-practice-fixture.ts`.
-- `src/shared/ui/math-text.test.tsx`, `src/shared/lib/graph-expression.test.ts`, `math-visuals.test.ts`, `tests/e2e-account/platform.spec.ts`, `tests/e2e-plan/study-plan.spec.ts`, `tests/e2e/main-ort.spec.ts`, `tests/e2e/math-rendering.spec.ts`.
+- `src/shared/ui/math-text.test.tsx`, `src/shared/lib/graph-expression.test.ts`, `math-visuals.test.ts`, `tests/e2e-account/platform.spec.ts`, `tests/e2e-plan/learning-path.spec.ts`, `tests/e2e/main-ort.spec.ts`, `tests/e2e/math-rendering.spec.ts`.
 - `package.json`, `pnpm-lock.yaml`, `index.html`, `README.md`, `DESIGN.md`, `docs/api-contract.md`, этот документ.
 
 Для отдельного локального запуска новых mock-задач (без изменения `.env`):

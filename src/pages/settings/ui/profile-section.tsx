@@ -71,31 +71,33 @@ export function ProfileSection({ profile }: { profile: Session }) {
       <h2>Профиль</h2>
       <p>Имя, класс и предметы вашей подготовки.</p>
       <form className="settings-form" onSubmit={submit} noValidate>
-        <TextField
-          label="Имя"
-          maxLength={100}
-          value={name}
-          error={errors.name}
-          disabled={save.isPending}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
-        <Select
-          label="Класс"
-          value={grade}
-          disabled={save.isPending}
-          onChange={(event) => {
-            setGrade(event.target.value);
-          }}
-          options={[
-            { value: '', label: 'Выберите класс' },
-            ...Array.from({ length: 11 }, (_, index) => ({
-              value: String(index + 1),
-              label: String(index + 1),
-            })),
-          ]}
-        />
+        <div className="settings-profile-fields">
+          <TextField
+            label="Имя"
+            maxLength={100}
+            value={name}
+            error={errors.name}
+            disabled={save.isPending}
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+          />
+          <Select
+            label="Класс"
+            value={grade}
+            disabled={save.isPending}
+            onChange={(event) => {
+              setGrade(event.target.value);
+            }}
+            options={[
+              { value: '', label: 'Выберите класс' },
+              ...Array.from({ length: 11 }, (_, index) => ({
+                value: String(index + 1),
+                label: String(index + 1),
+              })),
+            ]}
+          />
+        </div>
         {errors.grade && (
           <p className="field-error" role="alert">
             {errors.grade}

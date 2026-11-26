@@ -118,19 +118,7 @@ export const archivedLesson: SavedItem = {
   parent_id: null,
   available: false,
 };
-export const selectedTask = {
-  id: 'next-math',
-  title: 'Доли на числовой прямой',
-  kind: 'exercise',
-  subject: 'math',
-  unitId: 'fractions',
-  due: '2026-11-27',
-  minutes: 5,
-  body: '',
-  questions: [],
-  status: 'new',
-  theory: [],
-};
+export const selectedUnitTitle = 'Доли на числовой прямой';
 
 const attempt = (answered: boolean) => ({
   id: rolloutAttemptId,
@@ -199,16 +187,14 @@ export async function rolloutBackend(
   let savedFailure: MockReply | undefined;
   const points = options.points ?? [];
   const responses: Record<string, unknown> = {
+    ...learningReads(
+      '2026-11-15',
+      options.hasTask ? selectedUnitTitle : undefined,
+    ),
     '/subscription': options.subscription ?? trial,
     '/tariffs': publishedTariffs,
     '/bank/sections': [{ section: 'math_compare', count: 12, subject: 'math' }],
     '/courses': { items: [] },
-    '/study-plan': {
-      today: '2026-11-15',
-      revision: 1,
-      units: [{ id: 'fractions', title: 'Доли', subject: 'math' }],
-      tasks: options.hasTask ? [selectedTask] : [],
-    },
     '/practice/sets': { sets: [] },
     ['/practice/attempts/' + rolloutAttemptId]: attempt(
       options.answered ?? false,
@@ -404,3 +390,4 @@ export function scoreAttempts(count: number): AccountAttempt[] {
     };
   });
 }
+import { learningReads } from './learning-path';

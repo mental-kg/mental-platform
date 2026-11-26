@@ -65,7 +65,7 @@ test('existing child can finish parent consent without a new questionnaire', asy
   await page.getByLabel('Код родителя').fill('123456');
   await page.getByLabel('Я ознакомился(-ась) с текстом согласия').check();
   await page.getByRole('button', { name: 'Подтвердить согласие' }).click();
-  await expect(page).toHaveURL('/homework');
+  await expect(page).toHaveURL('/path');
 });
 
 test('session failure offers retry without treating an existing student as new', async ({

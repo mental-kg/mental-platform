@@ -318,10 +318,6 @@ export function GoalTrend() {
           )}
         </>
       )}
-      <p className="goal-trend__note">
-        Баллы пробников показывают тренировочную оценку. Официальный результат
-        сообщает ОРТ.
-      </p>
     </section>
   );
 }

@@ -1,0 +1,16 @@
+@import '../../../shared/character-scenes/base.css';
+
+.character-scene > .cs-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.cs-scene__trigger {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}

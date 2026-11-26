@@ -17,8 +17,9 @@ test('account routes update the title during navigation', async ({ page }) => {
   await rolloutBackend(page);
   for (const [path, title] of [
     ['/', 'Главная · mental'],
-    ['/homework', 'Мой план · mental'],
-    ['/assignments', 'Курсы · mental'],
+    ['/homework', 'Мой путь · mental'],
+    ['/assignments', 'Библиотека · mental'],
+    ['/mistakes', 'Мои ошибки · mental'],
     ['/practice', 'Практика · mental'],
     ['/probniki', 'Пробные тесты · mental'],
     ['/progress', 'Мой прогресс · mental'],
@@ -48,10 +49,7 @@ test('private routes set noindex while the public ORT route stays indexable', as
       'noindex',
     );
   }
-  await page.goto('/login');
-  await page
-    .getByRole('link', { name: 'Попробовать экзамен без входа' })
-    .click();
+  await page.goto('/ort');
   await expect(page).toHaveURL('/ort');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });

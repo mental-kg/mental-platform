@@ -46,7 +46,7 @@ export function DiagnosticSelectionPage() {
           <Link
             to="/ort/exam/$attemptId"
             params={{ attemptId: active.data.id }}
-            className="diagnostic-link"
+            className="ui-button ui-button-ghost"
           >
             Продолжить пробник <ArrowRight size={18} />
           </Link>
@@ -96,7 +96,7 @@ export function DiagnosticSelectionPage() {
                 <Link
                   to="/ort"
                   search={{ variant }}
-                  className={`diagnostic-link ${variant === 'short' ? 'diagnostic-link--primary' : 'diagnostic-link--outline'}`}
+                  className={`ui-button ${variant === 'short' ? 'ui-button-primary' : 'ui-button-outline'}`}
                 >
                   Выбрать {variant === 'short' ? 'короткий' : 'полный'}{' '}
                   <ArrowRight size={18} aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { streakChangeSchema } from '@/shared/lib/streak-change';
 
 export const variantSchema = z.enum(['short', 'full']);
 export type DiagnosticVariant = z.infer<typeof variantSchema>;
@@ -28,7 +29,17 @@ export const profileSchema = z.object({
   phone: z.string().regex(/^\+996\d{9}$/, 'Введите номер +996 и 9 цифр.'),
   school_number: z
     .string()
-    .regex(/^\d{1,5}$/, 'Введите номер школы: от 1 до 5 цифр.'),
+    .transform((value) => value.replace(/^ +| +$/g, '').replace(/ {2,}/g, ' '))
+    .pipe(
+      z
+        .string()
+        .min(1, 'Введите номер или название школы.')
+        .max(120, 'Название школы должно быть не длиннее 120 символов.')
+        .regex(
+          /^[0-9A-Za-z\u0400-\u0481\u048A-\u04FF \-"«»'’“”„№.]+$/u,
+          'Используйте буквы, цифры, пробел, дефис, кавычки, № и точку.',
+        ),
+    ),
   region: z.enum(
     [
       'chuy',
@@ -51,6 +62,7 @@ export const snapshotSchema = z.object({
   revision: z.number().int(),
   server_now: z.iso.datetime({ offset: true }),
   current_section_id: z.string().nullable(),
+  streak: streakChangeSchema.nullish(),
   sections: z.array(
     z.object({
       id: z.string(),

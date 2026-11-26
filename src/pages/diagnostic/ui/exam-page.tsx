@@ -367,12 +367,26 @@ function Workspace({
               {
                 saved: 'Ответы сохранены',
                 saving: 'Сохраняем…',
-                offline: 'Ожидает подключения',
+                offline: 'Ответы на устройстве · ждём сеть',
                 error: 'Не сохранено',
               }[local.status]
             }
           </span>
         </div>
+        {local.status === 'offline' && !local.journal.operation && (
+          <Alert variant="warning" title="Связь прервалась" role="status">
+            Продолжайте отвечать в этом разделе. Ответы записаны на устройстве и
+            будут отправлены при подключении. Таймер продолжает идти; сервер
+            принимает ответы до конца раздела.
+            <Button
+              variant="outline"
+              loading={refreshing}
+              onClick={() => void refresh()}
+            >
+              Проверить соединение
+            </Button>
+          </Alert>
+        )}
         {(local.error ||
           (local.journal.operation && !local.busy && !transitionActive)) && (
           <Alert
@@ -558,9 +572,7 @@ function Workspace({
                     disabled={
                       nextQuestion
                         ? local.busy || navigating
-                        : disabled ||
-                          local.status !== 'saved' ||
-                          answered !== list.length
+                        : disabled || answered !== list.length
                     }
                     loading={!nextQuestion && local.busy}
                     onClick={() => {
@@ -597,10 +609,10 @@ function Workspace({
             <footer className="diagnostic-exam-actions">
               <p>Ответ можно изменить до закрытия раздела.</p>
               <ConfirmDialog
-                disabled={disabled || local.status !== 'saved'}
+                disabled={disabled}
                 trigger="Завершить пробник"
                 title="Завершить пробник?"
-                description="Неотвеченные вопросы будут пропущены. Продолжить эту попытку после завершения нельзя."
+                description="Неотвеченные вопросы будут пропущены. Если связь прервётся, завершение дождётся подключения. Продолжить эту попытку после завершения нельзя."
                 confirmLabel="Завершить и увидеть результат"
                 cancelLabel="Вернуться к вопросам"
                 onConfirm={() => void complete(false)}
@@ -628,9 +640,7 @@ export function DiagnosticExamPage({ attemptId }: { attemptId: string }) {
         <ErrorState
           error={engine.error}
           recovery={<Link to={catalogPath}>К пробникам</Link>}
-          onRetry={() => {
-            location.reload();
-          }}
+          onRetry={engine.retry}
         />
       ) : !engine.controller ? (
         <LoadingState text="Восстанавливаем ответы…" />

@@ -118,7 +118,7 @@ function GuestExamLayout() {
             </a>
           }
           <a
-            className="header-cta"
+            className="ui-button ui-button-outline header-cta"
             href="https://www.mental.kg/ru#pricing"
             target="_blank"
             rel="noopener noreferrer"

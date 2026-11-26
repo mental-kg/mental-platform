@@ -1,38 +1,6 @@
 import { expect, it } from 'vitest';
 import type { AccountAttempt } from '@/entities/diagnostic';
-import type { PlanTask, StudyPlan } from '@/entities/study-plan';
-import { nextPlanTask } from './next-plan-task';
 import { scoreDifference, scoreSeries } from './score-series';
-
-function task(id: string, due: string, status: PlanTask['status']): PlanTask {
-  return {
-    id,
-    due,
-    status,
-    title: id,
-    body: '',
-    subject: 'math',
-    unitId: 'unit',
-    kind: 'exercise',
-    minutes: 1,
-    questions: [],
-    theory: [],
-  };
-}
-
-it('selects the earliest unfinished task and leaves a completed plan without a next action', () => {
-  const completed = task('complete', '2026-11-13', 'proficient');
-  const next = task('next', '2026-11-15', 'familiar');
-  const later = task('later', '2026-11-18', 'new');
-  const plan: StudyPlan = {
-    today: next.due,
-    revision: 1,
-    units: [],
-    tasks: [later, next, completed],
-  };
-  expect(nextPlanTask(plan)).toBe(next);
-  expect(nextPlanTask({ ...plan, tasks: [completed] })).toBeUndefined();
-});
 
 function attempt(index: number): AccountAttempt {
   const date = '2026-11-' + String(index).padStart(2, '0') + 'T10:00:00Z';

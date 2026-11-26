@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { track } from '@/shared/lib/analytics';
 import { SaveButton } from '@/features/save-item';
 import { ReportItem } from '@/features/report-item';
+import {
+  StreakCelebration,
+  refreshStreak,
+  useStreakCelebration,
+} from '@/features/streak';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -48,6 +53,7 @@ import {
 import '@/shared/ui/learning-workspace.css';
 import './account-practice.css';
 import { PracticeDailyGoals } from './practice-daily-goals';
+import { UnitPractice } from './unit-practice';
 import { practiceArt } from './practice-art';
 import { PracticeExplanation } from './practice-explanation';
 import { usePracticeRepetition } from '../model/use-practice-repetition';
@@ -170,6 +176,7 @@ function PracticeSets() {
       )}
       <div className="practice-catalogue-layout">
         <div className="practice-catalogue-list">
+          <UnitPractice />
           <SetsGroup
             title="Основной ОРТ"
             sets={sets.data.sets.filter((set) => set.group === 'main')}
@@ -212,6 +219,7 @@ function PracticeSets() {
 function PracticeSession({ attemptId }: { attemptId: string }) {
   const navigate = useNavigate();
   const client = useQueryClient();
+  const celebration = useStreakCelebration();
   const busy = useRef(false);
   const attemptQuery = useQuery({
     ...practiceAttemptOptions(attemptId),
@@ -271,6 +279,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
     onSuccess: (result) => {
       track('practice_finish', { item_id: result.setId });
       sounds.play('complete');
+      refreshStreak(client);
       void client.invalidateQueries({
         queryKey: learningProgressOptions().queryKey,
       });
@@ -302,6 +311,9 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
     retry: false,
   });
   const back = () => void navigate({ to: '/practice', search: {} });
+  const continueAfterResult = () => {
+    celebration.continueAfterResult(finish.data?.streak, back);
+  };
   const attempt = attemptQuery.data;
   const hasReading =
     attempt?.subjectId === 'reading' && attempt.status === 'active';
@@ -480,7 +492,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
             aria-label="Выйти из тренировки"
             disabled={answer.isPending || finish.isPending}
             onClick={() => {
-              if (finished) back();
+              if (finished) continueAfterResult();
               else setDialog('exit');
             }}
           >
@@ -561,7 +573,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
               </div>
             </dl>
             <div className="lesson-result__actions">
-              <Button onClick={back}>
+              <Button onClick={continueAfterResult}>
                 К тренировкам <ArrowRight size={18} />
               </Button>
             </div>
@@ -588,7 +600,6 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                 className="lesson-question practice-question"
                 key={question.id}
               >
-                <SaveButton kind="bank_item" id={question.id} />
                 {passage && (
                   <details className="account-practice__passage" open>
                     <summary>{passage.title}</summary>
@@ -609,14 +620,20 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                     {passage.attribution && <p>{passage.attribution}</p>}
                   </details>
                 )}
-                <h1
-                  className="question-text"
-                  ref={heading}
-                  tabIndex={-1}
-                  aria-label={question.stem || question.prompt}
-                >
-                  <MathText text={question.stem || question.prompt} />
-                </h1>
+                <div className="practice-question__heading">
+                  <h1
+                    className="question-text"
+                    ref={heading}
+                    tabIndex={-1}
+                    aria-label={question.stem || question.prompt}
+                  >
+                    <MathText text={question.stem || question.prompt} />
+                  </h1>
+                  <div className="practice-question__tools">
+                    <SaveButton kind="bank_item" id={question.id} />
+                    <ReportItem itemId={question.id} />
+                  </div>
+                </div>
                 <QuestionVisuals
                   figure={question.figure}
                   graph={question.graph}
@@ -701,6 +718,12 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
           )
         )}
       </main>
+      {celebration.active && (
+        <StreakCelebration
+          change={celebration.active}
+          onContinue={celebration.acknowledge}
+        />
+      )}
       {!finished && question && (
         <footer
           className={`lesson-footer ${review && !repeatIntro ? (review.correct ? 'lesson-footer--correct' : 'lesson-footer--incorrect') : ''}`}
@@ -741,7 +764,6 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
               )}
             </div>
             <div className="lesson-footer__actions">
-              {review && !repeatIntro && <ReportItem itemId={question.id} />}
               {review && !repeatIntro && (
                 <Button
                   variant="ghost"

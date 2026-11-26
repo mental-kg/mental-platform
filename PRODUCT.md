@@ -1,7 +1,5 @@
 # mental
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 Web for students preparing for ОРТ in Kyrgyzstan, including users on inexpensive Android phones. React, TypeScript, Vite, TanStack Router and Query, Zustand for the local exam journal, and Radix primitives.

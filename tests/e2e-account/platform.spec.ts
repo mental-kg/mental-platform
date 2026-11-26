@@ -6,50 +6,32 @@ import { expect, test, type Page } from '@playwright/test';
 import metadata from '../fixtures/diagnostic-metadata.json' with { type: 'json' };
 import type { PracticeAttempt } from '../../src/pages/platform-home/model/practice/schema';
 import { preferences, trial } from '../fixtures/account-rollout';
+import { learningReads } from '../fixtures/learning-path';
 const firstId = '5c030a38-bb76-4e2d-827a-a6d4b79789de';
 const secondId = '6c030a38-bb76-4e2d-827a-a6d4b79789de';
 const now = '2026-11-10T12:00:00Z';
-test('Miki greets once per session, sleeps and wakes on the home screen', async ({
+test('home greeting displays the first name without an illustration', async ({
   page,
 }) => {
   await backend(page);
   await page.goto('/');
-  const mascot = page.locator('.home-greeting .miki');
-  await expect(mascot).toHaveAttribute('data-state', 'hello');
-  await expect(mascot).toHaveAttribute('data-state', 'idle');
-  await page.reload();
-  await expect(mascot).toHaveAttribute('data-state', 'idle');
-  await page.clock.install();
-  await page.keyboard.press('Tab');
-  await page.clock.fastForward(60_001);
-  await expect(mascot).toHaveAttribute('data-state', 'sleep');
-  await page.keyboard.press('Tab');
-  await expect(mascot).toHaveAttribute('data-state', 'idle');
+  const greeting = page.locator('.home-greeting');
+  await expect(greeting.getByRole('heading')).toHaveText(
+    'Продолжим учиться, Алия',
+  );
+  await expect(greeting.locator('.miki')).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Пробный период: 5 дней' }),
+  ).toBeVisible();
 });
 
 test('all daily goals celebrate only once per server day', async ({ page }) => {
   await backend(page);
-  await page.route('**/auth-api/study-plan', (route) =>
+  await page.route('**/auth-api/learn/plan/today', (route) =>
     route.fulfill({
-      json: {
-        revision: 1,
-        today: '2026-11-11',
-        units: [],
-        tasks: [
-          {
-            id: 'daily-complete',
-            title: 'Задание дня',
-            unitId: 'math',
-            subject: 'math',
-            kind: 'quiz',
-            minutes: 5,
-            due: '2026-11-11',
-            status: 'mastered',
-            body: '',
-            questions: [],
-          },
-        ],
-      },
+      json: learningReads('2026-11-11', undefined, { planDone: true })[
+        '/learn/plan/today'
+      ],
     }),
   );
   await page.goto('/practice');
@@ -105,6 +87,7 @@ async function backend(page: Page) {
   let practiceAttempt: PracticeAttempt | null = null;
   let settings = { ...preferences };
   const requests: { path: string; guest: string | undefined }[] = [];
+  const learn = learningReads('2026-11-11');
   await page.route('**/auth-api/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -159,6 +142,13 @@ async function backend(page: Page) {
       await route.fulfill({ json: trial });
       return;
     }
+    if (path === '/me/streak') {
+      await route.fulfill({
+        status: 404,
+        json: { error: { code: 'not_found' } },
+      });
+      return;
+    }
     if (path === '/me/settings') {
       if (req.method() === 'PATCH')
         settings = {
@@ -196,10 +186,8 @@ async function backend(page: Page) {
       await route.fulfill({ json: { attempt: activeAttempt } });
       return;
     }
-    if (path === '/study-plan' && req.method() === 'GET') {
-      await route.fulfill({
-        json: { revision: 0, today: '2026-11-11', units: [], tasks: [] },
-      });
+    if (Object.hasOwn(learn, path) && req.method() === 'GET') {
+      await route.fulfill({ json: learn[path] });
       return;
     }
     if (path === '/learning/goals') {
@@ -551,9 +539,9 @@ test('account uses server identity and history, with a shared responsive layout'
     page.getByText('125 баллов · тренировочная оценка'),
   ).toBeVisible();
   for (const path of [
-    '/homework',
+    '/path',
     '/practice',
-    '/assignments',
+    '/library',
     '/progress',
     '/probniki',
   ]) {
@@ -565,12 +553,14 @@ test('account uses server identity and history, with a shared responsive layout'
         )
         .first(),
     ).toBeVisible();
-    if (path === '/homework') {
+    if (path === '/path') {
       await expect(
-        page.getByRole('heading', { name: 'Мой план', exact: true }),
+        page.getByRole('heading', { name: 'Мой путь', exact: true }),
       ).toBeVisible();
       expect(
-        api.requests.some((request) => request.path === '/study-plan'),
+        api.requests.some(
+          (request) => request.path === '/learn/subjects/math/path',
+        ),
       ).toBe(true);
     }
     await expect(
@@ -583,11 +573,13 @@ test('account uses server identity and history, with a shared responsive layout'
         .locator('#platform-main > :first-child')
         .boundingBox();
       expect(body?.x).toBe(257);
-      expect(
-        await page
-          .locator('#platform-main > :first-child')
-          .evaluate((el) => getComputedStyle(el).paddingLeft),
-      ).toBe('30px');
+      if (path !== '/path' && path !== '/library') {
+        expect(
+          await page
+            .locator('#platform-main > :first-child')
+            .evaluate((el) => getComputedStyle(el).paddingLeft),
+        ).toBe('30px');
+      }
     }
     expect(
       await page.evaluate(
@@ -606,7 +598,7 @@ test('account uses server identity and history, with a shared responsive layout'
   expect(api.requests.every((r) => !r.guest)).toBe(true);
 });
 
-test('history paginates and bank search opens topics', async ({ page }) => {
+test('history paginates and search opens a unit summary', async ({ page }) => {
   await backend(page);
   await page.goto('/progress');
   await expect(
@@ -622,13 +614,9 @@ test('history paginates and bank search opens topics', async ({ page }) => {
   await page
     .getByRole('textbox', { name: 'Поиск по темам и заданиям' })
     .fill('Математика');
-  await page
-    .getByRole('link', { name: /Математика · сравнение величин/ })
-    .click();
+  await page.getByRole('link', { name: /Свойства чисел/ }).click();
   await expect(
-    page
-      .locator('.courses-topics')
-      .getByText('Сравнение величин', { exact: true }),
+    page.getByRole('heading', { name: 'Свойства чисел', exact: true }),
   ).toBeVisible();
 });
 
@@ -712,15 +700,38 @@ test('history failure is not replaced by demo data; expired session closes platf
   expect(api.legacy).toEqual([]);
 });
 
-test('home offers a trial when the plan is empty, expands section illustrations and fits a narrow screen', async ({
+test('home shows the current unit and the calendar fits a narrow screen', async ({
   page,
 }) => {
   const api = await backend(page);
   api.setEmptyHistory();
+  await page.route('**/auth-api/me/streak', (route) =>
+    route.fulfill({
+      json: {
+        current: 1,
+        best: 2,
+        doneToday: true,
+        week: ['05', '06', '07', '08', '09', '10', '11'].map((day) => ({
+          date: '2026-11-' + day,
+          done: day === '08' || day === '09' || day === '11',
+        })),
+      },
+    }),
+  );
+  await page.route('**/auth-api/me/streak/calendar?month=*', (route) => {
+    const month = new URL(route.request().url()).searchParams.get('month');
+    const activeDates =
+      month === '2026-11' ? ['2026-11-08', '2026-11-09', '2026-11-11'] : [];
+    return route.fulfill({
+      json: { month, activeDates, activeDaysCount: activeDates.length },
+    });
+  });
   await page.goto('/');
   await expect(
-    page.locator('.home-next').getByRole('link', { name: 'Выбрать пробник' }),
-  ).toHaveAttribute('href', '/probniki');
+    page
+      .locator('.home-learning-path')
+      .getByRole('button', { name: 'Продолжить' }),
+  ).toBeEnabled();
   await expect(
     page.getByRole('heading', { name: 'Пробники ОРТ', exact: true }),
   ).toHaveCount(0);
@@ -729,7 +740,7 @@ test('home offers a trial when the plan is empty, expands section illustrations 
   await expect(page.locator('.home-direction')).toHaveCount(5);
   await expect(
     page.getByRole('link', { name: 'Посмотреть темы', exact: true }),
-  ).toHaveAttribute('href', '/assignments?section=math_compare');
+  ).toHaveAttribute('href', '/library');
   await expect(
     page.getByText('Ваш следующий шаг к уверенному ОРТ'),
   ).toHaveCount(0);
@@ -737,15 +748,20 @@ test('home offers a trial when the plan is empty, expands section illustrations 
     page.getByRole('heading', { name: 'Ваш следующий шаг', exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('heading', { name: 'Серия занятий', exact: true }),
-  ).toBeVisible();
-  await expect(page.locator('.account-streak__week li')).toHaveCount(7);
-  await expect(page.locator('.account-streak')).toContainText('1 дн. подряд');
-  await page.getByLabel('О серии занятий', { exact: true }).click();
+    page.getByRole('region', { name: 'Серия и очки' }),
+  ).toContainText('6 дней');
+  const chip = page.getByRole('button', { name: 'Серия занятий: 1 день' });
+  await chip.click();
+  const streakDetails = page.getByRole('dialog', { name: 'Серия занятий' });
+  await expect(streakDetails).toContainText('Лучшая серия');
+  await expect(streakDetails.locator('[data-done="true"]')).toHaveCount(3);
+  await streakDetails.getByRole('button', { name: 'Предыдущий месяц' }).click();
   await expect(
-    page.getByText('Серия показывает, сколько дней подряд вы занимались.'),
+    streakDetails.getByRole('heading', { name: /октябрь/i }),
   ).toBeVisible();
-  await page.getByLabel('О серии занятий', { exact: true }).click();
+  await expect(streakDetails.locator('[data-done="true"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(chip).toBeFocused();
   await expect(page.getByText('Первый пробник ещё впереди')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 720 });
   expect(
@@ -808,250 +824,42 @@ test('home resumes only the active account attempt without guest fallback or cre
   expect(api.requests.every((request) => !request.guest)).toBe(true);
 });
 
-test('home metadata error keeps a catalogue link without invented exam counts', async ({
+test('home metadata error keeps the exam resume action without invented counts', async ({
   page,
 }) => {
   const api = await backend(page);
+  api.setActiveAttempt({
+    id: firstId,
+    variant: 'full',
+    status: 'in_progress',
+    revision: 1,
+    server_now: now,
+    current_section_id: 'math_compare',
+    sections: [
+      {
+        id: 'math_compare',
+        status: 'in_progress',
+        deadline_at: null,
+        answered_count: 6,
+        can_complete_early: false,
+      },
+    ],
+    answers: {},
+  });
   api.setMetadataUnavailable(true);
   await page.goto('/');
-  const nextAction = page.locator('.home-next');
-  await expect(
-    nextAction.getByRole('link', { name: 'Выбрать пробник', exact: true }),
-  ).toHaveAttribute('href', '/probniki');
-  await expect(nextAction.locator('.home-exam-facts')).toHaveCount(0);
+  const resume = page.getByRole('link', {
+    name: 'Продолжить пробник',
+    exact: true,
+  });
+  const progress = page.getByRole('progressbar', {
+    name: 'Доля вопросов с ответами',
+  });
+  await expect(resume).toHaveAttribute('href', `/ort/exam/${firstId}`);
+  await expect(progress).toHaveCount(0);
   api.setMetadataUnavailable(false);
   await page.reload();
-  await expect(
-    nextAction.getByRole('link', {
-      name: 'Выбрать пробник',
-      exact: true,
-    }),
-  ).toBeVisible();
-});
-
-test('course catalogue filters, sorts and opens server topics with back navigation', async ({
-  page,
-}) => {
-  await backend(page);
-  await page.goto('/assignments');
-  await expect(
-    page.getByRole('heading', { name: 'Курсы', exact: true }),
-  ).toBeVisible();
-  await expect(page.locator('.courses-card')).toHaveCount(5);
-  await page
-    .getByRole('group', { name: 'Направления подготовки' })
-    .getByRole('button', { name: 'Математика', exact: true })
-    .click();
-  await expect(page.locator('.courses-card')).toHaveCount(2);
-  await page.getByRole('combobox', { name: 'Сортировка направлений' }).click();
-  await page.getByRole('option', { name: 'Больше заданий' }).click();
-  await expect(page.locator('.courses-card h2').first()).toHaveText(
-    'Сравнение величин',
-  );
-  await expect(
-    page.getByRole('button', { name: 'Фильтры', exact: true }),
-  ).toHaveCount(0);
-  await expect(page.locator('.courses-footnote')).toHaveCount(0);
-  await page
-    .getByRole('link', { name: 'Открыть направление: Сравнение величин' })
-    .click();
-  await expect(page).toHaveURL(/section=math_compare/);
-  await expect(
-    page.getByRole('heading', { name: 'Темы раздела' }),
-  ).toBeVisible();
-  await expect(page.locator('.courses-topics li')).toContainText(
-    'Сравнение величин',
-  );
-  await expect(page.locator('.courses-topics li')).toContainText('12 заданий');
-  await page.goBack();
-  await expect(page.locator('.courses-card')).toHaveCount(2);
-  await page
-    .getByRole('group', { name: 'Направления подготовки' })
-    .getByRole('button', { name: 'Русский язык', exact: true })
-    .click();
-  await expect(page.locator('.courses-card')).toHaveCount(2);
-  await page
-    .getByRole('group', { name: 'Направления подготовки' })
-    .getByRole('button', { name: 'Все', exact: true })
-    .click();
-  await page.setViewportSize({ width: 320, height: 720 });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-  await expect(page.locator('.courses-card')).toHaveCount(5);
-});
-
-test('empty bank keeps editorial directions honest and topic errors can recover', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  const api = await backend(page);
-  api.setBankSections([]);
-  await page.goto('/assignments');
-  await expect(page.locator('.courses-card')).toHaveCount(5);
-  await expect(
-    page.locator('.courses-card').getByText('Темы готовятся', { exact: true }),
-  ).toHaveCount(5);
-  await page
-    .getByRole('link', { name: 'Открыть направление: Практическая грамматика' })
-    .click();
-  await expect(
-    page.getByRole('heading', { name: 'Темы пока не опубликованы' }),
-  ).toBeVisible();
-  api.setTopicsFail(true);
-  await page.goto('/assignments?section=math_compare');
-  await expect(
-    page.locator('.courses-topics').getByRole('alert'),
-  ).toBeVisible();
-  api.setTopicsFail(false);
-  await page
-    .locator('.courses-topics')
-    .getByRole('button', { name: 'Повторить' })
-    .click();
-  await expect(page.locator('.courses-topics li')).toContainText('12 заданий');
-  await page.goto('/assignments?section=missing');
-  await expect(
-    page.getByRole('heading', { name: 'Раздел не найден' }),
-  ).toBeVisible();
-  expect(api.legacy).toEqual([]);
-});
-
-test('catalogue API failure never becomes zero and unknown published sections remain visible', async ({
-  page,
-}) => {
-  const api = await backend(page);
-  api.setBankFail(true);
-  await page.goto('/assignments');
-  await expect(
-    page.getByRole('heading', { name: 'Не удалось проверить доступность тем' }),
-  ).toBeVisible({ timeout: 10_000 });
-  await expect(
-    page.locator('.courses-card').getByText('Темы готовятся'),
-  ).toHaveCount(0);
-  await expect(
-    page.locator('.courses-card').getByText('Статус тем недоступен'),
-  ).toHaveCount(5);
-  api.setBankFail(false);
-  api.setBankSections([
-    { section: 'math_compare', subject: 'math', count: 12 },
-    { section: 'math_subject', subject: 'math', count: 1319 },
-    { section: 'physics', subject: 'physics', count: 3258 },
-    { section: 'chemistry', subject: 'chemistry', count: 1624 },
-    { section: 'biology', subject: 'biology', count: 762 },
-    { section: 'new_section', subject: 'new', count: 5 },
-  ]);
-  await page.getByRole('button', { name: 'Повторить' }).click();
-  await expect(page.locator('.courses-card')).toHaveCount(10);
-  await page
-    .getByRole('group', { name: 'Направления подготовки' })
-    .getByRole('button', { name: 'Естественные науки' })
-    .click();
-  await expect(page.locator('.courses-card')).toHaveCount(3);
-  await expect(page.locator('.courses-card')).toContainText([
-    'Физика',
-    'Химия',
-    'Биология',
-  ]);
-  await page.getByRole('link', { name: 'Открыть направление: Физика' }).click();
-  await expect(page.locator('.courses-topics li')).toContainText('Механика');
-  await expect(
-    page.getByRole('link', { name: 'Перейти к пробникам' }),
-  ).toHaveCount(0);
-  await page.goBack();
-  await page
-    .getByRole('group', { name: 'Направления подготовки' })
-    .getByRole('button', { name: 'Математика' })
-    .click();
-  await expect(page.locator('.courses-card')).toHaveCount(3);
-  await expect(
-    page.getByRole('link', {
-      name: 'Открыть направление: Предметная математика',
-    }),
-  ).toBeVisible();
-  await page
-    .getByRole('group', { name: 'Направления подготовки' })
-    .getByRole('button', { name: 'Другие', exact: true })
-    .click();
-  await expect(page.locator('.courses-card')).toHaveCount(1);
-  await expect(page.locator('.courses-card')).toContainText('5 заданий');
-});
-
-test('course detail expands its overview, shares the canonical link and keeps learning progress unknown', async ({
-  page,
-  context,
-}) => {
-  await backend(page);
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/assignments?section=math_compare');
-  await expect(
-    page.getByRole('heading', {
-      name: 'Сравнение величин',
-      level: 1,
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.locator('.course-detail__meta')).toContainText('1 тема');
-  await expect(page.locator('.course-detail__meta')).toContainText(
-    '12 заданий',
-  );
-  const more = page.getByRole('button', { name: 'Читать дальше', exact: true });
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#course-about-more')).toBeHidden();
-  await more.click();
-  await expect(page.locator('#course-about-more')).toBeVisible();
-  await page.getByRole('button', { name: 'Свернуть', exact: true }).click();
-  await expect(page.locator('#course-about-more')).toBeHidden();
-  await page
-    .getByRole('button', { name: 'Скопировать ссылку на курс' })
-    .click();
-  await expect(
-    page.getByText('Ссылка скопирована', { exact: true }),
-  ).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    new URL('/assignments?section=math_compare', page.url()).href,
-  );
-  await expect(page.locator('.course-detail__learning-status')).toContainText(
-    'Пока недоступен',
-  );
-  await expect(page.getByRole('progressbar')).toHaveCount(0);
-  await expect(
-    page
-      .locator('.course-detail__rail')
-      .getByRole('link', { name: 'Перейти к пробникам' }),
-  ).toHaveAttribute('href', '/probniki');
-  await expect(
-    page.getByRole('link', { name: 'Открыть мой прогресс' }),
-  ).toHaveAttribute('href', '/progress');
-  await page.setViewportSize({ width: 320, height: 720 });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-});
-
-test('course link copy failure never claims success', async ({ page }) => {
-  await backend(page);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText: () => Promise.reject(new Error('denied')) },
-    });
-  });
-  await page.goto('/assignments?section=math_choice');
-  await page
-    .getByRole('button', { name: 'Скопировать ссылку на курс' })
-    .click();
-  await expect(
-    page.getByText(
-      'Не удалось скопировать ссылку. Скопируйте адрес из строки браузера.',
-    ),
-  ).toBeVisible();
-  await expect(
-    page.getByText('Ссылка скопирована', { exact: true }),
-  ).toHaveCount(0);
+  await expect(progress).toHaveAttribute('value', '4');
 });
 
 test('practice keeps feedback on the answered question and supports retry, exit and resume', async ({
@@ -1196,23 +1004,23 @@ test('practice catalogue has illustrated cards and fits narrow screens', async (
   page,
 }, testInfo) => {
   await backend(page);
-  await page.route('**/auth-api/study-plan', (route) =>
+  await page.route('**/auth-api/learn/plan/today', (route) =>
     route.fulfill({
       json: {
-        revision: 1,
-        today: '2026-11-11',
-        units: [],
-        tasks: ['theory', 'exercise', 'quiz'].map((kind, index) => ({
-          id: `daily-${String(index)}`,
-          title: 'Задание дня',
-          unitId: 'math',
-          subject: 'math',
-          kind,
+        day: '2026-11-11',
+        dailyMinutes: 30,
+        plannedMinutes: 15,
+        outlook: null,
+        items: ['theory', 'practice', 'mini_test'].map((step, index) => ({
+          key: step,
+          kind: 'unit_step',
+          status: index < 2 ? 'done' : 'pending',
+          reason: 'Шаг программы',
           minutes: 5,
-          due: '2026-11-11',
-          status: index < 2 ? 'mastered' : 'new',
-          body: '',
-          questions: [],
+          subjectSlug: 'math',
+          unitSlug: 'math-u01',
+          sectionSlug: 'math-s1',
+          step,
         })),
       },
     }),
@@ -1259,7 +1067,7 @@ test('practice catalogue has illustrated cards and fits narrow screens', async (
   ).toHaveAttribute('aria-valuenow', '1');
   await expect(
     page.getByRole('link', { name: 'Все', exact: true }),
-  ).toHaveAttribute('href', '/homework?view=list&mission=daily');
+  ).toHaveAttribute('href', '/path');
   await page.locator('.account-practice__set').last().scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
@@ -1575,11 +1383,28 @@ test('practice numbers use interface type and long formulas scroll inside 360px'
   expect(
     await formula.evaluate((node) => node.scrollWidth > node.clientWidth),
   ).toBe(true);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  const overflow = await page.evaluate(() => {
+    const width = document.documentElement.scrollWidth;
+    const children =
+      width <= innerWidth
+        ? []
+        : Array.from(document.querySelectorAll('body *'))
+            .filter(
+              (node) =>
+                node.getBoundingClientRect().right > innerWidth + 1 &&
+                !node.closest('.math-block'),
+            )
+            .slice(0, 12)
+            .map((node) => [
+              node.tagName,
+              node.getAttribute('class'),
+              Math.round(node.getBoundingClientRect().right),
+            ]);
+    return { width, viewport: innerWidth, children };
+  });
+  expect(overflow.width, JSON.stringify(overflow.children)).toBeLessThanOrEqual(
+    overflow.viewport,
+  );
   await page.getByRole('radio', { name: 'Б. 61', exact: true }).check();
   await page.getByRole('button', { name: 'Проверить ответ' }).click();
   await expect(page.locator('.lesson-footer .num').last()).toHaveText('130');
