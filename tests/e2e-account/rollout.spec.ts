@@ -10,7 +10,7 @@ import {
   rolloutBackend,
   rolloutNow,
   scoreAttempts,
-  selectedTask,
+  selectedUnitTitle,
   trial,
 } from '../fixtures/account-rollout';
 
@@ -66,15 +66,14 @@ test('trial reminder can be dismissed for the server day and does not enter prac
     exact: true,
   });
   await expect(banner).toContainText('через 1 день');
-  await expect(page.locator('.home-upgrade').first()).toHaveAttribute(
-    'data-urgent',
-    'true',
-  );
+  const upgrade = page.locator('.home-upgrade').first();
+  await expect(upgrade).toHaveAttribute('data-urgent', 'true');
+  await expect(upgrade).toHaveText('Пробный период: 1 день');
   await page.getByRole('button', { name: 'Закрыть напоминание' }).click();
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Пробный период', exact: true }),
-  ).toBeVisible();
+    page.getByRole('region', { name: 'Не теряй темп перед ОРТ' }),
+  ).toContainText('Остался 1 день');
   await expect(banner).toHaveCount(0);
 });
 
@@ -90,10 +89,10 @@ test('home keeps its next action when the subscription endpoint returns 500', as
     timeout: 10_000,
   });
   const next = page.locator('.home-next');
-  await expect(next.getByText(selectedTask.title)).toBeVisible();
-  await next.getByRole('link', { name: 'Продолжить', exact: true }).click();
-  await expect(page).toHaveURL(/\/homework\?item=next-math/);
-  await expect(page.getByText(selectedTask.title).first()).toBeVisible();
+  await expect(next.getByText(selectedUnitTitle)).toBeVisible();
+  await expect(
+    next.getByRole('button', { name: 'Продолжить', exact: true }),
+  ).toBeEnabled();
 });
 
 test('enforced expired subscription closes homework and leaves exams and settings accessible', async ({
@@ -119,7 +118,7 @@ test('a learning 403 shows the wall even before the server status refresh', asyn
   page,
 }) => {
   await rolloutBackend(page, { subscription: expired });
-  await page.route('**/auth-api/study-plan', (route) =>
+  await page.route('**/auth-api/learn/subjects/math/path', (route) =>
     route.fulfill({
       status: 403,
       json: { error: { code: 'subscription_required' } },
@@ -235,7 +234,7 @@ test('Premium renders the empty tariff list', async ({ page }) => {
 });
 
 for (const [state, options, cta, href] of [
-  ['with a goal', { target: 180 }, 'Начать занятия по плану', '/homework'],
+  ['with a goal', { target: 180 }, 'Начать занятия по плану', '/path'],
   ['without a goal', {}, 'Указать цель', '/progress#learning-goals'],
   ['expired', { subscription: expired }, 'Открыть план с Premium', '/premium'],
   [
@@ -261,7 +260,7 @@ for (const [state, options, cta, href] of [
       expect(JSON.stringify(api.events)).toContain('"value":128');
     }
     await expect(
-      page.getByRole('button', { name: 'Ошибка в задании?' }),
+      page.getByRole('button', { name: 'Сообщить об ошибке' }),
     ).toHaveCount(0);
     if (state === 'with a goal') {
       await page.route(
@@ -297,7 +296,7 @@ for (const [state, options, cta, href] of [
         page.getByRole('button', { name: 'Сохранить задание' }),
       ).toBeVisible();
       await expect(
-        page.getByRole('button', { name: 'Ошибка в задании?' }),
+        page.getByRole('button', { name: 'Сообщить об ошибке' }),
       ).toBeVisible();
     }
   });
@@ -416,7 +415,7 @@ test('saved practice appears in filtered bookmarks and can be removed', async ({
   await page.getByRole('button', { name: 'Задания', exact: true }).click();
   await expect(
     page.getByRole('link', { name: 'Доли и проценты' }),
-  ).toHaveAttribute('href', '/assignments?section=math_compare');
+  ).toHaveAttribute('href', '/library/math');
   await page.getByRole('button', { name: 'Убрать из сохранённых' }).click();
   await expect(page.getByText('1 из 500')).toBeVisible();
   await expect(page.getByText('Здесь пока пусто')).toBeVisible();
@@ -438,7 +437,7 @@ test('saved practice rolls back after a server error and explains the limit', as
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   await page.goto('/saved');
   await expect(
-    page.getByRole('heading', { name: 'Здесь будут трудные задания' }),
+    page.getByRole('heading', { name: 'Пока ничего не сохранено' }),
   ).toBeVisible();
 });
 
@@ -528,6 +527,7 @@ test('settings confirms an accepted deletion only after the typed confirmation',
   });
   await expect(confirm).toBeDisabled();
   await page.getByLabel('Введите слово «удалить»').fill('удалить');
+  await expect(confirm).toHaveCSS('color', 'rgb(255, 255, 255)');
   await confirm.click();
   await expect(page.getByText('Запрос на удаление принят')).toBeVisible();
 });
@@ -563,8 +563,8 @@ test('report retries with its draft and shows the accepted report in settings', 
     });
   });
   await page.goto(practicePath);
-  await page.getByRole('button', { name: 'Ошибка в задании?' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Ошибка в задании?' });
+  await page.getByRole('button', { name: 'Сообщить об ошибке' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Сообщить об ошибке' });
   await dialog
     .getByRole('radio', { name: 'Опечатка или ошибка в тексте' })
     .check();
@@ -580,6 +580,7 @@ test('report retries with its draft and shows the accepted report in settings', 
   await expect(details).toHaveValue(comment);
   await dialog.getByRole('button', { name: 'Повторить' }).click();
   await expect(dialog.getByText(/Проверим задание/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Готово' }).click();
   expect(report).toEqual({
     item_ref: practiceQuestionId,
     text: 'Опечатка или ошибка в тексте. ' + comment,

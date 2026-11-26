@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { CircleCheck } from 'lucide-react';
-import { isComplete, studyPlanOptions } from '@/entities/study-plan';
+import {
+  learnTodayOptions,
+  type LearnPlanItem,
+} from '@/entities/learning-path';
 import { learningProgressOptions } from '@/entities/learning';
 import planIcon from './assets/practice/bolt.svg';
 import timeIcon from './assets/practice/timer.svg';
@@ -41,10 +44,10 @@ function DailyGoal({
                 transform: `scaleX(${String(total > 0 ? current / total : 0)})`,
               }}
             />
-            <span className="practice-daily__count">
-              {current} / {total}
-            </span>
           </div>
+          <span className="practice-daily__count" aria-hidden="true">
+            {current} / {total}
+          </span>
           {current === total && (
             <CircleCheck
               size={22}
@@ -58,24 +61,27 @@ function DailyGoal({
   );
 }
 
+const isComplete = (item: LearnPlanItem) => item.status === 'done';
+
 export function PracticeDailyGoals() {
-  const plan = useQuery(studyPlanOptions());
+  const plan = useQuery(learnTodayOptions());
   const progress = useQuery(learningProgressOptions());
-  const todayTasks =
-    plan.data?.tasks.filter((task) => task.due === plan.data.today) ?? [];
-  const practiceTasks = todayTasks.filter((task) => task.kind !== 'theory');
+  const todayTasks = plan.data?.items ?? [];
+  const practiceTasks = todayTasks.filter(
+    (task) => task.step !== 'theory' && task.step !== 'rework_theory',
+  );
   const allComplete = Boolean(
     plan.data &&
     progress.data &&
     !plan.isError &&
     !progress.isError &&
-    plan.data.today === progress.data.today &&
+    plan.data.day === progress.data.today &&
     todayTasks.length > 0 &&
     todayTasks.every(isComplete) &&
     progress.data.dailyMinutes > 0 &&
     progress.data.todayMinutes >= progress.data.dailyMinutes,
   );
-  const today = plan.data?.today ?? '';
+  const today = plan.data?.day ?? '';
   const claimCelebration = () => {
     try {
       const key = 'mental-kimi-daily-celebrated';
@@ -90,9 +96,7 @@ export function PracticeDailyGoals() {
     <aside className="practice-daily" aria-labelledby="practice-daily-title">
       <div className="practice-daily__heading">
         <h2 id="practice-daily-title">Задания дня</h2>
-        <Link to="/homework" search={{ view: 'list', mission: 'daily' }}>
-          Все
-        </Link>
+        <Link to="/path">Все</Link>
       </div>
       {(plan.isPending || progress.isPending) && (
         <p className="practice-daily__notice" role="status">

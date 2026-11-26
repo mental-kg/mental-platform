@@ -80,7 +80,6 @@ function GoalsForm({
       <div className="account-section-heading">
         <h2 id="account-goals-title">Мои цели</h2>
       </div>
-      <p className="account-goals__notice">{goals.notice}</p>
       <form onSubmit={submit}>
         <div className="account-goals__fields">
           <label>

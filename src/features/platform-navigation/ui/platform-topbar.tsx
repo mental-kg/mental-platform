@@ -1,14 +1,47 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Search, X } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { bankSectionsOptions, sectionLabels } from '@/entities/learning';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import {
+  learnPathOptions,
+  learnSubjectsOptions,
+} from '@/entities/learning-path';
 import { AccountTopbarActions } from './account-topbar-actions';
 
-export function PlatformTopbar({ profileName }: { profileName: string }) {
+export function PlatformTopbar({
+  profileName,
+  streak,
+}: {
+  profileName: string;
+  streak?: ReactNode;
+}) {
   const [query, setQuery] = useState('');
-  const sections = useQuery(bankSectionsOptions());
   const search = query.trim().toLocaleLowerCase('ru');
+  const subjects = useQuery({
+    ...learnSubjectsOptions(),
+    enabled: Boolean(search),
+  });
+  const paths = useQueries({
+    queries: search
+      ? (subjects.data?.items ?? []).map(({ slug }) => learnPathOptions(slug))
+      : [],
+  });
+  const items = paths
+    .flatMap(
+      ({ data }) =>
+        data?.sections.flatMap(({ title, units }) =>
+          units
+            .filter((unit) =>
+              `${unit.title} ${title} ${data.subject.title}`
+                .toLocaleLowerCase('ru')
+                .includes(search),
+            )
+            .map((unit) => ({ unit, section: title })),
+        ) ?? [],
+    )
+    .slice(0, 8);
+  const pending = subjects.isPending || paths.some((path) => path.isPending);
+  const failed = subjects.isError || paths.every((path) => path.isError);
   return (
     <header className="platform-topbar">
       <div
@@ -43,42 +76,29 @@ export function PlatformTopbar({ profileName }: { profileName: string }) {
             className="platform-search__results"
             aria-label="Результаты поиска"
           >
-            {sections.isPending ? (
+            {pending ? (
               <p role="status">Загружаем разделы…</p>
-            ) : sections.isError ? (
+            ) : failed ? (
               <p role="alert">Не удалось загрузить поиск. Обновите страницу.</p>
             ) : (
               <>
-                {sections.data
-                  .filter((item) =>
-                    `${sectionLabels[item.section] ?? item.section} ${item.subject}`
-                      .toLocaleLowerCase('ru')
-                      .includes(search),
-                  )
-                  .map((item) => (
-                    <Link
-                      key={item.section}
-                      to="/assignments"
-                      search={{ section: item.section }}
-                      onClick={() => {
-                        setQuery('');
-                      }}
-                    >
-                      <span>
-                        <strong>
-                          {sectionLabels[item.section] ?? item.section}
-                        </strong>
-                        <small>
-                          Темы раздела · {item.count} заданий в банке
-                        </small>
-                      </span>
-                    </Link>
-                  ))}
-                {!sections.data.some((item) =>
-                  `${sectionLabels[item.section] ?? item.section} ${item.subject}`
-                    .toLocaleLowerCase('ru')
-                    .includes(search),
-                ) && (
+                {items.map(({ unit, section }) => (
+                  <Link
+                    key={unit.slug}
+                    to="/path/units/$slug/theory"
+                    params={{ slug: unit.slug }}
+                    search={{ mode: 'read' }}
+                    onClick={() => {
+                      setQuery('');
+                    }}
+                  >
+                    <span>
+                      <strong>{unit.title}</strong>
+                      <small>{section}</small>
+                    </span>
+                  </Link>
+                ))}
+                {items.length === 0 && (
                   <p role="status">
                     Ничего не найдено. Попробуйте другое название.
                   </p>
@@ -88,7 +108,7 @@ export function PlatformTopbar({ profileName }: { profileName: string }) {
           </div>
         )}
       </div>
-      <AccountTopbarActions profileName={profileName} />
+      <AccountTopbarActions profileName={profileName} streak={streak} />
     </header>
   );
 }

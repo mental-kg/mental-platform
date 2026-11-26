@@ -3,20 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import {
-  formatEndsOn,
   subscriptionOptions,
   type Subscription,
 } from '@/entities/subscription';
-import {
-  premiumUnlockIllustration,
-  trialHourglassIllustration,
-} from '@/shared/illustrations';
+import { premiumUnlockIllustration } from '@/shared/illustrations';
 import { pluralRu } from '@/shared/lib/plural-ru';
 import { track } from '@/shared/lib/analytics';
-import { Button, Progress, Skeleton } from '@/shared/ui';
+import { Button, Skeleton } from '@/shared/ui';
+import { SubscribeCard } from './subscribe-card';
 import './subscription.css';
-
-const dayWords = ['день', 'дня', 'дней'] as const;
 
 export function SubscriptionWall({
   subscription,
@@ -146,63 +141,22 @@ export function SubscriptionCard() {
         </Button>
       </section>
     );
-  const end = formatEndsOn(subscription.periodEndsOn);
+  if (subscription.isActive && !subscription.isTrial) return null;
+
   return (
-    <section
-      className="home-rail-card subscription-card"
-      aria-labelledby="subscription-card-title"
-    >
-      {subscription.isTrial && subscription.isActive ? (
-        <>
-          <div className="home-rail-heading">
-            <h2 id="subscription-card-title">Пробный период</h2>
-            <img
-              src={trialHourglassIllustration}
-              alt=""
-              width={72}
-              height={54}
-            />
-          </div>
-          <p>
-            {subscription.daysLeft === 0
-              ? 'Сегодня последний день'
-              : 'Осталось ' +
-                String(subscription.daysLeft) +
-                ' ' +
-                pluralRu(subscription.daysLeft, dayWords)}
-            {end && ' · ' + end}
-          </p>
-          <Progress
-            label="Остаток пробного периода"
-            max={7}
-            value={subscription.daysLeft}
-          />
-          <Button asChild>
-            <Link
-              to="/premium"
-              onClick={() => {
-                track('trial_banner_click', { placement: 'home_card' });
-              }}
-            >
-              Оформить подписку
-            </Link>
-          </Button>
-        </>
-      ) : subscription.isActive ? (
-        <>
-          <h2 id="subscription-card-title">Premium {end}</h2>
-          <Link to="/premium" className="home-rail-link">
-            Управлять подпиской
-          </Link>
-        </>
-      ) : (
-        <>
-          <h2 id="subscription-card-title">Подписка не активна</h2>
-          <Button asChild>
-            <Link to="/premium">Посмотреть тарифы</Link>
-          </Button>
-        </>
-      )}
-    </section>
+    <SubscribeCard
+      daysLeft={subscription.daysLeft}
+      trial={
+        subscription.isActive
+          ? 'active'
+          : subscription.isTrial
+            ? 'ended'
+            : 'none'
+      }
+      onSubscribe={() => {
+        if (subscription.isActive)
+          track('trial_banner_click', { placement: 'home_card' });
+      }}
+    />
   );
 }

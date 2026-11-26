@@ -1,0 +1,118 @@
+.cs-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cs-scene svg * {
+  transform-box: fill-box;
+}
+
+.cs-scene svg :is(.vo, [transform]) {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.cs-scene :is(.eyes, .eye) {
+  transform-origin: center;
+}
+
+.cs-scene .eye {
+  animation: cs-blink 4s infinite;
+}
+
+@keyframes cs-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+.cs-scene .tp,
+.cs-scene.tap .lp {
+  display: none;
+}
+
+.cs-scene.tap .tp {
+  display: inline;
+}
+
+.cs-scene .yo .dots {
+  animation: cs-yodots 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes cs-yodots {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+.cs-scene .kitep .ribbon {
+  transform-origin: 50% 0;
+  animation: cs-ktrib 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes cs-ktrib {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes cfly {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(260deg);
+  }
+}
+
+.cs-scene .tp .cf {
+  animation: cfly 1.6s ease-out forwards;
+}
+
+.cs-scene .head {
+  transform-origin: 50% 100%;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cs-scene.locked svg {
+  filter: grayscale(1) opacity(0.5);
+}
+
+.cs-scene:is(.locked, .paused) svg * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-scene svg * {
+    animation: none !important;
+  }
+}

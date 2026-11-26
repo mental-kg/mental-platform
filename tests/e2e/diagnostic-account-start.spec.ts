@@ -32,7 +32,7 @@ for (const identity of ['student', 'email']) {
     const formats = page.getByRole('list', { name: 'Варианты пробника ОРТ' });
     await expect(formats.getByRole('listitem')).toHaveCount(2);
     await expect(formats.getByRole('listitem').first()).toContainText(
-      '15 минут',
+      '19 минут',
     );
     await expect(formats.getByRole('listitem').last()).toContainText(
       '150 вопросов',

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { request, ApiError, errorMessage } from '@/shared/api';
+import { streakChangeSchema } from '@/shared/lib/streak-change';
 import { env } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import {
@@ -171,6 +172,7 @@ export const diagnosticApi = {
         attempt_id: z.uuid(),
         status: z.literal('completed'),
         result_version: z.number().int(),
+        streak: streakChangeSchema.nullish(),
       }),
       {
         ...transport(signal),
@@ -180,7 +182,11 @@ export const diagnosticApi = {
       },
     );
     if (result.attempt_id !== id) throw new ApiError('invalid');
-    return { attempt_id: result.attempt_id, status: result.status };
+    return {
+      attempt_id: result.attempt_id,
+      status: result.status,
+      ...(result.streak ? { streak: result.streak } : {}),
+    };
   },
   completeSection: async (
     id: string,
@@ -188,10 +194,14 @@ export const diagnosticApi = {
     key: string,
     versions: Record<string, number>,
     signal: AbortSignal,
-  ): Promise<Record<string, unknown>> => {
+  ) => {
     const result = await request(
       `${path(id)}/sections/${encodeURIComponent(section)}/complete`,
-      z.object({ operation_id: z.uuid(), attempt: snapshotSchema }),
+      z.object({
+        operation_id: z.uuid(),
+        attempt: snapshotSchema,
+        streak: streakChangeSchema.nullish(),
+      }),
       {
         ...transport(signal),
         method: 'POST',

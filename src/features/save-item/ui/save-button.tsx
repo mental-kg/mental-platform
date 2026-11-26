@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Bookmark, BookmarkCheck } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import {
   savedIdSchema,
   useIsSaved,
@@ -15,10 +15,12 @@ export function SaveButton({
   kind,
   id,
   initiallySaved = false,
+  labeled = false,
 }: {
   kind: SavedKind;
   id: string;
   initiallySaved?: boolean;
+  labeled?: boolean;
 }) {
   const { saved, pending } = useIsSaved(kind, id, initiallySaved);
   const toast = useToast();
@@ -33,9 +35,12 @@ export function SaveButton({
       ),
     });
   });
-  const Icon = saved ? BookmarkCheck : Bookmark;
   if (!savedIdSchema.safeParse(id).success) return null;
-  const label = saved ? 'Убрать из сохранённых' : 'Сохранить задание';
+  const label = saved
+    ? 'Убрать из сохранённых'
+    : kind === 'lesson'
+      ? 'Сохранить урок'
+      : 'Сохранить задание';
   const notice =
     toggle.error instanceof ApiError &&
     toggle.error.code === 'saved_limit_reached'
@@ -47,16 +52,22 @@ export function SaveButton({
     <span className="save-control">
       <button
         type="button"
-        className="ui-icon-button save-control__button"
+        className="material-action save-control__button"
+        data-labeled={labeled}
         aria-label={label}
-        title={label}
         aria-pressed={saved}
+        aria-busy={pending}
         disabled={pending}
         onClick={() => {
           toggle.mutate({ kind, id, saved: !saved });
         }}
       >
-        <Icon size={19} aria-hidden="true" />
+        <Bookmark
+          size={18}
+          fill={saved ? 'currentColor' : 'none'}
+          aria-hidden="true"
+        />
+        {labeled && <span>{saved ? 'Сохранено' : 'Сохранить'}</span>}
       </button>
       {notice && (
         <span className="save-control__error" role="alert">

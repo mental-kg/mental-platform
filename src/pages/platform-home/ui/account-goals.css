@@ -4,11 +4,6 @@
   border-radius: 12px;
   margin-bottom: 32px;
 }
-.account-goals__notice {
-  max-width: 75ch;
-  margin: 0 0 24px;
-  color: var(--muted-foreground);
-}
 .account-goals__fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

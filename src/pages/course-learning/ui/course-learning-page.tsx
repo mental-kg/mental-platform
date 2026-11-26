@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/shared/lib/analytics';
 import { SaveButton } from '@/features/save-item';
+import {
+  StreakCelebration,
+  refreshStreak,
+  useStreakCelebration,
+} from '@/features/streak';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   checkLessonExample,
   completeLesson,
   lessonOptions,
-  type Lesson,
-} from '@/entities/course-lesson';
+} from '../api/lesson';
+import type { Lesson } from '../model/schema';
 import {
   learningHistoryOptions,
   learningProgressOptions,
 } from '@/entities/learning';
-import { studyPlanOptions } from '@/entities/study-plan';
 import { errorMessage } from '@/shared/api';
 import {
   Alert,
@@ -39,7 +43,7 @@ export function CourseLearningPage({ lessonId }: { lessonId: string }) {
         title="Не удалось открыть занятие"
         error={query.error}
         onRetry={() => void query.refetch()}
-        recovery={<Link to="/assignments">Все курсы</Link>}
+        recovery={<Link to="/library">Библиотека</Link>}
       />
     );
   return <LessonContent lesson={query.data} />;
@@ -53,6 +57,8 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
     track('lesson_start', { item_id: lesson.id });
   }, [lesson.id]);
   const client = useQueryClient();
+  const navigate = useNavigate();
+  const celebration = useStreakCelebration();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState(0);
   const submission = useMutation({
@@ -60,6 +66,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
       completeLesson(lesson.id, answers, new AbortController().signal),
     onSuccess: async (result) => {
       if (result.completed) track('lesson_finish', { item_id: lesson.id });
+      refreshStreak(client);
       await Promise.all([
         client.invalidateQueries({
           queryKey: learningHistoryOptions().queryKey,
@@ -67,7 +74,6 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         client.invalidateQueries({
           queryKey: learningProgressOptions().queryKey,
         }),
-        client.invalidateQueries({ queryKey: studyPlanOptions().queryKey }),
       ]);
     },
     retry: false,
@@ -77,17 +83,15 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
     (item) => item.id === question?.passageId,
   );
   const last = step === lesson.questions.length - 1;
-  const courseLink = (
-    <Link to="/assignments" search={{ course: lesson.courseId }}>
-      К содержанию курса
-    </Link>
-  );
+  const courseLink = <Link to="/library">К библиотеке</Link>;
 
   return (
     <main id="platform-main" className="course-lesson">
-      {courseLink}
-      <h1>{lesson.title}</h1>
-      <SaveButton kind="lesson" id={lesson.id} />
+      {!submission.data?.completed && courseLink}
+      <header className="course-lesson__heading">
+        <h1>{lesson.title}</h1>
+        <SaveButton kind="lesson" id={lesson.id} labeled />
+      </header>
       {lesson.concept && (
         <p>
           <MathText text={lesson.concept} />
@@ -147,7 +151,19 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
               </ol>
             </details>
           )}
-          {courseLink}
+          <div className="course-lesson__actions">
+            <Button
+              onClick={() => {
+                celebration.continueAfterResult(submission.data.streak, () => {
+                  void navigate({
+                    to: '/library',
+                  });
+                });
+              }}
+            >
+              К библиотеке
+            </Button>
+          </div>
         </section>
       ) : question ? (
         <section key={question.id} aria-labelledby="course-lesson-question">
@@ -250,6 +266,12 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         </section>
       ) : (
         <p>Задания к этому занятию пока недоступны.</p>
+      )}
+      {celebration.active && (
+        <StreakCelebration
+          change={celebration.active}
+          onContinue={celebration.acknowledge}
+        />
       )}
     </main>
   );

@@ -127,18 +127,6 @@
   border-color: var(--selection-border);
 }
 
-.trial-catalog .trial-row__action.ui-button-primary {
-  background: var(--platform-primary-dark);
-}
-
-.trial-catalog .trial-row__action.ui-button-primary:hover {
-  background: color-mix(
-    in srgb,
-    var(--platform-primary-dark),
-    var(--platform-ink) 15%
-  );
-}
-
 .trial-catalog__empty {
   margin: 0;
   padding: 24px;

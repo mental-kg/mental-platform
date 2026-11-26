@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { sessionOptions } from '@/entities/session';
 import { LoadingState } from '@/shared/ui';
 import { AccountHome } from './account-home';
-import { AccountCourses } from './account-courses';
 import { AttemptHistory } from './attempt-history';
 import { AccountGoals } from './account-goals';
 import { AccountPractice } from './account-practice';
@@ -13,13 +12,9 @@ import './account-platform.css';
 
 export function AccountPlatformPage({
   view = 'dashboard',
-  section,
-  course,
   attemptId,
 }: {
   view?: PlatformView;
-  section?: string;
-  course?: string;
   attemptId?: string;
 } = {}) {
   const session = useQuery(sessionOptions());
@@ -46,12 +41,6 @@ export function AccountPlatformPage({
             <AttemptHistory />
           </div>
         </>
-      )}
-      {view === 'assignments' && (
-        <AccountCourses
-          {...(section ? { section } : {})}
-          {...(course ? { course } : {})}
-        />
       )}
       {view === 'practice' && (
         <AccountPractice {...(attemptId ? { attemptId } : {})} />

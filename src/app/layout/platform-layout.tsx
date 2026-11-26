@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { sessionOptions } from '@/entities/session';
 import { TrialBanner } from '@/features/subscription-access';
+import { StreakChip } from '@/features/streak';
 import {
   PlatformSidebar,
   PlatformTopbar,
@@ -12,11 +13,15 @@ export function PlatformLayout({ children }: { children?: ReactNode }) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
+  const hasPathStats = pathname === '/path' || pathname === '/path/';
   return (
     <div className="platform-landing platform-home-scope">
       <PlatformSidebar />
       <div className="platform-frame">
-        <PlatformTopbar profileName={session.data?.name ?? 'Мой аккаунт'} />
+        <PlatformTopbar
+          profileName={session.data?.name ?? 'Мой аккаунт'}
+          streak={session.data && !hasPathStats ? <StreakChip /> : undefined}
+        />
         <main id="platform-main" className="platform-landing__main">
           {pathname !== '/premium' && <TrialBanner />}
           {children ?? <Outlet />}

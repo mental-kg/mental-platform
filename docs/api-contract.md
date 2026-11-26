@@ -1,5 +1,20 @@
 # API платформы
 
+## Серия занятий
+
+`GET /me/streak` возвращает `{current, best, doneToday, week: [{date, done}]}`.
+Даты идут от старой к новой, последний день — сегодняшний по Бишкеку. В серию засчитываются
+завершённые уроки, задания плана, практики и пробники. Серия до вчера сохраняется до конца сегодня.
+
+`GET /me/streak/calendar?month=YYYY-MM` возвращает `{month, activeDates, activeDaysCount}`.
+Календарь запрашивается при открытии и переключении месяца.
+
+Ответы на завершение занятия, задания плана, тренировки и пробника могут содержать
+`streak: {before, after, extendedToday, date}`. Пробник, завершённый по таймеру, может передать
+его в снимке попытки. Платформа показывает празднование по этому подтверждению и обновляет кэш
+серии. Если прежний API отвечает `404` на сводку серии, показывается прежняя недельная активность
+из `/learning/progress`. Календарь требует обновлённого API.
+
 ## ОРТ: запуск из аккаунта без анкеты · 14.11.2026
 
 Подготовлено совместное изменение frontend/backend. `POST /mock-exam/attempts` принимает
@@ -14,31 +29,35 @@
 Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` проверяют оба сценария;
 эти данные не попадают в приложение. Подробности — [ОРТ](diagnostic-ort.md).
 
-## Мой план: API аккаунта
+## Мой путь: API обучения v2
 
-`/homework` работает в production и development после входа. База API аккаунта: `https://api.mental.kg/api/v1` в production, `/auth-api` через Vite proxy в development. Запросы используют cookie сессии (`credentials: include`), Zod, AbortSignal и timeout через `shared/api`; POST отправляет `Content-Type: application/json`. У путей нет завершающего слэша: перенаправление может превратить POST в GET. Контракт сверен с [backend API guide](https://github.com/mental-kg/mental-platform/blob/main/docs/api.md#мой-план), ответом авторизованного `GET /study-plan` и уточнением бэкенд-разработчика 11.11.2026. [Swagger](https://api.mental.kg/docs) защищён паролем документации.
+Учебные запросы используют `env.authApiUrl` и cookie аккаунта. `shared/api` передаёт AbortSignal, ограничивает запрос 12 секундами и проверяет ответы по Zod. Схемы находятся в `src/entities/learning-path/model/`. Источник контракта — `docs/openapi.json` и раздел «Обучение v2» из ветки `codex/learning-v2-backend`.
 
-Отдельный MSW-стенд включается только в development/tests при `VITE_ENABLE_STUDY_PLAN_MOCKS=true`; по умолчанию запросы идут в настоящий API. Старый `learningDemo` по-прежнему показывает прежний учебный стенд. Production исключает fixtures и ключи ответов.
+| Метод под `/api/v1`                                                                                                                           | Ответ                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /learn/subjects`, `GET /learn/subjects/{slug}/path`                                                                                      | `items` или предмет, `version`, секции с `sectionTest` и юнитами. Оформление — `color` и `animationKey`, состояние — `state`, `reason`.                                    |
+| `GET /learn/units/{slug}`                                                                                                                     | Юнит, `subjectSlug`, `sectionSlug`, `currentStep`, `nextStep`, видимые `prerequisites` со статусами.                                                                       |
+| `GET /learn/library/{subject}`                                                                                                                | `units` с `sectionSlug`, источником и опубликованными блоками теории.                                                                                                      |
+| `GET /learn/units/{slug}/theory`                                                                                                              | `unitSlug`, `blocks`, разобранные `examples` и `passages`. Доступен в шаге теории.                                                                                         |
+| `POST /learn/units/{slug}/theory/complete`                                                                                                    | Актуальный юнит с текущим шагом. Повтор возвращает уже открытую практику.                                                                                                  |
+| `POST /learn/units/{slug}/next`, `/review`, `/bases`                                                                                          | Снимок занятия по юниту.                                                                                                                                                   |
+| `POST /learn/sections/{slug}/test`, `/learn/diagnostic`, `/learn/mistakes/practice`, `/learn/practice/units/{slug}`, `/learn/practice/warmup` | Снимок занятия, в том числе при продолжении.                                                                                                                               |
+| `GET /learn/sessions/{id}`                                                                                                                    | `id`, `kind`, `sequence`, `answeredItemIds`, `questions`, `passages`, `total`, `serverNow`, `deadlineAt`, `finishedAt`.                                                    |
+| `POST /learn/sessions/{id}/answers`                                                                                                           | Вход `{itemId, answer, hintUsed, sequence}`. Квитанция включает `feedback`, `similar`, `nextQuestions`, `passages`.                                                        |
+| `POST /learn/sessions/{id}/finish`                                                                                                            | `passed`, `unitState`, `sectionState`, `unitClosed`, `sectionClosed`, `unlockedUnits`, `xp`, `streakCurrent`, `reviews`, `diagnostic`. Повтор возвращает сохранённый итог. |
+| `GET /learn/diagnostic/result`                                                                                                                | `finishedAt`, оценки предметов и секций, прогноз, рекомендуемые минуты. До первого итога приходит `404 learn_diagnostic_not_found`.                                        |
+| `GET /learn/plan/today`, `GET /learn/forecast`                                                                                                | Минуты, шаги с кодами и `outlook`. Прогноз с `estimate`, `history`, `focusUnits`.                                                                                          |
+| `GET /learn/me`, `GET /learn/mistakes`                                                                                                        | Очки, серия, цель и дни до ОРТ. Ошибки по коду с `itemId`, `unitSlug`, `source`, `correctDays`.                                                                            |
 
-| Запрос                   | Вход                                                        | Успешный ответ                                                                |
-| ------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `GET /study-plan`        | Без body                                                    | `StudyPlan`: `{revision, today, units, tasks}`                                |
-| `POST /study-plan/check` | `{taskId, questionId, answer: optionId}`                    | `{questionId, correct, explanation}`                                          |
-| `POST /study-plan`       | `{revision, taskId, answers: Record<questionId, optionId>}` | `{plan: StudyPlan, complete, feedback: {questionId, correct, explanation}[]}` |
+Ответ варианта передаётся кириллической буквой из API, вписанный ответ — строкой, «Не знаю» в диагностике — `null`. Прогресс растёт по подтверждённой квитанции. При сетевой ошибке повтор отправляет тот же запрос, включая `sequence`. Расхождение квитанции, 409 и 422 приводят к сверке со снимком. `401` открывает вход, `403 subscription_required` — экран подписки, `403 study_access_denied` — проверку доступа, `404` занятия даёт ссылку к пути. Отсчёт использует `deadlineAt - serverNow` и `performance.now()`.
 
-Схемы находятся в `entities/study-plan`. Unit содержит `{id, title, subject}`. Task содержит `{id, title, unitId, subject, kind, minutes, due, status, body, theory, video?, questions}`; `kind` — `theory | exercise | quiz`, вопрос — `{id, prompt, options: {id, text}[]}`. `theory` — массив шагов `{title, body, scene, stage, labels}`; `scene` — `fraction | reading | analogy`, `stage` — целое 0–2, `labels` — строки для схемы. При отсутствии поля схема использует пустой массив. Восемь текущих заданий содержат по три шага теории там, где она нужна. `today` приходит с сервера по времени Бишкека, первое открытие фиксирует день отсчёта для `due`. Snapshot не передаёт ключи ответов.
+Итог сразу обновляет известные состояния в кэше. План, темы, ошибки, прогноз и сводка перечитываются. `xp` в итоге — прибавка, общий баланс подтверждает `/learn/me`. Прогноз подписан как приблизительный.
 
-Необязательный `video` содержит `{title, src, poster, captions, transcript, chapters: {time, title}[]}`. При наличии объекта все эти поля обязательны: title — непустая строка, media-поля src/poster/captions начинаются с root-relative `/` (кроме `//`) или `https://`, transcript — строка, time — неотрицательное число секунд. Порядок глав задаёт источник; time — целевая позиция перемотки, не обязательное начало озвучивания. В локальном ролике первая метка равна 0, последующие смещены на 1.5 секунды от начала сцены и округлены вверх до 0.1 секунды для перехода к наглядному кадру. Текущий fixture добавляет локальный видеоурок только к `plan-fraction-theory`; остальные задания сохраняют прежний формат. Это расширение внутреннего snapshot, без нового backend endpoint, media upload или внешнего видеосервиса.
+### Отличия от прототипа
 
-Интерактивная теория и видео относятся к одному taskId и одному статусу. Видео не добавляет отдельное задание или запись прогресса. В видеорежиме событие `ended` лишь разблокирует явное «Завершить теорию»; затем отправляется тот же итоговый POST с `answers: {}` и текущей revision. Положение плеера, факт достижения конца и выбранный формат остаются в памяти. Перемотка до конца разрешена: клиент не доказывает полный или добросовестный просмотр, а API не проверяет просмотр. Завершение показывается после успешного ответа итогового POST.
-
-`/check` проверяет, что task существует, question принадлежит ему и answer является вариантом этого вопроса. Успех возвращает правильность и объяснение выбранного ответа, без правильного option ID. Endpoint не изменяет план и не обновляет Query snapshot. Он не означает сохранение или завершение задания; шаг, ответы и feedback остаются в памяти открытого окна.
-
-Итоговый `POST /study-plan` повторно проверяет все ответы. Теория имеет пустой массив вопросов и завершается с `answers: {}`. Для упражнений и квизов нужен ответ на каждый вопрос. Успешный ответ содержит полный план с `revision + 1`. Статус задания можно только повысить: `new → attempted → familiar → proficient → mastered`. `complete` относится к текущей попытке и может быть `false` при ранее достигнутом завершённом статусе. Текущий пошаговый UI допускает переход дальше только после верного ответа, поэтому обычная итоговая отправка практики содержит исправленные ответы; точность первой попытки не хранится.
-
-Прогресс принадлежит аккаунту и перечитывается с сервера. `revision` берётся из последнего GET или POST; повтор со старой revision отклоняется. Отдельного idempotency key в подключённом контракте нет. Статусы и счётчики плана не являются официальным результатом ОРТ.
-
-Сервер возвращает 401 без сессии, 403 при чужом Origin, 409 `plan_version_conflict` при изменении revision и 422 `plan_invalid_answers` при неверных или неполных ответах. UI перечитывает snapshot после 409 и сохраняет ответы для повтора; более старый mutation snapshot не заменяет более новую cached revision. Ошибка записи не подтверждает завершение. Выход из текущего задания предупреждает о потере попытки, отмена выхода сохраняет её состояние; reload восстанавливает только подтверждённые статусы. Тестовые ответы находятся в `tests/`. [Поведение, очередь и ограничения](study-plan.md).
+- Старт возвращает `id` и полный снимок, разбор ответа находится в `feedback`. Текущий шаг и основы возвращает карточка юнита, наличие диагностики — `/learn/diagnostic/result`. Названия шагов плана берутся из пути.
+- Для дат повторов и пересдач, порогов тестов, календаря серии, условий примеров в списке ошибок и метаданных досрочного теста нужны дополнительные поля сервера. После старта теста таймер и количество вопросов берутся из снимка.
+- Программа v3 содержит источники материалов. В учебном шаге сервер отдаёт разобранные примеры. Для проверки `try` и сохранения конспекта потребуется отдельный контракт. Гостевая диагностика вне текущего сценария.
 
 ## Цели ученика и практика: API аккаунта
 
@@ -170,3 +189,11 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 `POST /client-errors` accepts `{ visitor_id, errors }` (up to 10). Each record has bounded message/stack, page URL without query/fragment, commit SHA release, user_agent and ISO ts. Server returns 202 `{ accepted }`, redacts personal data and associates an optional cookie session. Browser batches five reports, deduplicates and limits to 20/minute; no reporting in development or tests. Request failures are dropped without retry/recursive reporting. Server deployment must precede this client.
 
 Production browser check: after `pnpm build`, run `pnpm exec playwright test -c playwright.errors.config.ts`. Desktop/mobile tests intercept all API traffic and verify real global listeners, deduplication, sanitization and pagehide delivery without contacting the server.
+
+## Отзывы учеников · 20.11.2026
+
+`profile.school_number` сохраняет прежнее имя: номер или название школы до 120 символов; кириллица, латиница, цифры, пробелы, дефис, кавычки, № и точка. Фронт нормализует пробелы и отправляет строку. Это соответствует текущему серверному `ProfileIn`.
+
+В новой версии банка чтение занимает 3000 с в полном пробнике и 480 с в коротком, общий максимум 6900/1140 с. Фронт берёт длительности из metadata и действующий дедлайн из snapshot, не умножает их локально. У уже начатых попыток сохраняется серверная версия расписания. Сначала требуется публикация обновлённого банка на сервере. Четвёртый вариант сравнения получает текст «Множество правильных ответов»; id «Г» и ключи сохраняются.
+
+Завершение при потере сети записывается в IndexedDB вместе с точными версиями ответов и ключом идемпотентности; после восстановления связи повторяется автоматически. До ACK серверного завершения результат не показывается. Переход между разделами и приём ответов после дедлайна по-прежнему решает сервер. Новых API-методов нет.

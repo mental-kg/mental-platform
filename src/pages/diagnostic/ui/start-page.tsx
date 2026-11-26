@@ -239,7 +239,7 @@ export function DiagnosticStartPage({
               <Link
                 to="/ort/exam/$attemptId"
                 params={{ attemptId: active.data.id }}
-                className="diagnostic-link diagnostic-link--primary"
+                className="ui-button ui-button-primary"
               >
                 Продолжить пробник
               </Link>
@@ -282,10 +282,12 @@ export function DiagnosticStartPage({
                   <div className="diagnostic-form-row">
                     <Input
                       name="school_number"
-                      label="Номер школы"
-                      inputMode="numeric"
+                      label="Школа"
+                      placeholder="Например, №57 или лицей «Билим»"
+                      autoComplete="organization"
+                      hint="Номер или название школы"
                       required
-                      maxLength={5}
+                      maxLength={120}
                       error={errors.school_number}
                     />
                     <Dropdown

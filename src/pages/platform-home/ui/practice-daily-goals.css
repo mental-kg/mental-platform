@@ -89,14 +89,12 @@
   transition: transform 450ms var(--ease-out);
 }
 .practice-daily__count {
-  position: relative;
-  display: block;
-  text-align: center;
   font-size: 12px;
   font-weight: 600;
   line-height: 24px;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .practice-daily__done {
   color: var(--success);

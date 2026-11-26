@@ -51,6 +51,15 @@
 .platform-sidebar__link svg {
   flex: none;
 }
+.platform-sidebar__count {
+  margin-inline-start: auto;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--selection-soft);
+  color: var(--selection-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .platform-sidebar__link:hover {
   background: var(--border);
   color: var(--foreground);

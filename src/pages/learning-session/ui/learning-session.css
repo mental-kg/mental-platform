@@ -1,0 +1,357 @@
+.learn-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.learn-session-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 48px minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+  width: 100%;
+  padding: 12px clamp(14px, 4vw, 50px);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.learn-session-top > .ui-button,
+.learn-session-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+}
+
+.learn-session-top progress {
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--muted);
+  accent-color: var(--primary);
+}
+
+.learn-session-top progress::-webkit-progress-bar {
+  background: var(--muted);
+  border-radius: 12px;
+}
+
+.learn-session-top progress::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 12px;
+}
+
+.learn-session-top progress::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: 12px;
+}
+
+.learn-session-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-session-meta h1 {
+  font-weight: 600;
+}
+
+.learn-session-meta > span {
+  white-space: nowrap;
+}
+
+.learn-session-timer {
+  min-width: 58px;
+  padding: 4px 6px;
+  text-align: center;
+  color: var(--selection-text);
+  border-radius: var(--radius-control);
+  background: var(--selection-soft);
+  font-weight: 600;
+}
+
+.learn-session-timer[data-urgent='true'] {
+  color: var(--error-text);
+  background: var(--error-soft);
+}
+
+.learn-session-body {
+  width: min(100%, 688px);
+  flex: 1;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 40px) clamp(16px, 3vw, 24px);
+}
+
+.learn-session-body[data-wide='true'] {
+  width: min(100%, 1160px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 35px);
+}
+
+.learn-question {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.learn-question-label {
+  color: var(--selection-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.learn-question .ui-button-ghost {
+  justify-self: start;
+  color: var(--selection-text);
+}
+
+.learn-answer-options {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 0 0 4px;
+  border: 0;
+}
+
+.learn-answer-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 31px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--border);
+  overflow-wrap: anywhere;
+}
+
+.learn-answer-options:not(:disabled) .learn-answer-option {
+  cursor: pointer;
+}
+
+.learn-answer-option:has(input:checked):not([data-answer-result]) {
+  border-color: var(--selection-border);
+  color: var(--selection-text);
+  background: var(--selection-soft);
+  box-shadow: 0 4px 0 var(--selection-border);
+}
+
+.learn-answer-option:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.learn-answer-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+  opacity: 0;
+}
+
+.learn-answer-letter {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.learn-answer-option[data-answer-result='correct'] {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.learn-answer-option[data-answer-result='incorrect'] {
+  border-color: var(--error-text);
+  background: var(--error-soft);
+}
+
+.learn-question-hint {
+  background: var(--selection-soft);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  color: var(--selection-text);
+}
+
+.learn-session-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 8;
+  width: 100%;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.learn-session-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+.learn-session-footer__inner > .ui-button {
+  min-width: 134px;
+}
+
+.learn-receipt-status {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.learn-ready-to-finish h2,
+.learn-result > h2 {
+  font-size: clamp(23px, 5vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.learn-result {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.learn-result > svg {
+  color: var(--selection-text);
+}
+
+.learn-result .learn-streak-celebration {
+  color: #b55806;
+}
+
+.learn-result > p {
+  color: var(--muted-foreground);
+}
+
+.learn-result-scene {
+  width: min(100%, 300px);
+  margin: -12px auto 0;
+}
+
+.learn-result-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.learn-result-tiles > div {
+  display: grid;
+  gap: 6px;
+  min-width: 92px;
+  overflow: hidden;
+  padding-bottom: 8px;
+  color: var(--selection-text);
+  background: var(--card);
+  border: 1px solid var(--selection-border);
+  border-radius: var(--radius);
+}
+
+.learn-result-tiles span {
+  padding: 5px 8px;
+  background: var(--selection-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.learn-result-tiles strong {
+  padding-inline: 8px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.learn-result-reviews {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 540px);
+  margin-top: 10px;
+  text-align: start;
+}
+
+.learn-result-reviews h3 {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.learn-result-reviews ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-result-reviews li {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+@media (max-width: 740px) {
+  .learn-session-body[data-wide='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .learn-session-meta {
+    display: grid;
+    gap: 1px;
+    justify-items: end;
+    font-size: 12px;
+  }
+
+  .learn-session-footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .learn-session-footer__inner > div:empty {
+    display: none;
+  }
+
+  .learn-session-footer .answer-feedback__description {
+    max-height: 23dvh;
+    overflow: auto;
+  }
+}

@@ -5,20 +5,20 @@ test.beforeEach(async ({ context }) => {
 });
 
 test('protected deep link survives sign-in and reload', async ({ page }) => {
-  await page.goto('/homework?view=list&mission=all');
+  await page.goto('/path?subject=math&unit=math-u01');
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await page
     .getByRole('textbox', { name: 'Номер телефона' })
     .fill('+996706916165');
   await page.locator('input[name="password"]').fill('200x30003x');
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
-  await expect(page).toHaveURL(/\/homework\?view=list&mission=all$/);
+  await expect(page).toHaveURL(/\/path\?subject=math&unit=math-u01$/);
   await expect(
-    page.getByRole('button', { name: /Находим долю от числа/ }),
+    page.getByRole('dialog', { name: 'Свойства чисел' }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole('button', { name: /Находим долю от числа/ }),
+    page.getByRole('dialog', { name: 'Свойства чисел' }),
   ).toBeVisible();
   const storage = await page.evaluate(() =>
     [localStorage, sessionStorage].map((store) =>
@@ -128,11 +128,7 @@ test('an authenticated account without study access cannot mount lessons and can
 }) => {
   const learningRequests: string[] = [];
   page.on('request', (request) => {
-    if (
-      /^\/auth-api\/(?:study-plan|learning|courses)/.test(
-        new URL(request.url()).pathname,
-      )
-    )
+    if (/^\/auth-api\/(?:learn|courses)/.test(new URL(request.url()).pathname))
       learningRequests.push(request.url());
   });
   await page.goto('/login');

@@ -28,12 +28,9 @@ export function LoginPage({
           <Link className="auth-logo" to="/" aria-label="mental — главная">
             <img src={brandLogo} alt="" width={40} height={40} />
           </Link>
-          <h1 id="auth-heading" className="auth-heading">
+          <h1 id="auth-heading" className="auth-heading auth-heading--login">
             Войти в аккаунт
           </h1>
-          <p className="auth-description">
-            Продолжите подготовку вместе с mental.
-          </p>
           {resetDone && (
             <Alert variant="success" title="Пароль изменён" role="status">
               Войдите с новым паролем.
@@ -53,13 +50,10 @@ export function LoginPage({
             initialMethod={initialMethod}
             initialContact={initialContact}
           />
-          <p>
+          <p className="auth-legal">
             <a href={env.privacyUrl}>Политика конфиденциальности</a>
-            {' · '}
+            <span aria-hidden="true">·</span>
             <a href={env.termsUrl}>Пользовательское соглашение</a>
-          </p>
-          <p className="auth-note">
-            Войдите по телефону или почте и паролю вашего аккаунта.
           </p>
           <Link
             className="auth-catalog"
@@ -67,9 +61,6 @@ export function LoginPage({
             search={{ redirect: returnTo }}
           >
             Нет аккаунта? Зарегистрироваться <span aria-hidden="true">→</span>
-          </Link>
-          <Link className="auth-catalog" to="/ort">
-            Попробовать экзамен без входа <span aria-hidden="true">→</span>
           </Link>
         </section>
       </main>

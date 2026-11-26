@@ -113,13 +113,15 @@ test('brand selection and reduced motion are applied to custom controls', async 
       background: getComputedStyle(label).backgroundColor,
       color: getComputedStyle(label).color,
       radius: getComputedStyle(label).borderRadius,
+      edge: getComputedStyle(label).borderBottomWidth,
       transition: getComputedStyle(mark).transitionDuration,
     };
   });
   expect(appearance).toEqual({
-    background: 'rgb(233, 247, 252)',
-    color: 'rgb(27, 27, 27)',
-    radius: '8px',
+    background: 'rgb(232, 247, 252)',
+    color: 'rgb(8, 101, 129)',
+    radius: '14px',
+    edge: '4px',
     transition: '0s',
   });
 });

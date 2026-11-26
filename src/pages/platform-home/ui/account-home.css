@@ -1,5 +1,5 @@
 .account-home {
-  --home-art-stage: #f7f8f9;
+  --home-art-stage: var(--art-stage);
   --home-card-radius: 24px;
   --home-section-space: 32px;
   font-size: 14px;
@@ -17,7 +17,7 @@
 }
 .home-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 400px);
   gap: 30px;
   align-items: start;
 }
@@ -80,6 +80,7 @@
   font-size: 13px;
 }
 .home-next .ui-button {
+  min-height: var(--action-height);
   margin-top: 18px;
   width: 100%;
 }
@@ -103,10 +104,6 @@
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.015em;
-}
-.home-section__intro {
-  margin: -8px 0 18px;
-  color: var(--muted-foreground);
 }
 .home-text-link,
 .home-text-button {
@@ -214,10 +211,6 @@
   background: var(--primary);
   border-radius: 12px;
 }
-.account-home .ui-button {
-  border-radius: 12px;
-  min-height: 40px;
-}
 .home-directions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -312,125 +305,6 @@
   color: var(--muted-foreground);
   margin: 8px 0 14px;
 }
-.account-streak {
-  position: relative;
-  padding: 18px 16px 14px;
-}
-.account-streak__heading {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-right: 34px;
-}
-.account-streak__heading h2 {
-  font-size: 16px;
-}
-.account-streak__lightning {
-  position: absolute;
-  right: 16px;
-  top: 20px;
-}
-.account-streak__info summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 32px;
-  cursor: pointer;
-  color: var(--muted-foreground);
-  list-style: none;
-}
-.account-streak__info summary::-webkit-details-marker {
-  display: none;
-}
-.account-streak__info[open] > p {
-  position: absolute;
-  z-index: 2;
-  inset-inline: 12px;
-  top: 52px;
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--background);
-  color: var(--foreground);
-}
-.account-streak .account-streak__savers {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 0 40px 18px 0;
-}
-.account-streak__week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.account-streak__week li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  border-radius: 12px;
-  font-size: 12px;
-  text-transform: capitalize;
-  color: var(--muted-foreground);
-}
-.account-streak__week li[data-today='true'] {
-  background: var(--home-art-stage);
-  color: var(--foreground);
-  font-weight: 600;
-}
-.account-streak__circle {
-  display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--border);
-}
-.account-streak__week li[data-active='true'] .account-streak__circle {
-  background: var(--brand-primary);
-}
-.account-streak .account-streak__unavailable {
-  margin: 10px 0 0;
-  font-size: 11px;
-}
-.home-rail-card .home-personal-goal__text {
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--foreground);
-  overflow-wrap: anywhere;
-  margin-top: 12px;
-}
-.home-profile-grade {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.home-subjects {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.home-subjects li {
-  background: var(--muted);
-  border-radius: 5px;
-  padding: 4px 8px;
-  font-size: 12px;
-}
-.home-rail-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-}
 .home-access .home-access__level {
   color: var(--foreground);
   font-weight: 500;
@@ -469,7 +343,7 @@
 }
 @media (min-width: 1101px) and (max-width: 1300px) {
   .home-layout {
-    grid-template-columns: minmax(0, 1fr) 270px;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 360px);
     gap: 24px;
   }
   .home-next {
@@ -492,6 +366,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+  }
+  .home-rail > .subscribe-card {
+    grid-column: 1 / -1;
+    justify-self: center;
   }
 }
 @media (max-width: 600px) {
@@ -528,9 +406,6 @@
     flex-wrap: wrap;
     gap: 8px 16px;
   }
-  .account-home .ui-button {
-    min-height: 44px;
-  }
   .account-streak__info summary {
     width: 44px;
     height: 44px;
@@ -564,4 +439,19 @@
   .home-direction:hover .home-direction__art img {
     transform: none;
   }
+}
+.home-learning-path .character-scene {
+  width: min(100%, 225px);
+}
+
+.home-learning-stats {
+  display: grid;
+  gap: 6px;
+}
+
+.home-learning-stats p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
 }

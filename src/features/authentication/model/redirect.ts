@@ -3,6 +3,10 @@ const platformPaths = new Set([
   '/dashboard',
   '/homework',
   '/assignments',
+  '/path',
+  '/path/diagnostic',
+  '/library',
+  '/mistakes',
   '/practice',
   '/probniki',
   '/progress',
@@ -14,7 +18,9 @@ const platformPaths = new Set([
 export function isPlatformPath(path: string) {
   const pathname = path.toLowerCase().replace(/\/+$/, '') || '/';
   return (
-    platformPaths.has(pathname) || /^\/lessons\/[a-z0-9_-]+$/i.test(pathname)
+    platformPaths.has(pathname) ||
+    /^\/(?:lessons|learn|library)\/[a-z0-9_-]+$/i.test(pathname) ||
+    /^\/path\/units\/[a-z0-9_-]+\/theory$/i.test(pathname)
   );
 }
 

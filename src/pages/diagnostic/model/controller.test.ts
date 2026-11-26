@@ -65,6 +65,44 @@ function harness() {
   };
 }
 describe('diagnostic durable journal', () => {
+  it('keeps an ambiguous finish without exposing unexpected transport messages', async () => {
+    const { deps, controller } = harness();
+    deps.finishRemote.mockRejectedValueOnce(
+      new Error('private transport detail'),
+    );
+    await expect(controller.complete()).rejects.toThrow();
+    expect(controller.store.getState().error).not.toContain(
+      'private transport detail',
+    );
+    expect(controller.store.getState().journal.operation).not.toBeNull();
+    await controller.dispose();
+  });
+  it('journals offline finish before sending, restores it and confirms exactly once', async () => {
+    const { deps, controller, remote } = harness();
+    let online = false;
+    deps.online = () => online;
+    controller.choose('math_compare', 'q1', 'А');
+    await controller.sync();
+    await expect(controller.complete()).rejects.toThrow('ожидает подключения');
+    expect(deps.finishRemote).not.toHaveBeenCalled();
+    const journal = structuredClone(controller.store.getState().journal);
+    expect(journal.operation?.versions).toEqual({ q1: 1 });
+    controller.choose('math_compare', 'q1', 'Б');
+    expect(controller.store.getState().journal.answers.q1?.option_id).toBe('А');
+    await controller.dispose();
+    online = true;
+    const restored = createDiagnosticController(
+      reconcileJournal(remote, journal),
+      deps,
+    );
+    const finish = restored.complete();
+    expect(restored.complete()).toBe(finish);
+    await finish;
+    expect(deps.saveRemote).toHaveBeenCalledTimes(1);
+    expect(deps.finishRemote).toHaveBeenCalledTimes(1);
+    expect(restored.store.getState().journal.operation).toBeNull();
+    await restored.dispose();
+  });
   it('commits before sending and an old ACK retains a newer answer', async () => {
     const { deps, controller } = harness();
     const disk = deferred<undefined>();

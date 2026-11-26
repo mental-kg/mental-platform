@@ -29,11 +29,17 @@ test('public ORT, question and result have no serious axe findings', async ({
   );
   await mockDiagnosticApi(context);
   await page.goto('/ort');
-  await expect(
-    page.getByRole('link', { name: 'Выбрать короткий' }),
-  ).toBeVisible();
+  const startShortExam = page.getByRole('link', { name: 'Выбрать короткий' });
+  await expect(startShortExam).toBeVisible();
+  await expect(startShortExam).toHaveCSS(
+    'background-color',
+    'rgb(208, 52, 142)',
+  );
+  await expect(startShortExam).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(startShortExam).toHaveCSS('border-radius', '999px');
+  await expect(startShortExam).toHaveCSS('text-shadow', 'none');
   await expectAccessible(page);
-  await page.getByRole('link', { name: 'Выбрать короткий' }).click();
+  await startShortExam.click();
   await expect(
     page.getByRole('heading', { name: 'Короткий пробник' }),
   ).toBeVisible();
@@ -45,7 +51,7 @@ test('public ORT, question and result have no serious axe findings', async ({
   await page
     .getByRole('textbox', { name: 'Номер телефона' })
     .fill('+996700123456');
-  await page.getByRole('textbox', { name: 'Номер школы' }).fill('12');
+  await page.getByRole('textbox', { name: 'Школа' }).fill('12');
   const region = page.getByRole('combobox', { name: 'Регион' });
   const touch = await page.evaluate(
     () => window.matchMedia('(pointer: coarse)').matches,
@@ -65,7 +71,12 @@ test('public ORT, question and result have no serious axe findings', async ({
   await expect(page.locator('.math-loading')).toHaveCount(0);
   await expectAccessible(page);
 
-  await page.getByRole('radio').nth(1).check();
+  const answer = page.getByRole('radio').nth(1);
+  await answer.check();
+  await expect(answer.locator('..')).toHaveCSS(
+    'background-color',
+    'rgb(232, 247, 252)',
+  );
   await expect(page.locator('.diagnostic-save')).toHaveText('Ответы сохранены');
   await page
     .getByRole('button', { name: 'Завершить пробник', exact: true })
@@ -85,6 +96,9 @@ test('login has no serious axe findings', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Войти в аккаунт' }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'По телефону', pressed: true }),
+  ).toHaveCSS('background-color', 'rgb(232, 247, 252)');
   await expectAccessible(page);
 });
 

@@ -5,6 +5,6 @@ src/app/routeTree.gen.ts
 playwright-report
 test-results
 test-results-presentation
-.impeccable/
 .tanstack/tmp/
 .agents/skills/duolingo-ux-reference/
+src/shared/character-scenes/scenes-*.json

@@ -1,0 +1,106 @@
+.ui-button.learn-button,
+.learn-workspace .ui-button {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+}
+
+.ui-button.learn-button.ui-button-primary,
+.learn-workspace .ui-button-primary {
+  background: var(--brand-primary-strong);
+  color: var(--primary-foreground);
+  box-shadow: 0 4px 0 var(--selection-pressed, var(--primary-hover));
+}
+
+.ui-button.learn-button.ui-button-primary:hover:not(:disabled),
+.learn-workspace .ui-button-primary:hover:not(:disabled) {
+  background: var(--brand-primary-strong-hover);
+}
+
+.ui-button.learn-button.ui-button-primary:active:not(:disabled),
+.learn-workspace .ui-button-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--selection-pressed, var(--primary-hover));
+}
+
+.ui-button.learn-button.ui-button-primary:disabled,
+.learn-workspace .ui-button-primary:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  box-shadow: none;
+}
+
+.learn-action-error {
+  color: var(--error-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.learn-text-button,
+.learn-rail-link {
+  color: var(--selection-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+}
+
+.learn-content-page {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 32px) clamp(16px, 3vw, 28px) 52px;
+}
+
+.learn-content-page h1 {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.16;
+}
+
+.learn-content-page h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.learn-content-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.learn-content-card p {
+  margin-block: 8px;
+  color: var(--muted-foreground);
+}
+
+.learn-section-select {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.learn-section-select select {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-workspace *,
+  .learn-path-page * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+.learn-path-page,
+.learn-content-page,
+.learn-workspace {
+  --radius: 12px;
+  --radius-control: 8px;
+}

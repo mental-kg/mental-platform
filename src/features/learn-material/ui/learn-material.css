@@ -1,0 +1,120 @@
+.learn-question-title {
+  font-size: clamp(20px, 3vw, 27px);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.learn-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-block: 14px;
+}
+
+.learn-comparison div {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.learn-comparison dt {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.learn-bank-figure {
+  width: min(100%, 560px);
+  margin: 12px auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.learn-bank-figure .MafsView {
+  --mafs-bg: var(--card);
+  --mafs-fg: var(--foreground);
+  --mafs-line-color: var(--border);
+}
+
+.learn-passage {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.learn-passage__body {
+  max-height: min(63dvh, 640px);
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+.learn-passage__body h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.learn-passage__body ol {
+  padding-inline-start: 23px;
+  list-style: decimal;
+}
+
+.learn-passage__body li {
+  padding-inline-start: 5px;
+  margin-bottom: 10px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.learn-passage__body li::marker,
+.learn-passage__attribution {
+  color: var(--muted-foreground);
+}
+
+.learn-passage__choices {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.learn-passage__choices button,
+.learn-passage__toggle {
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.learn-passage__choices button[aria-pressed='true'] {
+  color: var(--selection-text);
+  background: var(--selection-soft);
+  border-color: var(--selection-border);
+}
+
+.learn-passage__toggle {
+  display: none;
+}
+
+@media (max-width: 740px) {
+  .learn-passage__toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+  }
+
+  .learn-passage__body[data-collapsed='true'] {
+    display: none;
+  }
+
+  .learn-passage__body {
+    max-height: 45dvh;
+    border-top: 1px solid var(--border);
+  }
+}

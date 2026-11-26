@@ -1,0 +1,26 @@
+.learn-mistakes {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.learn-mistakes > .learn-content-card {
+  width: min(100%, 680px);
+}
+
+.learn-mistakes section > svg {
+  color: var(--success);
+  margin-bottom: 6px;
+}
+
+.learn-mistakes li {
+  display: grid;
+  gap: 3px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.learn-mistakes li :is(span, small),
+.learn-mistakes header p {
+  color: var(--muted-foreground);
+}

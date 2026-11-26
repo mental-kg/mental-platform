@@ -6,6 +6,17 @@
   padding: clamp(20px, 4vw, 48px);
   overflow-wrap: anywhere;
 }
+.course-lesson__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.course-lesson__heading h1 {
+  margin: 0;
+}
 
 .course-lesson section {
   display: grid;

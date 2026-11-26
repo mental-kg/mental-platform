@@ -1,11 +1,12 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from './button';
 import { TextField } from './text-field';
 interface Props {
   disabled: boolean;
   safeCancel?: boolean;
-  trigger: string;
+  trigger: ReactNode;
+  triggerLabel?: string;
   title: string;
   description: string;
   confirmLabel: string;
@@ -18,6 +19,7 @@ export function ConfirmDialog({
   disabled,
   safeCancel = false,
   trigger,
+  triggerLabel,
   title,
   description,
   confirmLabel,
@@ -41,6 +43,7 @@ export function ConfirmDialog({
           variant={destructive ? 'ghost' : 'outline'}
           className={destructive ? 'field-error' : undefined}
           disabled={disabled}
+          aria-label={triggerLabel}
         >
           {trigger}
         </Button>

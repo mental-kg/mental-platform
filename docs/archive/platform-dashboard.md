@@ -63,7 +63,7 @@ MSW, учебные fixtures и ключи ответов исключаются
 
 Компоненты форм, ответов, фильтров и поверхностей находятся в `shared/ui`; `@mental-academy/ui` и vendor-архив удалены. Вход использует двухколоночную композицию с формой и пояснением подготовки, адаптированную для mobile. Семантические inputs, связанные ошибки, видимый фокус и reduced motion сохраняются.
 
-Источники: [DESIGN.md](../../DESIGN.md), [правила UX/UI](../ux-ui-guidelines.md), [публичные пробники](../brilliant-design-system.md), [reference contract](../../.impeccable/review/uxcel-direction.md). Актуальные снимки: [desktop](../../.impeccable/review/desktop.png), [mobile](../../.impeccable/review/mobile.png). Документация описывает реализацию, а не заменяет итоговый отчёт о проверках.
+Описание системы и публичных пробников приведено в документации. Снимки для desktop и mobile сохранены в локальном архиве. [DESIGN.md](../../DESIGN.md) · [Правила UX/UI](../ux-ui-guidelines.md) · [Публичные пробники](../brilliant-design-system.md)
 
 ## Вариант главной по Uxcel — 10.11.2026
 
@@ -75,4 +75,4 @@ MSW, учебные fixtures и ключи ответов исключаются
 
 Контент ограничен 1080px; правая колонка — 344px, на более узком desktop — 320px. До 1100px меню становится drawer, до 800px колонки складываются, до 600px карточки правой колонки идут последовательно с полями страницы 20px. Строка подписи и точек активности переносится при нехватке места. Главная сохраняет следующий урок, практику, направления и фактический прогресс по урокам.
 
-[Scoped brief](../../.impeccable/surfaces/src-pages-platform-home-ui-platform-home-page-tsx.md) и [reference contract](../../.impeccable/review/home-uxcel-refinement.md) описывают этот вариант. Снимки: [desktop](../../.impeccable/review/uxcel-home-desktop.png), [mobile](../../.impeccable/review/uxcel-home-mobile.png), [320px](../../.impeccable/review/uxcel-home-narrow.png). Это документация визуальной итерации; она не меняет контракты авторизации, API или сохранения и не подтверждает выполнение тестовых наборов.
+Бриф и снимки главной для desktop, mobile и ширины 320px сохранены в локальном архиве визуальных проверок.

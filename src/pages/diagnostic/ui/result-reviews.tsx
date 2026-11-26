@@ -78,7 +78,7 @@ export function ResultReviews({
                     {signedIn && (
                       <div className="diagnostic-review-actions">
                         <SaveButton kind="exam_question" id={question.id} />
-                        <ReportItem itemId={question.id} />
+                        <ReportItem itemId={question.id} labeled />
                       </div>
                     )}
                   </li>

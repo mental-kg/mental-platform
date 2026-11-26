@@ -119,21 +119,21 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-field);
   background: var(--card);
   cursor: pointer;
   transition:
     background-color 160ms,
     border-color 160ms;
 }
-.lesson-option:hover {
-  border-color: var(--selection-border);
-  background: var(--selection-soft);
+.lesson-option:hover:not(.is-selected, :has(input:disabled)) {
+  border-color: var(--control-border);
+  background: var(--surface-subtle);
 }
 .lesson-option.is-selected {
-  border: 2px solid var(--primary);
-  padding: 17px 21px;
+  border-color: var(--selection-border);
   background: var(--selection-soft);
 }
 .lesson-option input {
@@ -227,7 +227,7 @@
   position: sticky;
   bottom: 0;
   z-index: 10;
-  border-top: 1px solid var(--border);
+  border-top: 2px solid var(--border);
   padding: 22px 30px max(22px, env(safe-area-inset-bottom));
   background: var(--background);
 }
@@ -258,12 +258,8 @@
   align-items: center;
   gap: 12px;
 }
-.lesson-workspace .ui-button,
-.lesson-dialog .ui-button {
-  min-height: 48px;
-  border-radius: 12px;
-  font-size: 15px;
-  padding: 12px 22px;
+.lesson-footer__actions > .ui-button-primary {
+  min-height: var(--action-height);
 }
 .lesson-footer--correct {
   background: var(--success-soft);
@@ -682,15 +678,13 @@
     background-color 180ms,
     border-color 180ms;
 }
-.lesson-icon-button,
-.lesson-workspace .ui-button {
+.lesson-icon-button {
   transition:
     background-color 150ms,
     color 150ms,
     transform 120ms;
 }
-.lesson-icon-button:active,
-.lesson-workspace .ui-button:active:not(:disabled) {
+.lesson-icon-button:active {
   transform: scale(0.97);
 }
 .lesson-dialog[data-state='open'] {
@@ -879,8 +873,7 @@
     animation: none !important;
     transition: none !important;
   }
-  .lesson-icon-button:active,
-  .lesson-workspace .ui-button:active:not(:disabled) {
+  .lesson-icon-button:active {
     transform: none;
   }
 }
