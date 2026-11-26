@@ -9,16 +9,7 @@ import {
 } from '@/features/streak';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  Clock3,
-  Check,
-  X,
-  Volume2,
-  VolumeX,
-  Target,
-  CircleCheck,
-} from 'lucide-react';
+import { ArrowRight, Clock3, X, Target, CircleCheck } from 'lucide-react';
 import {
   finishPractice,
   practiceAttemptOptions,
@@ -42,6 +33,9 @@ import {
   MathReferenceProvider,
   QuestionVisuals,
   LessonDialog,
+  LessonHeader,
+  LessonChoice,
+  focusLessonHeading,
   ResultCount,
   LessonReviewArt,
 } from '@/shared/ui';
@@ -343,8 +337,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
     selection?.questionId === question?.id ? selection?.optionId : null;
   const finished = attempt?.status === 'finished';
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    focusLessonHeading(heading.current);
   }, [question?.id, finished, repeatIntro]);
   useEffect(() => {
     function handle(event: KeyboardEvent) {
@@ -484,10 +477,22 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
       ? (attempt.progress.answered / total) * 100
       : 0;
   return (
-    <div className="lesson-workspace practice-workspace">
-      <header className="lesson-header">
-        <div className="lesson-header__inner">
+    <div className="lesson-workspace lesson-workspace--practice practice-workspace">
+      <LessonHeader
+        title={attempt.title}
+        status={
+          finished
+            ? 'Тренировка завершена'
+            : repeating || repeatIntro
+              ? `Повтор ошибок · осталось ${String(repetition.remaining.length)}`
+              : `Вопрос ${String(index + 1)} из ${String(attempt.questions.length)}`
+        }
+        progress={progress}
+        progressLabel="Прогресс тренировки"
+        sound={sounds}
+        close={
           <button
+            type="button"
             className="lesson-icon-button"
             aria-label="Выйти из тренировки"
             disabled={answer.isPending || finish.isPending}
@@ -496,42 +501,10 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
               else setDialog('exit');
             }}
           >
-            <X size={24} />
+            <X size={24} aria-hidden="true" />
           </button>
-          <div className="lesson-header__progress">
-            <div className="lesson-header__labels">
-              <span>{attempt.title}</span>
-              <span>
-                {finished
-                  ? 'Тренировка завершена'
-                  : repeating || repeatIntro
-                    ? `Повтор ошибок · осталось ${String(repetition.remaining.length)}`
-                    : `Вопрос ${String(index + 1)} из ${String(attempt.questions.length)}`}
-              </span>
-            </div>
-            <div
-              className="lesson-progress"
-              role="progressbar"
-              aria-label="Прогресс тренировки"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progress)}
-            >
-              <span
-                style={{ transform: `scaleX(${String(progress / 100)})` }}
-              />
-            </div>
-          </div>
-          <button
-            className="lesson-icon-button"
-            aria-label={sounds.enabled ? 'Выключить звук' : 'Включить звук'}
-            aria-pressed={sounds.enabled}
-            onClick={sounds.toggle}
-          >
-            {sounds.enabled ? <Volume2 size={22} /> : <VolumeX size={22} />}
-          </button>
-        </div>
-      </header>
+        }
+      />
       <main className="lesson-main" id="platform-main">
         {finished ? (
           <section className="lesson-interlude lesson-result">
@@ -597,7 +570,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
           question && (
             <MathReferenceProvider key={question.id}>
               <section
-                className="lesson-question practice-question"
+                className="lesson-question lesson-question--practice practice-question"
                 key={question.id}
               >
                 {passage && (
@@ -620,7 +593,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                     {passage.attribution && <p>{passage.attribution}</p>}
                   </details>
                 )}
-                <div className="practice-question__heading">
+                <div className="lesson-question__heading">
                   <h1
                     className="question-text"
                     ref={heading}
@@ -629,7 +602,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                   >
                     <MathText text={question.stem || question.prompt} />
                   </h1>
-                  <div className="practice-question__tools">
+                  <div className="lesson-question__tools">
                     <SaveButton kind="bank_item" id={question.id} />
                     <ReportItem itemId={question.id} />
                   </div>
@@ -671,40 +644,20 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                           : 'incorrect'
                         : '';
                     return (
-                      <label
+                      <LessonChoice
                         key={option.id}
-                        className={`lesson-option ${selected ? 'is-selected' : ''} ${result ? `is-${result}` : ''}`}
-                      >
-                        <input
-                          type="radio"
-                          name={`practice-${question.id}`}
-                          aria-label={`${option.id}. ${option.text}`}
-                          checked={selected}
-                          onChange={() => {
-                            setSelection({
-                              questionId: question.id,
-                              optionId: option.id,
-                            });
-                          }}
-                        />
-                        <span className="lesson-option__text">
-                          <MathText text={option.text} bigFractions />
-                        </span>
-                        <span
-                          className="lesson-option__result"
-                          aria-hidden="true"
-                        >
-                          {result ? (
-                            result === 'correct' ? (
-                              <Check size={20} />
-                            ) : (
-                              <X size={20} />
-                            )
-                          ) : (
-                            option.id
-                          )}
-                        </span>
-                      </label>
+                        group={`practice-${question.id}`}
+                        marker={option.id}
+                        text={option.text}
+                        selected={selected}
+                        result={result || undefined}
+                        onSelect={() => {
+                          setSelection({
+                            questionId: question.id,
+                            optionId: option.id,
+                          });
+                        }}
+                      />
                     );
                   })}
                 </fieldset>
@@ -730,10 +683,10 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
         >
           <div className="lesson-footer__inner">
             <div className="lesson-footer__message" role="status">
-              <span className="practice-miki-slot" aria-hidden="true">
+              <span className="lesson-miki-slot" aria-hidden="true">
                 {review && !repeatIntro && (
                   <MikiCompanion
-                    size="var(--practice-miki-size)"
+                    size="var(--lesson-miki-size)"
                     reaction={mikiReaction}
                     active={dialog === null}
                     decorative
@@ -831,7 +784,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
           if (!open) setDialog(null);
         }}
         title="Разберём ответ"
-        className="practice-explanation-dialog"
+        className="lesson-explanation-dialog"
         description="Посмотрите, как получить правильный ответ."
       >
         {review && question && (

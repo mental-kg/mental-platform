@@ -32,7 +32,7 @@ function Formula({
   );
 }
 
-function PlainText({
+function LegacyNumbers({
   text,
   bigFractions,
 }: {
@@ -72,6 +72,42 @@ function PlainText({
     <>
       {nodes}
       {text.slice(end)}
+    </>
+  );
+}
+
+// Plain bank questions also use powers outside TeX delimiters. Match complete
+// math tokens so that letters or digits inside Russian words and IDs stay prose.
+const plainPower =
+  /(?<![\p{L}\p{N}_\\^])(\d+(?:[.,]\d+)?[a-z]?|[a-z]|\([-−]?\d+(?:\/\d+)?\))\^(?:\(([-−]?(?:\d+[a-z]?|[a-z])(?:\/\d+)?)\)|([-−]?\d+|[a-z]))(?![\p{L}\p{N}_^]|[.,]\d)/giu;
+
+function PlainText({
+  text,
+  bigFractions,
+}: {
+  text: string;
+  bigFractions: boolean;
+}) {
+  const nodes: ReactNode[] = [];
+  let end = 0;
+  for (const match of text.matchAll(plainPower)) {
+    const [, base = '', grouped, simple = ''] = match;
+    const exponent = grouped ?? simple;
+    nodes.push(
+      <Fragment key={match.index}>
+        <LegacyNumbers
+          text={text.slice(end, match.index)}
+          bigFractions={bigFractions}
+        />
+        <Formula value={`${base}^{${exponent}}`.replace(/−/g, '-')} />
+      </Fragment>,
+    );
+    end = match.index + match[0].length;
+  }
+  return (
+    <>
+      {nodes}
+      <LegacyNumbers text={text.slice(end)} bigFractions={bigFractions} />
     </>
   );
 }

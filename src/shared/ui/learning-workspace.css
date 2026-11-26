@@ -66,7 +66,7 @@
   padding: 42px 30px 60px;
   margin: 0 auto;
 }
-.lesson-main h1 {
+.lesson-main :is(h1, .lesson-question__title) {
   font-size: clamp(24px, 2.1vw, 30px);
   line-height: 1.4;
   font-weight: 600;
@@ -76,7 +76,7 @@
   margin: 0 auto 32px;
   text-wrap: balance;
 }
-.lesson-main h1:focus {
+.lesson-main :is(h1, .lesson-question__title):focus {
   outline: none;
 }
 .lesson-question__grid,
@@ -504,7 +504,7 @@
   .lesson-main {
     padding: 28px 20px 40px;
   }
-  .lesson-main h1 {
+  .lesson-main :is(h1, .lesson-question__title) {
     font-size: 23px;
     margin-bottom: 24px;
   }
@@ -720,7 +720,7 @@
   animation: lesson-confetti 1000ms var(--ease-out);
 }
 .lesson-result__stats > div {
-  animation: lesson-copy-in 400ms var(--ease-out) both;
+  animation: lesson-result-in 400ms var(--ease-out) both;
 }
 .lesson-result__stats > div:nth-child(2) {
   animation-delay: 80ms;
@@ -738,7 +738,7 @@
   gap: 8px;
   margin: 36px auto 0;
   width: min(100%, 320px);
-  animation: lesson-copy-in 400ms 200ms var(--ease-out) both;
+  animation: lesson-result-in 400ms 200ms var(--ease-out) both;
 }
 .lesson-result__actions .ui-button {
   width: 100%;
@@ -875,5 +875,96 @@
   }
   .lesson-icon-button:active {
     transform: none;
+  }
+}
+
+.lesson-question--practice {
+  max-width: 760px;
+  margin: auto;
+}
+.lesson-workspace--practice .lesson-option__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson-workspace--practice .lesson-header__labels {
+  overflow-wrap: anywhere;
+}
+
+.lesson-workspace--practice {
+  --lesson-miki-size: 72px;
+}
+.lesson-miki-slot {
+  width: var(--lesson-miki-size);
+  height: var(--lesson-miki-size);
+  flex: 0 0 var(--lesson-miki-size);
+}
+.lesson-workspace--practice .lesson-footer .lesson-footer__message {
+  display: flex;
+  min-height: var(--lesson-miki-size);
+}
+@media (max-width: 640px) {
+  .lesson-workspace--practice {
+    --lesson-miki-size: 56px;
+  }
+  .lesson-workspace--practice .lesson-footer__message {
+    gap: 12px;
+  }
+}
+
+.lesson-workspace--practice .answer-feedback[data-result='correct'] {
+  color: var(--game-success-text);
+}
+
+@media (max-width: 760px) {
+  .lesson-workspace--practice
+    .lesson-footer
+    .lesson-footer__message:has(> .lesson-miki-slot:empty):not(
+      :has(.lesson-footer__receipt, .answer-feedback)
+    ) {
+    display: none;
+  }
+}
+
+.lesson-question__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lesson-question__heading .question-text {
+  flex: 1;
+  margin-top: 5px;
+}
+.lesson-question__tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+@media (max-width: 540px) {
+  .lesson-question__heading {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .lesson-question__tools {
+    align-self: flex-end;
+  }
+  .lesson-question__heading .question-text {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+}
+
+.lesson-main > .lesson-result {
+  animation-name: lesson-result-in;
+}
+
+/* Keep the result and its actions legible throughout the entrance. */
+@keyframes lesson-result-in {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
   }
 }

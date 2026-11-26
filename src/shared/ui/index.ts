@@ -50,3 +50,10 @@ export { MathReferenceProvider } from './math-reference';
 export { LessonReviewArt } from './review-art';
 export { ToastProvider, useToast } from './toast';
 export { Miki } from './miki/miki';
+
+export {
+  LessonHeader,
+  LessonChoice,
+  focusLessonHeading,
+} from './lesson-workspace';
+export { LessonExplanationText } from './lesson-explanation-text';

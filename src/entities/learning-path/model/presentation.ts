@@ -14,7 +14,10 @@ export function selectLearnSubject(
     const parsed = subjectSchema.safeParse(subject);
     return parsed.success ? parsed.data : 'math';
   }
-  return plan?.items[0]?.subjectSlug ?? 'math';
+  return (
+    plan?.items.find((item) => item.status === 'pending' && item.subjectSlug)
+      ?.subjectSlug ?? 'math'
+  );
 }
 
 export const unitClosed = (state: LearnUnit['state']) =>

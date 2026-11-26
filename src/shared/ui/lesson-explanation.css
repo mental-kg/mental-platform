@@ -1,82 +1,82 @@
-.practice-explanation-dialog {
+.lesson-explanation-dialog {
   width: min(680px, calc(100% - 32px));
 }
-.practice-explanation {
+.lesson-explanation {
   display: grid;
   gap: 28px;
   margin-top: 24px;
   color: var(--foreground);
 }
-.practice-explanation section {
+.lesson-explanation section {
   min-width: 0;
 }
-.practice-explanation h3 {
+.lesson-explanation h3 {
   margin: 0 0 10px;
   font-size: 17px;
   line-height: 1.4;
   font-weight: 600;
 }
-.practice-explanation__answer {
+.lesson-explanation__answer {
   padding: 18px 20px;
   border-radius: 12px;
   background: var(--selection-soft);
   color: var(--selection-text);
 }
-.practice-explanation__text {
+.lesson-explanation__text {
   min-width: 0;
   font-size: 16px;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
-.practice-explanation__text p {
+.lesson-explanation__text p {
   margin: 0 0 12px;
 }
-.practice-explanation__text p:last-child {
+.lesson-explanation__text p:last-child {
   margin-bottom: 0;
 }
-.practice-explanation__text strong {
+.lesson-explanation__text strong {
   font-weight: 600;
 }
-.practice-explanation__text ol,
-.practice-explanation__text ul {
+.lesson-explanation__text ol,
+.lesson-explanation__text ul {
   padding-left: 24px;
   margin: 12px 0;
 }
-.practice-explanation__text li {
+.lesson-explanation__text li {
   padding-left: 6px;
   margin: 10px 0;
 }
-.practice-explanation__text li::marker {
+.lesson-explanation__text li::marker {
   color: var(--selection-text);
   font-weight: 600;
 }
-.practice-explanation__formula {
+.lesson-explanation__formula {
   padding: 12px 0;
   min-width: 0;
   overflow-x: auto;
 }
-.practice-explanation .math-display {
+.lesson-explanation .math-display {
   max-width: 100%;
 }
-.practice-explanation .katex-display {
+.lesson-explanation .katex-display {
   margin: 0;
   text-align: left;
 }
 @media (max-width: 480px) {
-  .practice-explanation {
+  .lesson-explanation {
     gap: 22px;
   }
-  .practice-explanation__answer {
+  .lesson-explanation__answer {
     padding: 16px;
   }
-  .practice-explanation__text {
+  .lesson-explanation__text {
     font-size: 15px;
   }
 }
 
-.practice-explanation__text ol {
+.lesson-explanation__text ol {
   list-style: decimal;
 }
-.practice-explanation__text ul {
+.lesson-explanation__text ul {
   list-style: disc;
 }

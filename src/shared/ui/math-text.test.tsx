@@ -1,6 +1,10 @@
 import { render, waitFor } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
+import { preloadMath } from './math-renderer';
 import { MathText } from './math-text';
+
+// These assertions exercise typesetting after the lazy renderer is available.
+beforeAll(preloadMath);
 
 it('typesets fractions and percentage arithmetic while preserving Russian prose', async () => {
   const { container } = render(
@@ -90,4 +94,39 @@ it('keeps sentence punctuation attached to an inline formula', async () => {
     container.querySelector('.math-token > span:last-child')?.textContent,
   ).toBe('.');
   expect(container.textContent).toContain('. Далее.');
+});
+
+it('typesets every plain power in an integer-statements question', async () => {
+  const { container } = render(
+    <MathText text="I. число a^2 - 1 делится на 6; II. число a^2 + a + 2 нечётно; III. a^2 > a." />,
+  );
+  await waitFor(() => {
+    expect(container.querySelectorAll('msup')).toHaveLength(3);
+  });
+  expect(
+    [...container.querySelectorAll('annotation')].map(
+      (node) => node.textContent,
+    ),
+  ).toEqual(['a^{2}', 'a^{2}', 'a^{2}']);
+});
+
+it('supports numeric, variable and signed exponents in plain bank notation', async () => {
+  const { container } = render(
+    <MathText text="3x^12, 2^x, 2^(2x), (2/5)^(-2), 9^(1/2)." />,
+  );
+  await waitFor(() => {
+    expect(container.querySelectorAll('msup')).toHaveLength(5);
+  });
+  expect(
+    [...container.querySelectorAll('annotation')].map(
+      (node) => node.textContent,
+    ),
+  ).toEqual(['3x^{12}', '2^{x}', '2^{2x}', '(2/5)^{-2}', '9^{1/2}']);
+});
+
+it('leaves carets in ordinary words, identifiers and unsupported tokens intact', () => {
+  const text = 'текст^2, имяa^2, ID_2^3, код2^3, x^слово, x^1.5 и ^_^';
+  const { container } = render(<MathText text={text} />);
+  expect(container.textContent).toBe(text);
+  expect(container.querySelector('.math-expression')).toBeNull();
 });
