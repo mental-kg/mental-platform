@@ -24,3 +24,7 @@ it.each(['/premium', '/settings', '/saved'])(
     expect(safeReturnTo(path)).toBe(path);
   },
 );
+it('keeps the payment order through sign in', () => {
+  const path = '/premium?order=0b6f1f0e-6a43-4d4e-9d0b-3c2f8a1e7d55';
+  expect(safeReturnTo(path)).toBe(path);
+});
