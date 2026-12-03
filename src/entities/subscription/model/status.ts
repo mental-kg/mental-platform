@@ -15,6 +15,16 @@ export function subscriptionTone(subscription: Subscription) {
   return subscription.status === 'none' ? 'none' : 'expired';
 }
 
+const PLAN_TITLES: Record<string, string> = {
+  pro: 'Pro',
+  premium: 'Premium',
+};
+
+/** Название купленного тарифа. Все тарифы открывают одно и то же, различается только название. */
+export function planTitle(plan: Subscription['plan']) {
+  return (plan && PLAN_TITLES[plan]) || 'Подписка';
+}
+
 export function formatEndsOn(day: Subscription['periodEndsOn']) {
   return day ? 'до ' + bishkekDate.format(new Date(day + 'T12:00:00Z')) : '';
 }

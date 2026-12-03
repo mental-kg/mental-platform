@@ -50,7 +50,7 @@ export const trial: Subscription = {
 export const paid: Subscription = {
   ...trial,
   status: 'active',
-  plan: 'monthly',
+  plan: 'pro',
   source: 'manual',
   isTrial: false,
   trialEndsAt: null,

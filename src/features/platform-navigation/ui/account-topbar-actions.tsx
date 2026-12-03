@@ -2,7 +2,11 @@ import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Clock3 } from 'lucide-react';
-import { subscriptionOptions, subscriptionTone } from '@/entities/subscription';
+import {
+  planTitle,
+  subscriptionOptions,
+  subscriptionTone,
+} from '@/entities/subscription';
 import { pluralRu } from '@/shared/lib/plural-ru';
 import { Avatar } from '@/shared/ui';
 export function AccountTopbarActions({
@@ -37,7 +41,7 @@ export function AccountTopbarActions({
             </span>
           </>
         ) : tone === 'premium' ? (
-          'Premium'
+          planTitle(data?.plan ?? null)
         ) : data ? (
           <>
             <span className="home-upgrade__full">Оформить подписку</span>

@@ -313,7 +313,7 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                     }}
                     className="ui-button ui-button-primary"
                   >
-                    Открыть план с Premium{' '}
+                    Открыть план с подпиской{' '}
                     <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                 )

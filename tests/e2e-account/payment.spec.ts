@@ -100,9 +100,9 @@ test('pay opens the payment page and the return address confirms access', async 
   await expect(
     page.getByRole('heading', { name: 'Оплата прошла' }),
   ).toBeVisible({ timeout: 20_000 });
-  await expect(
-    page.getByRole('heading', { name: 'У вас Premium' }),
-  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'У вас Pro' })).toBeVisible({
+    timeout: 20_000,
+  });
   expect(state.checkouts).toHaveLength(1);
 });
 
