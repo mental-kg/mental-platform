@@ -102,6 +102,28 @@ test('login has no serious axe findings', async ({ page }) => {
   await expectAccessible(page);
 });
 
+test('registration form has no serious axe findings', async ({ page }) => {
+  await rolloutBackend(page, { guest: true });
+  await page.route('**/auth-api/legal/consent', (route) =>
+    route.fulfill({
+      json: {
+        version: 'demo-consent-1',
+        text: 'Демонстрационный текст согласия.',
+        stored_outside_kg: false,
+        effective_from: '2026-11-01',
+        text_sha256: 'a'.repeat(64),
+      },
+    }),
+  );
+  await page.goto('/register');
+  await expect(
+    page.getByRole('heading', { name: 'Создать аккаунт' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Зарегистрироваться' }).click();
+  await expect(page.getByText('Выберите класс.')).toBeVisible();
+  await expectAccessible(page);
+});
+
 test('registration parent consent has no serious axe findings', async ({
   page,
 }) => {

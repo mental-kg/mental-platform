@@ -81,6 +81,7 @@ const completeInput = z.strictObject({
     .max(10)
     .refine((values) => new Set(values).size === values.length),
   consent_version: z.string().min(1).max(40),
+  consultation_id: z.uuid().optional(),
 });
 export type CompleteRegistrationInput = z.infer<typeof completeInput>;
 
@@ -125,6 +126,29 @@ export function completeRegistration(
     signal,
     headers: guestId ? { 'X-Guest-Id': z.uuid().parse(guestId) } : {},
   });
+}
+/**
+ * Анкета, которую этот гость сохранил на mental.kg (гостевая cookie общая для API).
+ * С её id сервер берёт профиль и цели из анкеты, и спрашивать их заново не нужно.
+ * Анкета необязательна: её отсутствие или сбой чтения не мешают регистрации.
+ */
+export async function findConsultation(signal: AbortSignal, guestId?: string) {
+  try {
+    const found = await request(
+      '/consultation',
+      z.object({ id: z.uuid() }).nullable(),
+      {
+        ...transport,
+        signal,
+        timeoutMs: 5000,
+        headers: guestId ? { 'X-Guest-Id': z.uuid().parse(guestId) } : {},
+      },
+    );
+    return found?.id;
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return undefined;
+  }
 }
 export function startParentConsent(phone: string, signal: AbortSignal) {
   return request('/auth/parent-consent/start', parentStartSchema, {

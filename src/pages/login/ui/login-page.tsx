@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { brandLogo } from '@/shared/branding';
 import { Alert } from '@/shared/ui';
 import { SignInForm } from './sign-in-form';
-import './login-page.css';
 
 export function LoginPage({
   returnTo = '/',
