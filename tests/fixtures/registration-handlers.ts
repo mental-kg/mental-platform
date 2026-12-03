@@ -10,20 +10,30 @@ const consent = {
 };
 const regularToken = 'demo-registration-token-1234567890';
 const childToken = 'demo-child-registration-token-1234567890';
+// Contacts ending in these values already belong to an account.
+const takenToken = 'demo-taken-registration-token-12345';
+const takenContacts = ['+996700000000', 'taken@example.com'];
 const invalid = (code: string, status: number) =>
   HttpResponse.json({ error: { code } }, { status });
 
 // Test-only registration responses.
 export const registrationHandlers = [
   http.get(`*/auth-api/legal/consent`, () => HttpResponse.json(consent)),
+  // A visitor without a guest session has no saved questionnaire.
+  http.get(`*/auth-api/consultation`, () => invalid('unauthorized', 401)),
   http.post(`*/auth-api/auth/register/start`, async ({ request }) => {
     const body: unknown = await request.json();
     if (typeof body !== 'object' || body === null || !('birth_date' in body))
       return invalid('validation_error', 422);
     return HttpResponse.json(
       {
-        registration_token:
-          body.birth_date === '2015-01-01' ? childToken : regularToken,
+        registration_token: takenContacts.some((contact) =>
+          Object.values(body).includes(contact),
+        )
+          ? takenToken
+          : body.birth_date === '2015-01-01'
+            ? childToken
+            : regularToken,
         code_expires_in: 300,
         verification_required: 'email' in body,
       },
@@ -53,6 +63,9 @@ export const registrationHandlers = [
       body.consent_version !== consent.version
     )
       return invalid('consent_version_unknown', 422);
+    // The server names an occupied contact only here, never at the start.
+    if ('token' in body && body.token === takenToken)
+      return invalid('registration_failed', 409);
     const pendingParent = 'token' in body && body.token === childToken;
     return HttpResponse.json(
       {

@@ -14,7 +14,6 @@ import { brandLogo } from '@/shared/branding';
 import { track } from '@/shared/lib/analytics';
 import { normalizeKyrgyzPhone, usePhoneInput } from '@/shared/lib/phone';
 import { Button, OneTimeCodeInput, TextField } from '@/shared/ui';
-import './login-page.css';
 
 function resetError(error: unknown) {
   if (error instanceof ApiError) {

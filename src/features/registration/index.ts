@@ -3,6 +3,7 @@ export {
   startRegistration,
   verifyRegistration,
   completeRegistration,
+  findConsultation,
   startParentConsent,
   confirmParentConsent,
   resendCode,

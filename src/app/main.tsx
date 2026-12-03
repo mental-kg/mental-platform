@@ -8,6 +8,7 @@ import './styles/global.css';
 import './styles/redesign.css';
 import './styles/platform-shell.css';
 import './styles/learning.css';
+import './styles/auth-page.css';
 initializeTheme();
 const reportUnexpected = () =>
   window.dispatchEvent(new Event('mental:unexpected-error'));
