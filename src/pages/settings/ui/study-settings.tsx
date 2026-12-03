@@ -4,7 +4,11 @@ import {
   preferencesOptions,
   useUpdatePreferences,
 } from '@/entities/preference';
-import { formatEndsOn, subscriptionOptions } from '@/entities/subscription';
+import {
+  formatEndsOn,
+  subscriptionOptions,
+  planTitle,
+} from '@/entities/subscription';
 import { errorMessage } from '@/shared/api';
 import { setFeedbackSoundPreference } from '@/shared/lib/audio';
 import { Button, Checkbox, LoadingState, useToast } from '@/shared/ui';
@@ -117,7 +121,7 @@ export function SubscriptionSettings() {
   const query = useQuery(subscriptionOptions());
   const data = query.data;
   const status = data?.isActive
-    ? (data.isTrial ? 'Пробный период ' : 'Premium ') +
+    ? (data.isTrial ? 'Пробный период ' : planTitle(data.plan) + ' ') +
       formatEndsOn(data.periodEndsOn)
     : 'Подписка не активна';
   return (

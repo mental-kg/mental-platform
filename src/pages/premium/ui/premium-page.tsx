@@ -11,6 +11,7 @@ import {
   quotePromo,
   subscriptionOptions,
   subscriptionTone,
+  planTitle,
   tariffsOptions,
   type Subscription,
   type Tariff,
@@ -207,6 +208,7 @@ function TariffPicker({
   const [selection, setSelection] = useState('');
   const chosen =
     tariffs.find((item) => item.code === selection) ??
+    tariffs.find((item) => item.code === subscription.plan) ??
     tariffs.find((item) => item.duration_days === 30) ??
     tariffs[0];
   const active = subscriptionTone(subscription) === 'premium';
@@ -264,8 +266,8 @@ const headings = {
   trial: 'Продолжайте подготовку без перерыва',
   'trial-ending': 'Продолжайте подготовку без перерыва',
   expired: 'Пробный период закончился',
-  none: 'Готовьтесь к ОРТ с Premium',
-  premium: 'У вас Premium',
+  none: 'Готовьтесь к ОРТ с подпиской',
+  premium: 'Подписка активна',
 };
 
 export function PremiumPage({
@@ -305,6 +307,8 @@ export function PremiumPage({
       />
     );
   const tone = subscriptionTone(data);
+  // Пока тариф не куплен, говорим просто «подписка».
+  const paidTitle = tone === 'premium' ? planTitle(data.plan) : 'Подписка';
   const renew = data.actions.some(
     (action) => action.code === 'renew' && action.available,
   );
@@ -316,7 +320,9 @@ export function PremiumPage({
           <h1>
             {data.status === 'canceled' || (tone === 'expired' && !data.isTrial)
               ? 'Подписка не активна'
-              : headings[tone]}
+              : tone === 'premium' && paidTitle !== 'Подписка'
+                ? 'У вас ' + paidTitle
+                : headings[tone]}
           </h1>
           <p>Ваш план, прогресс и сохранённое остаются на месте.</p>
           {(tone !== 'premium' || renew) && (
@@ -331,7 +337,9 @@ export function PremiumPage({
       )}
       <div className="premium-layout">
         <section className="premium-panel" aria-labelledby="premium-benefits">
-          <h2 id="premium-benefits">Что даёт Premium</h2>
+          <h2 id="premium-benefits">
+            Что даёт {paidTitle === 'Подписка' ? 'подписка' : paidTitle}
+          </h2>
           <ul className="premium-benefits">
             {benefits.map(({ Icon, text }) => (
               <li key={text}>
@@ -351,7 +359,8 @@ export function PremiumPage({
                   )}
                 </th>
                 <th scope="col">
-                  Premium{data.isActive && <small>Ваш план</small>}
+                  {paidTitle}
+                  {data.isActive && <small>Ваш план</small>}
                 </th>
               </tr>
             </thead>
@@ -379,7 +388,9 @@ export function PremiumPage({
             {tone === 'premium' ? 'Текущий тариф' : 'Тарифы'}
           </h2>
           {tone === 'premium' && (
-            <p>Premium {formatEndsOn(data.periodEndsOn)}</p>
+            <p>
+              {paidTitle} {formatEndsOn(data.periodEndsOn)}
+            </p>
           )}
           {(tone !== 'premium' || renew) &&
             (tariffs.isPending ? (

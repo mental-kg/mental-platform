@@ -269,6 +269,29 @@ describe('checkout', () => {
       await screen.findByRole('button', { name: /Продлить за/ }),
     ).toBeEnabled();
   });
+
+  it('keeps the purchased tariff selected and named on renewal', async () => {
+    tariffs.items.unshift({
+      code: 'premium',
+      title: 'Premium',
+      duration_days: 30,
+      price_kgs: '7500.00',
+      version: 1,
+      effective_from: now,
+    });
+    try {
+      replies.subscription = () => ({ body: paidSubscription });
+      open();
+      expect(await screen.findByRole('radio', { name: /Pro/ })).toBeChecked();
+      expect(
+        screen.getByRole('button', { name: /Продлить за 3/ }),
+      ).toBeEnabled();
+      expect(screen.getByRole('heading', { name: 'У вас Pro' })).toBeVisible();
+      expect(screen.queryByText(/У вас Premium/)).toBeNull();
+    } finally {
+      tariffs.items.shift();
+    }
+  });
 });
 
 describe('order from the address', () => {
@@ -298,9 +321,7 @@ describe('order from the address', () => {
     expect(
       await screen.findByText('Подписка открыта до 4 января.'),
     ).toBeVisible();
-    expect(
-      screen.getByRole('heading', { name: 'У вас Premium' }),
-    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'У вас Pro' })).toBeVisible();
     const reads = calls.filter((call) => call.url.includes('/orders/')).length;
     await vi.advanceTimersByTimeAsync(9000);
     expect(calls.filter((call) => call.url.includes('/orders/'))).toHaveLength(

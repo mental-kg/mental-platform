@@ -19,9 +19,9 @@ const practicePath = '/practice?attempt=' + rolloutAttemptId;
 
 for (const [subscription, heading] of [
   [trial, 'Продолжайте подготовку без перерыва'],
-  [paid, 'У вас Premium'],
+  [paid, 'У вас Pro'],
   [expired, 'Пробный период закончился'],
-  [noSubscription, 'Готовьтесь к ОРТ с Premium'],
+  [noSubscription, 'Готовьтесь к ОРТ с подпиской'],
 ] as const) {
   test(
     'Premium shows the server state ' + subscription.status,
@@ -33,7 +33,7 @@ for (const [subscription, heading] of [
       ).toBeVisible();
       if (subscription === paid) {
         await expect(
-          page.getByText('Premium до 20 ноября', { exact: true }),
+          page.getByText('Pro до 20 ноября', { exact: true }),
         ).toBeVisible();
       } else {
         await expect(
@@ -236,7 +236,12 @@ test('Premium renders the empty tariff list', async ({ page }) => {
 for (const [state, options, cta, href] of [
   ['with a goal', { target: 180 }, 'Начать занятия по плану', '/path'],
   ['without a goal', {}, 'Указать цель', '/progress#learning-goals'],
-  ['expired', { subscription: expired }, 'Открыть план с Premium', '/premium'],
+  [
+    'expired',
+    { subscription: expired },
+    'Открыть план с подпиской',
+    '/premium',
+  ],
   [
     'guest',
     { guest: true },

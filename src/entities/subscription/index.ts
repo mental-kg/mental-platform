@@ -9,6 +9,7 @@ export {
   formatEndsOn,
   isSubscriptionRequired,
   subscriptionTone,
+  planTitle,
 } from './model/status';
 export {
   subscriptionSchema,
