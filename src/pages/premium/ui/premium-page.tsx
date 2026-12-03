@@ -27,6 +27,15 @@ import {
   Radio,
   TextField,
 } from '@/shared/ui';
+import {
+  checkoutError,
+  useCheckout,
+  type Checkout,
+} from '../model/use-checkout';
+import { formatNumber, money } from './money';
+import { OrderStatus } from './order-status';
+import { PaymentError } from './payment-error';
+import { SupportLink } from './support-link';
 import './premium.css';
 
 const benefits = [
@@ -36,27 +45,8 @@ const benefits = [
   { Icon: ChartNoAxesCombined, text: 'История пробников и сравнение с целью' },
 ];
 
-const numberFormat = new Intl.NumberFormat('ru-KG', {
-  maximumFractionDigits: 2,
-});
-const money = (value: number) => numberFormat.format(value) + ' сом';
 const duration = (days: number) =>
   String(days) + ' ' + pluralRu(days, ['день', 'дня', 'дней']);
-
-function SupportLink() {
-  return env.supportUrl ? (
-    <Button variant="outline" asChild>
-      <a
-        href={env.supportUrl}
-        onClick={() => {
-          track('pay_click', { placement: 'support' });
-        }}
-      >
-        Написать в поддержку
-      </a>
-    </Button>
-  ) : null;
-}
 
 function promoError(error: unknown) {
   if (error instanceof ApiError) {
@@ -73,15 +63,16 @@ function Price({
   available,
   renew,
   promoEnabled,
+  checkout,
 }: {
   tariff: Tariff;
   available: boolean;
   renew: boolean;
   promoEnabled: boolean;
+  checkout: Checkout;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [code, setCode] = useState('');
-  const [paymentHint, setPaymentHint] = useState(false);
   const promoId = useId();
   const quote = useMutation({
     mutationFn: (value: string) =>
@@ -91,6 +82,11 @@ function Price({
     },
   });
   const price = quote.data?.final_price ?? tariff.price_kgs;
+  // Отправляется только код, который сервер принял кнопкой «Применить».
+  const promoCodes = quote.data ? [quote.variables] : [];
+  function resetCheckout() {
+    if (!checkout.pending && checkout.error) checkout.reset();
+  }
   function apply(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (code.trim() && !quote.isPending) quote.mutate(code.trim());
@@ -123,17 +119,18 @@ function Price({
             label="Промокод"
             value={code}
             maxLength={64}
-            disabled={quote.isPending}
+            disabled={quote.isPending || checkout.pending}
             autoComplete="off"
             onChange={(event) => {
               setCode(event.target.value);
               if (quote.isError || quote.data) quote.reset();
+              resetCheckout();
             }}
           />
           <Button
             variant="outline"
             type="submit"
-            disabled={!code.trim()}
+            disabled={!code.trim() || checkout.pending}
             loading={quote.isPending}
           >
             Применить
@@ -143,7 +140,7 @@ function Price({
             <p role="status">
               {quote.data.applied_pct > 0
                 ? 'Скидка по этому коду — ' +
-                  numberFormat.format(quote.data.applied_pct) +
+                  formatNumber(quote.data.applied_pct) +
                   '%'
                 : 'Этот код сейчас не даёт скидку'}
             </p>
@@ -151,21 +148,38 @@ function Price({
         </form>
       )}
       <Button
-        disabled={!available}
+        disabled={!available || quote.isPending}
+        loading={checkout.pending}
         onClick={() => {
           track('pay_click', { placement: 'payment', plan: tariff.code });
-          setPaymentHint(true);
+          checkout.start({
+            tariff: tariff.code,
+            promoCodes,
+            source: 'price',
+          });
         }}
       >
         {renew ? 'Продлить за ' : 'Оплатить '}
         {money(price)}
       </Button>
+      {checkout.error && checkout.source === 'price' && (
+        <PaymentError
+          error={checkout.error}
+          message={checkoutError(checkout.error)}
+        />
+      )}
+      {available && (
+        <p className="premium-note">
+          Оплата на странице Finik: по QR в банковском приложении.
+          Автоматических списаний нет.
+        </p>
+      )}
       <p>
         <a href={env.privacyUrl}>Политика конфиденциальности</a>
         {' · '}
         <a href={env.termsUrl}>Пользовательское соглашение</a>
       </p>
-      {(!available || paymentHint) && (
+      {!available && (
         <p>
           Онлайн-оплата картой скоро появится.
           {env.supportUrl && ' Оформить подписку можно через поддержку.'}
@@ -183,10 +197,12 @@ function TariffPicker({
   tariffs,
   subscription,
   promoEnabled,
+  checkout,
 }: {
   tariffs: Tariff[];
   subscription: Subscription;
   promoEnabled: boolean;
+  checkout: Checkout;
 }) {
   const [selection, setSelection] = useState('');
   const chosen =
@@ -214,8 +230,10 @@ function TariffPicker({
               <Radio
                 name="tariff"
                 checked={chosen.code === tariff.code}
+                disabled={checkout.pending}
                 onChange={() => {
                   setSelection(tariff.code);
+                  checkout.reset();
                 }}
               />
               {tariff.title} · {money(tariff.price_kgs)} ·{' '}
@@ -236,6 +254,7 @@ function TariffPicker({
         promoEnabled={promoEnabled}
         renew={active}
         available={action?.available ?? false}
+        checkout={checkout}
       />
     </>
   );
@@ -249,7 +268,15 @@ const headings = {
   premium: 'У вас Premium',
 };
 
-export function PremiumPage() {
+export function PremiumPage({
+  orderId,
+  onOrder,
+}: {
+  /** Заказ из адреса `/premium?order=<id>`. */
+  orderId?: string | undefined;
+  onOrder: (orderId: string) => unknown;
+}) {
+  const checkout = useCheckout(onOrder);
   const subscription = useQuery(subscriptionOptions());
   const tariffs = useQuery(tariffsOptions());
   const tracked = useRef(false);
@@ -299,6 +326,9 @@ export function PremiumPage() {
           )}
         </div>
       </header>
+      {orderId && (
+        <OrderStatus key={orderId} orderId={orderId} checkout={checkout} />
+      )}
       <div className="premium-layout">
         <section className="premium-panel" aria-labelledby="premium-benefits">
           <h2 id="premium-benefits">Что даёт Premium</h2>
@@ -365,6 +395,7 @@ export function PremiumPage() {
                 tariffs={tariffs.data.items}
                 promoEnabled={tariffs.data.promo_enabled}
                 subscription={data}
+                checkout={checkout}
               />
             ))}
         </section>

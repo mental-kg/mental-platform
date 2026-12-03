@@ -164,7 +164,10 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 - `GET /subscription` возвращает план, `none | trialing | active | expired | canceled`, источник, флаги `isActive`, `isTrial`, `trialUsed`, даты пробного и текущего периода, `periodEndsOn` по Бишкеку, `daysLeft`, `secondsLeft`, `enforced`, действия `subscribe` и `renew` и `serverNow`.
 - `GET /tariffs` возвращает `items` с кодом, названием, длительностью, ценой в сомах, версией и датой вступления в силу, а также `promo_enabled`. Форма промокода видна только при `true`; отсутствие поля у старого API трактуется как `false`. Клиент принимает цены Decimal как строки или числа.
 - `POST /promo/quote` принимает `base_price` и `promo_codes`. Результат содержит базовую и итоговую цену, скидку, применённые проценты, ограничение `cap_pct`, признак `capped` и применённые коды. Недействительный код отвечает `422 promo_invalid`, превышение частоты — `429`.
-- `403 subscription_required` обозначает ограничение учебного метода. Фронтенд обновляет статус подписки и показывает выход к тарифам и пробникам. Эквайринг пока не подключён. Сервер возвращает `available: false` и `reason: payments_unavailable`.
+- `403 subscription_required` обозначает ограничение учебного метода. Фронтенд обновляет статус подписки и показывает выход к тарифам и пробникам.
+- Действие с `available: true` разрешает оплату; без эквайринга сервер возвращает `available: false` и `reason: payments_unavailable`.
+- `POST /subscription/checkout` принимает `tariff` и `promo_codes`, отвечает `201` заказом: `orderId`, `status` (`created | paid | canceled | expired`), `tariff`, `tariffTitle`, `durationDays`, `baseAmountKgs` и `amountKgs` (строки), `promoCodes`, `paymentUrl` (https или `null`), `expiresAt`, `paidAt`, `serverNow`. Ошибки: `401`, `422 subscription_plan_unknown | promo_invalid | promo_duplicate | invalid_input | order_free`, `429`, `502 payment_provider_error`, `503 payments_unavailable`. Таймаут клиента — 30 секунд.
+- `GET /subscription/orders/{orderId}` возвращает тот же заказ; чужой или несуществующий — `404 order_not_found`. Клиент опрашивает раз в 3 секунды до `paid` или `canceled`, а после `expiresAt` ещё 150 секунд по `serverNow`.
 
 ## Закладки
 

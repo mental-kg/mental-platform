@@ -60,5 +60,21 @@ export const quoteSchema = z.object({
   applied: z.array(z.object({ code: z.string(), discount_pct: decimal })),
 });
 
+export const orderSchema = z.object({
+  orderId: z.uuid(),
+  status: z.enum(['created', 'paid', 'canceled', 'expired']),
+  tariff: z.string().min(1),
+  tariffTitle: z.string(),
+  durationDays: z.number().int().positive(),
+  baseAmountKgs: decimal,
+  amountKgs: decimal,
+  promoCodes: z.array(z.string()),
+  paymentUrl: z.url({ protocol: /^https$/ }).nullable(),
+  expiresAt: timestamp,
+  paidAt: timestamp.nullable(),
+  serverNow: timestamp,
+});
+
+export type Order = z.infer<typeof orderSchema>;
 export type Subscription = z.infer<typeof subscriptionSchema>;
 export type Tariff = z.infer<typeof tariffSchema>;
