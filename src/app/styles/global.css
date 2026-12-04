@@ -1030,3 +1030,15 @@ strong {
     font-size: 13px;
   }
 }
+
+/* Варианты ответа сеткой 2×2, как в бланке ОРТ (shared/lib/options-grid.ts). */
+.options-grid-2x2 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 340px) {
+  .options-grid-2x2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

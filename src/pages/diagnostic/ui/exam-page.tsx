@@ -30,6 +30,7 @@ import { metadataOptions, getVariantName } from '../model/queries';
 import { QuestionText } from './question-text';
 import { DiagnosticTransitionScreen } from './transition-screen';
 import './diagnostic.css';
+import { optionsGridClass } from '@/shared/lib/options-grid';
 
 function Workspace({
   id,
@@ -533,7 +534,10 @@ function Workspace({
                     ))}
                   </div>
                 )}
-                <fieldset className="diagnostic-answers" disabled={disabled}>
+                <fieldset
+                  className={`diagnostic-answers ${optionsGridClass(question.options)}`}
+                  disabled={disabled}
+                >
                   <legend className="sr-only">Выберите ответ</legend>
                   {question.options.map((option) => (
                     <AnswerOption
