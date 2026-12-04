@@ -42,7 +42,12 @@ test('short answer options are laid out as a 2×2 grid', async ({ page }) => {
       }),
     );
   expect(boxes).toHaveLength(4);
-  const [a, b, v, g] = boxes;
+  const [a, b, v, g] = boxes as [
+    (typeof boxes)[number],
+    (typeof boxes)[number],
+    (typeof boxes)[number],
+    (typeof boxes)[number],
+  ];
   expect(a.y).toBe(b.y);
   expect(b.x).toBeGreaterThan(a.x);
   expect(v.y).toBeGreaterThan(a.y);
