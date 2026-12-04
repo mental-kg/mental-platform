@@ -52,6 +52,7 @@ import { practiceArt } from './practice-art';
 import { PracticeExplanation } from './practice-explanation';
 import { usePracticeRepetition } from '../model/use-practice-repetition';
 import { MikiCompanion, type MikiReaction } from '@/shared/ui/miki';
+import { optionsGridClass } from '@/shared/lib/options-grid';
 
 function SetsGroup({
   title,
@@ -628,7 +629,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
                   </div>
                 )}
                 <fieldset
-                  className="lesson-options"
+                  className={`lesson-options ${optionsGridClass(question.options)}`}
                   disabled={
                     Boolean(review) || answer.isPending || finish.isPending
                   }

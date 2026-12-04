@@ -30,6 +30,7 @@ import {
   TextField,
 } from '@/shared/ui';
 import './course-learning.css';
+import { optionsGridClass } from '@/shared/lib/options-grid';
 
 export function CourseLearningPage({ lessonId }: { lessonId: string }) {
   const query = useQuery(lessonOptions(lessonId));
@@ -215,6 +216,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
             />
           ) : (
             <fieldset
+              className={optionsGridClass(question.options)}
               aria-labelledby="course-lesson-stem"
               disabled={submission.isPending}
             >

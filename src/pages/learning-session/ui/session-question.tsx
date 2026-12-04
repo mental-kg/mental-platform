@@ -12,6 +12,7 @@ import {
   MathText,
   TextField,
 } from '@/shared/ui';
+import { optionsGridClass } from '@/shared/lib/options-grid';
 
 export function SessionQuestion({
   question,
@@ -115,7 +116,10 @@ export function SessionQuestion({
             }}
           />
         ) : (
-          <fieldset className="lesson-options" disabled={locked}>
+          <fieldset
+            className={`lesson-options ${optionsGridClass(question.options)}`}
+            disabled={locked}
+          >
             <legend className="sr-only">Выбери один ответ</legend>
             {question.options.map((option) => {
               const feedback = submitted?.feedback;
