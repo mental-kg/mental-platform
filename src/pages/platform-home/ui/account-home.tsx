@@ -19,6 +19,7 @@ import {
 import { isSubscriptionRequired } from '@/entities/subscription';
 import { SubscriptionCard } from '@/features/subscription-access';
 import { LearnStartButton } from '@/features/learn-activity';
+import { ReminderPrompt } from '@/features/reminder-channels';
 import type { Session } from '@/entities/session';
 import { Button, Skeleton } from '@/shared/ui';
 import { errorMessage } from '@/shared/api';
@@ -287,6 +288,7 @@ export function AccountHome({ profile }: { profile: Session }) {
             : 'Продолжим подготовку'}
         </h1>
       </header>
+      <ReminderPrompt />
       <div className="home-layout">
         <div className="home-content">
           <NextAction exams={metadata.data?.items} />

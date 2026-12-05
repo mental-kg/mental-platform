@@ -9,6 +9,7 @@ import {
   subscriptionOptions,
   planTitle,
 } from '@/entities/subscription';
+import { ReminderChannels } from '@/features/reminder-channels';
 import { errorMessage } from '@/shared/api';
 import { setFeedbackSoundPreference } from '@/shared/lib/audio';
 import { Button, Checkbox, LoadingState, useToast } from '@/shared/ui';
@@ -80,6 +81,47 @@ export function StudySettings() {
                 }}
               />
             </label>
+            <label className="settings-toggle">
+              <span>Напоминание о занятии</span>
+              <Checkbox
+                checked={data.reminders}
+                disabled={update.isPending}
+                onChange={(event) => {
+                  update.mutate(
+                    { reminders: event.target.checked },
+                    {
+                      onSuccess: (settings) => {
+                        toast({
+                          text: settings.reminders
+                            ? 'Напоминания включены'
+                            : 'Напоминания выключены',
+                        });
+                      },
+                    },
+                  );
+                }}
+              />
+            </label>
+            <label className="settings-toggle">
+              <span>Время напоминания</span>
+              <input
+                type="time"
+                defaultValue={data.reminder_time}
+                disabled={!data.reminders}
+                aria-label="Время напоминания"
+                onBlur={(event) => {
+                  const time = event.target.value;
+                  if (
+                    time !== data.reminder_time &&
+                    /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
+                  )
+                    update.mutate({ reminder_time: time });
+                }}
+              />
+            </label>
+            <p>Время указано по Бишкеку.</p>
+            <h3 className="settings-subheading">Куда напоминать</h3>
+            <ReminderChannels />
             {update.isError && (
               <p role="alert" className="field-error">
                 {errorMessage(update.error)}
@@ -90,20 +132,7 @@ export function StudySettings() {
       </section>
       <section id="notifications" className="settings-section">
         <h2>Уведомления</h2>
-        <p>Скоро: напоминания в Telegram.</p>
-        <label className="settings-toggle">
-          Напоминание о занятии{' '}
-          <Checkbox checked={data?.reminders ?? false} disabled readOnly />
-        </label>
-        <label className="settings-toggle">
-          Время напоминания{' '}
-          <input
-            type="time"
-            value={data?.reminder_time ?? '18:00'}
-            disabled
-            readOnly
-          />
-        </label>
+        <p>Скоро: отчёты и новости курсов.</p>
         <label className="settings-toggle">
           Еженедельный отчёт{' '}
           <Checkbox checked={data?.weekly_report ?? false} disabled readOnly />
