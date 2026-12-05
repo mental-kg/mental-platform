@@ -18,6 +18,7 @@ import {
   type LearnSubject,
   subjectSchema,
 } from '@/entities/learning-path';
+import { ReminderPrompt } from '@/features/reminder-channels';
 import { ApiError } from '@/shared/api';
 import { Dropdown, ErrorState, Skeleton } from '@/shared/ui';
 import { pathOffset, sectionSceneIndices } from '../model/path-layout';
@@ -241,6 +242,7 @@ export function LearningPathPage({
         )}
       </div>
       <div className="learn-path-main">
+        <ReminderPrompt />
         {path.isError && (
           <ErrorState
             title="Не удалось загрузить путь"
