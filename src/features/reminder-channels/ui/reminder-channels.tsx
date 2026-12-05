@@ -5,6 +5,7 @@ import {
   remindersStatusOptions,
   useLinkTelegram,
   useRefreshReminders,
+  useSyncPreferencesOnNewChannel,
   useUnlinkTelegram,
 } from '../api/reminders';
 import {
@@ -61,6 +62,10 @@ export function ReminderChannels() {
   const unlink = useUnlinkTelegram();
   const push = useBrowserPush(() => void refresh());
   const [manualLink, setManualLink] = useState<string>();
+  useSyncPreferencesOnNewChannel(
+    status.data &&
+      Number(status.data.telegram_linked) + status.data.push_devices,
+  );
 
   if (config.isPending || status.isPending)
     return <LoadingState text="Загружаем каналы напоминаний…" />;

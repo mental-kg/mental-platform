@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   queryOptions,
   useMutation,
@@ -6,6 +7,7 @@ import {
 import { z } from 'zod';
 import { env } from '@/shared/config';
 import { request } from '@/shared/api';
+import { preferencesOptions } from '@/entities/preference';
 
 const transport = { baseUrl: env.authApiUrl, requestedWith: false };
 const configKey = ['reminders-config'] as const;
@@ -60,7 +62,12 @@ export const remindersStatusOptions = () =>
 
 function useRefreshStatus() {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: statusKey });
+  // Подключение канала включает напоминания на сервере: переключатель в настройках тоже обновляем.
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: statusKey }),
+      client.invalidateQueries({ queryKey: preferencesOptions().queryKey }),
+    ]);
 }
 
 export function useLinkTelegram() {
@@ -108,4 +115,21 @@ export function removePushSubscription(endpoint: string) {
 
 export function useRefreshReminders() {
   return useRefreshStatus();
+}
+
+/** Сервер включает напоминания, когда подключён новый канал: обновить переключатель в настройках. */
+export function useSyncPreferencesOnNewChannel(channels: number | undefined) {
+  const client = useQueryClient();
+  const previous = useRef(channels);
+  useEffect(() => {
+    if (
+      channels !== undefined &&
+      previous.current !== undefined &&
+      channels > previous.current
+    )
+      void client.invalidateQueries({
+        queryKey: preferencesOptions().queryKey,
+      });
+    previous.current = channels;
+  }, [channels, client]);
 }
