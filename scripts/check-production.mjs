@@ -4,6 +4,10 @@ const files = readdirSync('dist', { recursive: true });
 const indexHtml = readFileSync('dist/index.html', 'utf8');
 const robots = readFileSync('dist/robots.txt', 'utf8');
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const reminderWorker = readFileSync('dist/reminders-sw.js', 'utf8');
+assert.match(reminderWorker, /addEventListener\('push'/);
+assert.match(reminderWorker, /addEventListener\('notificationclick'/);
+assert.ok(files.includes('miki-192.png'), 'notification icon must ship');
 assert.match(robots, /^User-agent: \*$/m);
 for (const route of ['/ort', '/exams/']) {
   assert.ok(robots.includes(`Allow: ${route}\n`), `${route} must be crawlable`);

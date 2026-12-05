@@ -57,7 +57,12 @@ export default defineConfig({
     {
       name: 'public-index-files',
       generateBundle() {
-        for (const fileName of ['robots.txt', 'sitemap.xml']) {
+        for (const fileName of [
+          'robots.txt',
+          'sitemap.xml',
+          'reminders-sw.js',
+          'miki-192.png',
+        ]) {
           this.emitFile({
             type: 'asset',
             fileName,
