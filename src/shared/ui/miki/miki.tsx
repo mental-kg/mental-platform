@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { gameColors as c } from './tokens';
 import { useMikiReducedMotion } from './reduced-motion';
+import { SantaHat, isNewYearSeason } from './new-year-hat';
 import {
   MIKI_POSES,
   type MikiBrows,
@@ -371,6 +372,7 @@ export function Miki({
               <Mouth key={pose.mouth} kind={pose.mouth} calm={calm} />
             )}
           </AnimatePresence>
+          {isNewYearSeason() && <SantaHat />}
         </motion.g>
 
         {/* Реквизит, который двигается вместе с Miki */}
@@ -931,7 +933,7 @@ function Tear({ calm }: { calm: boolean }) {
 
 function Bang() {
   return (
-    <g transform="translate(985 250) rotate(12)">
+    <g transform={isNewYearSeason() ? 'translate(1140 170) rotate(12)' : 'translate(985 250) rotate(12)'}>
       <motion.g
         style={{ originX: 0.5, originY: 1 }}
         initial={{ scale: 0 }}

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { SantaHat, isNewYearSeason } from './new-year-hat';
 
 export function MikiPeek({ className }: { className?: string }) {
   const bodyGradient = useId();
@@ -27,6 +28,7 @@ export function MikiPeek({ className }: { className?: string }) {
         <rect x="463" y="518" width="90" height="218" rx="45" />
         <rect x="701" y="518" width="90" height="218" rx="45" />
       </g>
+      {isNewYearSeason() && <SantaHat />}
     </svg>
   );
 }
