@@ -4,7 +4,6 @@ export {
   Chip,
   Avatar,
   Input,
-  Select,
   AnswerOption,
 } from './learning-controls';
 export { ConfirmDialog } from './confirm-dialog';
@@ -28,6 +27,7 @@ export { MathExpression, preloadMath } from './math-expression';
 export { Sheet } from './sheet';
 export { CourseCard } from './course-card';
 export { Dropdown, type DropdownOption, type DropdownProps } from './dropdown';
+export { DateSelect, type DateSelectProps } from './date-select';
 export { MathText } from './math-text';
 export { AnswerFeedback } from './answer-feedback';
 export { VideoPlayer } from './video-player';

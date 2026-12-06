@@ -9,7 +9,7 @@ import {
   type Session,
 } from '@/entities/session';
 import { ApiError, errorMessage } from '@/shared/api';
-import { Button, Checkbox, Select, TextField, useToast } from '@/shared/ui';
+import { Button, Checkbox, Dropdown, TextField, useToast } from '@/shared/ui';
 
 type Subject = Session['subjects'][number];
 type Fields = Record<string, string>;
@@ -82,20 +82,17 @@ export function ProfileSection({ profile }: { profile: Session }) {
               setName(event.target.value);
             }}
           />
-          <Select
+          <Dropdown
             label="Класс"
+            placeholder="Выберите класс"
             value={grade}
             disabled={save.isPending}
-            onChange={(event) => {
-              setGrade(event.target.value);
-            }}
-            options={[
-              { value: '', label: 'Выберите класс' },
-              ...Array.from({ length: 11 }, (_, index) => ({
-                value: String(index + 1),
-                label: String(index + 1),
-              })),
-            ]}
+            invalid={Boolean(errors.grade)}
+            onValueChange={setGrade}
+            options={Array.from({ length: 11 }, (_, index) => ({
+              value: String(index + 1),
+              label: `${String(index + 1)} класс`,
+            }))}
           />
         </div>
         {errors.grade && (

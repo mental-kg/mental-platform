@@ -12,7 +12,24 @@ import {
 import { ReminderChannels } from '@/features/reminder-channels';
 import { errorMessage } from '@/shared/api';
 import { setFeedbackSoundPreference } from '@/shared/lib/audio';
-import { Button, Checkbox, LoadingState, useToast } from '@/shared/ui';
+import {
+  Button,
+  Checkbox,
+  Dropdown,
+  LoadingState,
+  useToast,
+} from '@/shared/ui';
+
+/** Every half hour, plus the saved time if it is off that grid. */
+function reminderTimes(current: string) {
+  const times = Array.from({ length: 48 }, (_, index) => {
+    const hours = String(Math.floor(index / 2)).padStart(2, '0');
+    return `${hours}:${index % 2 ? '30' : '00'}`;
+  });
+  if (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(current) && !times.includes(current))
+    times.push(current);
+  return times.sort().map((time) => ({ value: time, label: time }));
+}
 
 export function StudySettings() {
   const query = useQuery(preferencesOptions());
@@ -102,23 +119,17 @@ export function StudySettings() {
                 }}
               />
             </label>
-            <label className="settings-toggle">
-              <span>Время напоминания</span>
-              <input
-                type="time"
-                defaultValue={data.reminder_time}
-                disabled={!data.reminders}
-                aria-label="Время напоминания"
-                onBlur={(event) => {
-                  const time = event.target.value;
-                  if (
-                    time !== data.reminder_time &&
-                    /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
-                  )
-                    update.mutate({ reminder_time: time });
-                }}
-              />
-            </label>
+            <Dropdown
+              label="Время напоминания"
+              className="settings-reminder-time"
+              value={data.reminder_time}
+              disabled={!data.reminders}
+              options={reminderTimes(data.reminder_time)}
+              onValueChange={(time) => {
+                if (time !== data.reminder_time)
+                  update.mutate({ reminder_time: time });
+              }}
+            />
             <p>Время указано по Бишкеку.</p>
             <h3 className="settings-subheading">Куда напоминать</h3>
             <ReminderChannels />

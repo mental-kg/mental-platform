@@ -10,7 +10,7 @@ import {
   type LearnSubject,
 } from '@/entities/learning-path';
 import { LearnStartButton } from '@/features/learn-activity';
-import { Button, LoadingState } from '@/shared/ui';
+import { Button, Dropdown, LoadingState } from '@/shared/ui';
 import './unit-practice.css';
 
 export function UnitPractice() {
@@ -36,25 +36,19 @@ export function UnitPractice() {
           <Clock3 size={18} aria-hidden="true" /> Разминка 5 минут
         </LearnStartButton>
       </header>
-      <label className="learn-section-select">
-        Предмет
-        <select
-          value={subject}
-          disabled={!subjects.data}
-          onChange={(event) => {
-            const parsed = subjectSchema.safeParse(event.target.value);
-            if (parsed.success) setSubject(parsed.data);
-          }}
-        >
-          {(subjects.data?.items ?? (path.data ? [path.data.subject] : [])).map(
-            (item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.title}
-              </option>
-            ),
-          )}
-        </select>
-      </label>
+      <Dropdown
+        label="Предмет"
+        className="unit-practice-subject"
+        value={subject}
+        disabled={!subjects.data}
+        options={(
+          subjects.data?.items ?? (path.data ? [path.data.subject] : [])
+        ).map((item) => ({ value: item.slug, label: item.title }))}
+        onValueChange={(value) => {
+          const parsed = subjectSchema.safeParse(value);
+          if (parsed.success) setSubject(parsed.data);
+        }}
+      />
       {path.isPending && <LoadingState text="Загружаем юниты…" />}
       {path.isError && (
         <p role="status">

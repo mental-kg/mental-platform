@@ -19,8 +19,10 @@ export interface DropdownProps {
   id?: string;
   name?: string;
   placeholder?: string;
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  error?: string | undefined;
+  /** Mark the field invalid without its own message (a group shows one). */
+  invalid?: boolean;
   disabled?: boolean;
   required?: boolean;
   icon?: ReactNode;
@@ -39,6 +41,7 @@ export function Dropdown({
   placeholder = 'Выберите вариант',
   hint,
   error,
+  invalid = false,
   disabled = false,
   required = false,
   icon,
@@ -72,7 +75,7 @@ export function Dropdown({
           className="dropdown-trigger"
           aria-labelledby={labelId}
           aria-describedby={message ? messageId : undefined}
-          aria-invalid={Boolean(error)}
+          aria-invalid={Boolean(error) || invalid}
         >
           {icon && (
             <span className="dropdown-icon" aria-hidden="true">
