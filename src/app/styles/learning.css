@@ -74,23 +74,6 @@
   color: var(--muted-foreground);
 }
 
-.learn-section-select {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.learn-section-select select {
-  max-width: 100%;
-  border: 1px solid var(--border);
-  padding: 9px 12px;
-  min-height: 44px;
-  border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--foreground);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .learn-workspace *,
   .learn-path-page * {

@@ -98,51 +98,6 @@ export function Input({
   );
 }
 
-export function Select({
-  label,
-  error,
-  hint,
-  options,
-  id,
-  className,
-  ...props
-}: ComponentProps<'select'> &
-  FieldProps & { options: readonly { value: string; label: string }[] }) {
-  const generatedId = useId();
-  const selectId = id ?? generatedId;
-  const messageId = `${selectId}-message`;
-  return (
-    <div className={cn('text-field', className)}>
-      <label htmlFor={selectId}>{label}</label>
-      <select
-        {...props}
-        id={selectId}
-        aria-invalid={error ? true : props['aria-invalid']}
-        aria-describedby={
-          [props['aria-describedby'], error || hint ? messageId : undefined]
-            .filter(Boolean)
-            .join(' ') || undefined
-        }
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {(error || hint) && (
-        <p
-          id={messageId}
-          className={error ? 'field-error' : 'field-hint'}
-          role={error ? 'alert' : undefined}
-        >
-          {error ?? hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function AnswerOption({
   children,
   marker,

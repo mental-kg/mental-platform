@@ -9,7 +9,8 @@ import {
   Alert,
   Button,
   Input,
-  Select,
+  Dropdown,
+  DateSelect,
   Checkbox,
   OneTimeCodeInput,
 } from '@/shared/ui';
@@ -52,7 +53,6 @@ type Flow = {
 };
 
 const gradeOptions = [
-  { value: '', label: 'Выберите класс' },
   { value: '9', label: '9 класс' },
   { value: '10', label: '10 класс' },
   { value: '11', label: '11 класс' },
@@ -597,30 +597,29 @@ export function RegisterPage({
                   edit('name');
                 }}
               />
-              <Select
+              <Dropdown
                 label="Класс"
                 name="grade"
+                placeholder="Выберите класс"
                 disabled={busy}
                 value={grade}
                 error={errors.grade}
                 options={gradeOptions}
-                onChange={(event) => {
-                  setGrade(event.target.value);
+                onValueChange={(value) => {
+                  setGrade(value);
                   edit('grade');
                 }}
               />
-              <Input
+              <DateSelect
                 label="Дата рождения"
-                name="birth-date"
-                type="date"
-                autoComplete="bday"
-                min="1900-01-01"
-                max={todayInBishkek()}
+                fromYear={1950}
+                toYear={Number(todayInBishkek().slice(0, 4))}
+                newestFirst
                 disabled={busy}
                 value={birthDate}
                 error={errors.birthDate}
-                onChange={(event) => {
-                  setBirthDate(event.target.value);
+                onChange={(value) => {
+                  setBirthDate(value);
                   edit('birthDate');
                 }}
               />

@@ -7,7 +7,7 @@ import {
   type Goals,
 } from '@/entities/learning';
 import { subjectLabels, type Session } from '@/entities/session';
-import { Button, ErrorState, LoadingState } from '@/shared/ui';
+import { Button, DateSelect, ErrorState, LoadingState } from '@/shared/ui';
 import './account-goals.css';
 
 const integerOrNull = (value: string) =>
@@ -115,16 +115,13 @@ function GoalsForm({
               />
             </label>
           ))}
-          <label>
-            Дата экзамена
-            <input
-              type="date"
-              value={date}
-              onChange={(event) => {
-                setDate(event.target.value);
-              }}
-            />
-          </label>
+          <DateSelect
+            label="Дата экзамена"
+            fromYear={new Date().getFullYear()}
+            toYear={new Date().getFullYear() + 2}
+            value={date}
+            onChange={setDate}
+          />
           <label>
             Сколько минут в день готовы заниматься
             <input
