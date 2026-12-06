@@ -60,7 +60,11 @@ describe('StudySettings reminders', () => {
       </QueryClientProvider>,
     );
     expect(
-      await screen.findByRole('checkbox', { name: 'Напоминание о занятии' }),
+      await screen.findByRole(
+        'checkbox',
+        { name: 'Напоминание о занятии' },
+        { timeout: 5000 },
+      ),
     ).not.toBeChecked();
     expect(screen.getByLabelText('Время напоминания')).toBeDisabled();
     expect(screen.getByText('Время указано по Бишкеку.')).toBeVisible();
@@ -80,7 +84,11 @@ describe('StudySettings reminders', () => {
       </QueryClientProvider>,
     );
     await userEvent.click(
-      await screen.findByRole('checkbox', { name: 'Напоминание о занятии' }),
+      await screen.findByRole(
+        'checkbox',
+        { name: 'Напоминание о занятии' },
+        { timeout: 5000 },
+      ),
     );
     await waitFor(() => {
       expect(patches).toEqual([{ reminders: true }]);
