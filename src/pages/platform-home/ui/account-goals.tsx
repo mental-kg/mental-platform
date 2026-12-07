@@ -1,204 +1,257 @@
 import { useState, type SyntheticEvent } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, errorMessage } from '@/shared/api';
+import { useRouterState } from '@tanstack/react-router';
+import { Goal, X } from 'lucide-react';
 import {
+  mainTargetScoreRangeLabels,
   learningGoalsOptions,
   useSaveLearningGoals,
+  type MainTargetScoreRange,
   type Goals,
 } from '@/entities/learning';
-import { subjectLabels, type Session } from '@/entities/session';
-import { Button, ErrorState, LoadingState } from '@/shared/ui';
-import './account-goals.css';
+import { ApiError, errorMessage } from '@/shared/api';
+import { Button, ErrorState, Skeleton } from '@/shared/ui';
 
-const integerOrNull = (value: string) =>
-  value.trim() === '' ? null : Number(value);
+function numberOrNull(input: string) {
+  return input.trim() === '' ? null : Number(input);
+}
 
-function GoalsForm({
+const scoreForRange: Record<MainTargetScoreRange, number> = {
+  '110': 110,
+  '130_150': 150,
+  '150_180': 180,
+  '180_plus': 180,
+};
+
+type TargetSelection = 'unset' | 'custom' | MainTargetScoreRange;
+
+function GoalForm({
   goals,
-  subjects,
-  saved,
-  conflict,
+  legacy,
   onSaved,
-  onSubmitStart,
-  onConflict,
+  onCancel,
 }: {
   goals: Goals;
-  subjects: Session['subjects'];
-  saved: boolean;
-  conflict: boolean;
+  legacy: boolean;
   onSaved: () => void;
-  onSubmitStart: () => void;
-  onConflict: () => void;
+  onCancel: () => void;
 }) {
-  const save = useSaveLearningGoals();
-  const [main, setMain] = useState(goals.mainTargetScore?.toString() ?? '');
+  const [score, setScore] = useState(goals.mainTargetScore?.toString() ?? '');
+  const [targetSelection, setTargetSelection] = useState<TargetSelection>(
+    goals.mainTargetScoreRange ??
+      (goals.mainTargetScore === null ? 'unset' : 'custom'),
+  );
   const [date, setDate] = useState(goals.examDate ?? '');
   const [minutes, setMinutes] = useState(goals.dailyMinutes?.toString() ?? '');
-  const [targets, setTargets] = useState<Record<string, string>>(
-    Object.fromEntries(
-      Object.entries(goals.subjectTargets).map(([id, score]) => [
-        id,
-        String(score),
-      ]),
-    ),
-  );
-  const [validation, setValidation] = useState('');
+  const save = useSaveLearningGoals(!legacy);
+  const conflict =
+    save.error instanceof ApiError &&
+    save.error.code === 'goals_version_conflict';
+  const pastDate =
+    save.error instanceof ApiError && save.error.code === 'goals_invalid_date';
+  const error = conflict
+    ? 'Цель изменилась в другой вкладке. Закрой окно и открой его снова, чтобы увидеть актуальные значения.'
+    : pastDate
+      ? 'Укажи сегодняшнюю или будущую дату экзамена.'
+      : save.error
+        ? errorMessage(save.error)
+        : null;
+  const scoreRange =
+    targetSelection === 'unset' || targetSelection === 'custom'
+      ? null
+      : targetSelection;
+  const targetScore =
+    targetSelection === 'unset'
+      ? null
+      : scoreRange
+        ? scoreForRange[scoreRange]
+        : numberOrNull(score);
 
   function submit(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
     event.preventDefault();
-    onSubmitStart();
-    setValidation('');
-    const subjectTargets = { ...goals.subjectTargets };
-    for (const subject of subjects) {
-      const score = integerOrNull(targets[subject] ?? '');
-      if (score === null) Reflect.deleteProperty(subjectTargets, subject);
-      else subjectTargets[subject] = score;
-    }
-    const input = {
-      revision: goals.revision,
-      mainTargetScore: integerOrNull(main),
-      subjectTargets,
-      examDate: date || null,
-      dailyMinutes: integerOrNull(minutes),
-    };
-    void save
-      .mutateAsync(input)
-      .then(onSaved)
-      .catch((error: unknown) => {
-        if (
-          error instanceof ApiError &&
-          error.code === 'goals_version_conflict'
-        )
-          onConflict();
-        if (error instanceof ApiError && error.code === 'goals_invalid_date')
-          setValidation('Укажите сегодняшнюю или будущую дату экзамена.');
-      });
+    if (save.isPending || conflict) return;
+    save.mutate(
+      {
+        revision: goals.revision,
+        mainTargetScore: targetScore,
+        mainTargetScoreRange: scoreRange,
+        examDate: date || null,
+        dailyMinutes: numberOrNull(minutes),
+        subjectTargets: goals.subjectTargets,
+      },
+      { onSuccess: onSaved },
+    );
   }
 
   return (
-    <section className="account-goals" aria-labelledby="account-goals-title">
-      <div className="account-section-heading">
-        <h2 id="account-goals-title">Мои цели</h2>
-      </div>
-      <form onSubmit={submit}>
-        <div className="account-goals__fields">
-          <label>
-            Желаемый балл основного ОРТ
-            <input
-              type="number"
-              min="110"
-              max="245"
-              step="1"
-              value={main}
-              onChange={(event) => {
-                setMain(event.target.value);
-              }}
-              placeholder="Например, 200"
-            />
-          </label>
-          {subjects.map((subject) => (
-            <label key={subject}>
-              Цель: {subjectLabels[subject]}
-              <input
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                value={targets[subject] ?? ''}
-                onChange={(event) => {
-                  setTargets((previous) => ({
-                    ...previous,
-                    [subject]: event.target.value,
-                  }));
-                }}
-                placeholder="Баллы от 0 до 100"
-              />
-            </label>
+    <form className="progress-goal-form" onSubmit={submit}>
+      <label>
+        Цель по основному ОРТ
+        <select
+          value={targetSelection}
+          onChange={(event) => {
+            setTargetSelection(event.target.value as TargetSelection);
+          }}
+        >
+          <option value="unset">Не задана</option>
+          <option value="custom">Точный балл</option>
+          {Object.entries(mainTargetScoreRangeLabels).map(([range, label]) => (
+            <option key={range} value={range}>
+              {label}
+            </option>
           ))}
-          <label>
-            Дата экзамена
-            <input
-              type="date"
-              value={date}
-              onChange={(event) => {
-                setDate(event.target.value);
-              }}
-            />
-          </label>
-          <label>
-            Сколько минут в день готовы заниматься
-            <input
-              type="number"
-              min="5"
-              max="180"
-              step="1"
-              value={minutes}
-              onChange={(event) => {
-                setMinutes(event.target.value);
-              }}
-              placeholder="Например, 45"
-            />
-          </label>
-        </div>
-        {validation && (
-          <p role="alert" className="account-goals__error">
-            {validation}
-          </p>
-        )}
-        {save.isError && !validation && !conflict && (
-          <p role="alert" className="account-goals__error">
-            {errorMessage(save.error)}
-          </p>
-        )}
-        {conflict && (
-          <p role="alert" className="account-goals__error">
-            Цели изменились в другой вкладке. Проверьте новые значения и
-            сохраните ещё раз.
-          </p>
-        )}
-        {saved && (
-          <p role="status" className="account-goals__success">
-            Цели сохранены.
-          </p>
-        )}
-        <Button type="submit" loading={save.isPending}>
-          Сохранить цели
+        </select>
+      </label>
+      {targetSelection === 'custom' && (
+        <label>
+          Точный балл
+          <input
+            type="number"
+            min="110"
+            max="245"
+            step="1"
+            value={score}
+            onChange={(event) => {
+              setScore(event.target.value);
+            }}
+            placeholder="Например, 180"
+          />
+        </label>
+      )}
+      {scoreRange && (
+        <p className="progress-goal-form__hint">
+          Для расчёта прогноза используется верхняя граница: {scoreForRange[scoreRange]} баллов.
+        </p>
+      )}
+      <label>
+        Дата экзамена
+        <input
+          type="date"
+          value={date}
+          onChange={(event) => {
+            setDate(event.target.value);
+          }}
+        />
+      </label>
+      <label>
+        Минуты занятий в день
+        <input
+          type="number"
+          min="5"
+          max="180"
+          step="1"
+          value={minutes}
+          onChange={(event) => {
+            setMinutes(event.target.value);
+          }}
+          placeholder="Например, 30"
+        />
+      </label>
+      {error && (
+        <p className="progress-goal-form__error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="progress-dialog__actions">
+        <Button
+          variant="outline"
+          type="button"
+          disabled={save.isPending}
+          onClick={onCancel}
+        >
+          Отмена
         </Button>
-      </form>
-    </section>
+        <Button type="submit" loading={save.isPending} disabled={conflict}>
+          Сохранить цель
+        </Button>
+      </div>
+    </form>
   );
 }
 
-export function AccountGoals({ subjects }: { subjects: Session['subjects'] }) {
-  const [saved, setSaved] = useState(false);
-  const [conflict, setConflict] = useState(false);
-  const query = useQuery(learningGoalsOptions());
-  if (query.isPending) return <LoadingState text="Загружаем цели…" />;
-  if (!query.data)
+function GoalDialogBody({
+  legacy,
+  close,
+  saved,
+}: {
+  legacy: boolean;
+  close: () => void;
+  saved: () => void;
+}) {
+  const result = useQuery(learningGoalsOptions());
+  const [original, setOriginal] = useState<Goals>();
+  if (result.data && !original) setOriginal(result.data);
+  if (original)
     return (
-      <ErrorState
-        title="Не удалось загрузить цели"
-        error={query.error}
-        onRetry={() => void query.refetch()}
+      <GoalForm
+        goals={original}
+        legacy={legacy}
+        onCancel={close}
+        onSaved={saved}
+      />
+    );
+  if (result.isPending)
+    return (
+      <Skeleton
+        className="progress-goal-placeholder"
+        role="status"
+        aria-label="Загружаем цель"
       />
     );
   return (
-    <GoalsForm
-      key={query.data.revision}
-      goals={query.data}
-      subjects={subjects}
-      saved={saved}
-      conflict={conflict}
-      onSaved={() => {
-        setSaved(true);
-      }}
-      onSubmitStart={() => {
-        setSaved(false);
-        setConflict(false);
-      }}
-      onConflict={() => {
-        setConflict(true);
-      }}
+    <ErrorState
+      title="Не удалось загрузить цель"
+      error={result.error}
+      onRetry={() => void result.refetch()}
     />
+  );
+}
+
+export function ProgressGoalDialog({ legacy }: { legacy: boolean }) {
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  const [open, setOpen] = useState(hash === 'learning-goals');
+  const [saved, setSaved] = useState(false);
+  function show(value: boolean) {
+    if (value) setSaved(false);
+    setOpen(value);
+  }
+  return (
+    <Dialog.Root open={open} onOpenChange={show}>
+      <Dialog.Trigger asChild>
+        <Button variant="outline" id="learning-goals">
+          <Goal size={18} aria-hidden="true" /> Изменить цель
+        </Button>
+      </Dialog.Trigger>
+      {saved && (
+        <span className="progress-goal-saved" role="status">
+          Цель сохранена.
+        </span>
+      )}
+      <Dialog.Portal>
+        <Dialog.Overlay className="dialog-overlay progress-dialog-overlay" />
+        <Dialog.Content className="dialog-content progress-dialog">
+          <div className="progress-dialog__heading">
+            <Dialog.Title>Изменить цель</Dialog.Title>
+            <Dialog.Close className="material-action" aria-label="Закрыть">
+              <X size={20} aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+          <Dialog.Description>
+            Выбери балл и запланируй время на подготовку.
+          </Dialog.Description>
+          <GoalDialogBody
+            legacy={legacy}
+            close={() => {
+              setOpen(false);
+            }}
+            saved={() => {
+              setSaved(true);
+              setOpen(false);
+            }}
+          />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

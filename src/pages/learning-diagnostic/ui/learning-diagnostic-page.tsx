@@ -4,7 +4,6 @@ import { Clock3, ListChecks } from 'lucide-react';
 import { learnDiagnosticOptions } from '@/entities/learning-path';
 import { LearnStartButton } from '@/features/learn-activity';
 import { DiagnosticSummary } from '@/features/learn-diagnostic';
-import { ApiError } from '@/shared/api';
 import { Button, ErrorState, LoadingState } from '@/shared/ui';
 import './learning-diagnostic.css';
 
@@ -17,13 +16,7 @@ export function LearningDiagnosticPage() {
   const diagnostic = useQuery(learnDiagnosticOptions());
   if (diagnostic.isPending)
     return <LoadingState text="Открываем диагностику…" />;
-  if (
-    diagnostic.isError &&
-    !(
-      diagnostic.error instanceof ApiError &&
-      diagnostic.error.code === 'learn_diagnostic_not_found'
-    )
-  )
+  if (diagnostic.isError)
     return (
       <ErrorState
         error={diagnostic.error}

@@ -5,6 +5,7 @@ import {
   learnTodayOptions,
   type LearnPlanItem,
 } from '@/entities/learning-path';
+import { learningGoalsOptions } from '@/entities/learning';
 import { learningProgressOptions } from '@/entities/learning';
 import planIcon from './assets/practice/bolt.svg';
 import timeIcon from './assets/practice/timer.svg';
@@ -46,7 +47,7 @@ function DailyGoal({
             />
           </div>
           <span className="practice-daily__count" aria-hidden="true">
-            {current} / {total}
+            {value} / {total}
           </span>
           {current === total && (
             <CircleCheck
@@ -65,7 +66,9 @@ const isComplete = (item: LearnPlanItem) => item.status === 'done';
 
 export function PracticeDailyGoals() {
   const plan = useQuery(learnTodayOptions());
+  const goals = useQuery(learningGoalsOptions());
   const progress = useQuery(learningProgressOptions());
+  const dailyMinutes = goals.data?.dailyMinutes ?? 30;
   const todayTasks = plan.data?.items ?? [];
   const practiceTasks = todayTasks.filter(
     (task) => task.step !== 'theory' && task.step !== 'rework_theory',
@@ -73,13 +76,15 @@ export function PracticeDailyGoals() {
   const allComplete = Boolean(
     plan.data &&
     progress.data &&
+    goals.data &&
     !plan.isError &&
     !progress.isError &&
+    !goals.isError &&
     plan.data.day === progress.data.today &&
     todayTasks.length > 0 &&
     todayTasks.every(isComplete) &&
-    progress.data.dailyMinutes > 0 &&
-    progress.data.todayMinutes >= progress.data.dailyMinutes,
+    dailyMinutes > 0 &&
+    progress.data.todayMinutes >= dailyMinutes,
   );
   const today = plan.data?.day ?? '';
   const claimCelebration = () => {
@@ -98,9 +103,14 @@ export function PracticeDailyGoals() {
         <h2 id="practice-daily-title">Задания дня</h2>
         <Link to="/path">Все</Link>
       </div>
-      {(plan.isPending || progress.isPending) && (
+      {(plan.isPending || progress.isPending || goals.isPending) && (
         <p className="practice-daily__notice" role="status">
           Загружаем прогресс…
+        </p>
+      )}
+      {goals.isError && (
+        <p className="practice-daily__notice" role="alert">
+          Не удалось загрузить дневную цель. Обнови страницу.
         </p>
       )}
       <ul className="practice-daily__goals">
@@ -112,12 +122,12 @@ export function PracticeDailyGoals() {
             total={todayTasks.length}
           />
         )}
-        {progress.data && (
+        {progress.data && goals.data && (
           <DailyGoal
-            title={`Проведите ${String(progress.data.dailyMinutes)} минут за учёбой`}
+            title={`Проведите ${String(dailyMinutes)} минут за учёбой`}
             icon={timeIcon}
             value={progress.data.todayMinutes}
-            total={progress.data.dailyMinutes}
+            total={dailyMinutes}
           />
         )}
         {practiceTasks.length > 0 && (

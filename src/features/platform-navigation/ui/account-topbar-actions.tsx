@@ -37,7 +37,7 @@ export function AccountTopbarActions({
             </span>
           </>
         ) : tone === 'premium' ? (
-          'Premium'
+          'Pro'
         ) : data ? (
           <>
             <span className="home-upgrade__full">Оформить подписку</span>

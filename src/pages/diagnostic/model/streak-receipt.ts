@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { refreshMistakeReview } from '@/entities/learning-path';
 import { refreshStreak } from '@/features/streak';
 import type { StreakChange } from '@/shared/lib/streak-change';
 
@@ -19,6 +20,7 @@ export function rememberExamStreak(
   serverNow: string,
 ) {
   refreshStreak(client);
+  refreshMistakeReview(client);
   if (
     change.extendedToday &&
     change.date === bishkekDate.format(new Date(serverNow))

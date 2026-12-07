@@ -49,7 +49,7 @@ function TheoryBlock({
       className="lesson-theory__copy learn-theory-block"
       data-kind={block.kind}
     >
-      <h2>{blockTitles[block.kind] ?? 'Материал'}</h2>
+      <h2>{block.title ?? blockTitles[block.kind] ?? 'Материал'}</h2>
       {block.text && (
         <p>
           <MathText text={block.text} />
@@ -266,12 +266,7 @@ export function LearningTheoryPage({
           )}
           {subject && query.isSuccess && count === 0 && (
             <div className="lesson-theory__copy">
-              <p>Конспект этого юнита пока готовится.</p>
-              {resource && (
-                <p>
-                  {resource.source.book} · с. {resource.source.startPage}
-                </p>
-              )}
+              <p>Материалы по этой теме пока готовятся.</p>
             </div>
           )}
         </section>

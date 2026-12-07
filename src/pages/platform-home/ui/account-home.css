@@ -446,12 +446,27 @@
 
 .home-learning-stats {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
-.home-learning-stats p {
+.home-learning-stats__points {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.home-learning-stats__points svg {
+  color: var(--selection-text);
+}
+
+.home-learning-stats__points strong {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

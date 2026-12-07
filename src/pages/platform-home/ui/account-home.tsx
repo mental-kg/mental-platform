@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ChevronRight, Flame, Zap } from 'lucide-react';
+import { ArrowRight, ChevronRight, Zap } from 'lucide-react';
 import {
   accountActiveOptions,
   diagnosticApi,
@@ -19,6 +19,7 @@ import {
 import { isSubscriptionRequired } from '@/entities/subscription';
 import { SubscriptionCard } from '@/features/subscription-access';
 import { LearnStartButton } from '@/features/learn-activity';
+import { StreakCard } from '@/features/streak';
 import type { Session } from '@/entities/session';
 import { Button, Skeleton } from '@/shared/ui';
 import { errorMessage } from '@/shared/api';
@@ -132,7 +133,7 @@ function HomeLearningPath() {
     ...learnPathOptions(subject),
     enabled: !plan.isPending,
   });
-  const unit = currentLearnUnit(path.data, plan.data);
+  const unit = currentLearnUnit(path.data);
   const locked = isSubscriptionRequired(path.error);
   return (
     <article className="home-next home-learning-path">
@@ -249,22 +250,16 @@ function PreparationRail({ profile }: { profile: Session }) {
   const me = useQuery(learnMeOptions());
   return (
     <aside className="home-rail" aria-label="Ваша подготовка">
-      {me.data && (
-        <section
-          className="learn-content-card home-learning-stats"
-          aria-label="Серия и очки"
-        >
-          <p>
-            <Flame size={18} aria-hidden="true" /> Серия:{' '}
-            {me.data.streak.current}{' '}
-            {pluralRu(me.data.streak.current, ['день', 'дня', 'дней'])}
-          </p>
-          <p>
-            <Zap size={18} aria-hidden="true" /> {me.data.xp}{' '}
+      <section className="home-learning-stats" aria-label="Серия и очки">
+        <StreakCard />
+        {me.data && (
+          <p className="home-learning-stats__points">
+            <Zap size={16} aria-hidden="true" />
+            <strong>{me.data.xp}</strong>{' '}
             {pluralRu(me.data.xp, ['очко', 'очка', 'очков'])}
           </p>
-        </section>
-      )}
+        )}
+      </section>
       <HomeGoalCard profile={profile} />
       <SubscriptionCard />
     </aside>

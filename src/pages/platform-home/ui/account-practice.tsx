@@ -10,6 +10,7 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Clock3, X, Target, CircleCheck } from 'lucide-react';
+import { refreshMistakeReview } from '@/entities/learning-path';
 import {
   finishPractice,
   practiceAttemptOptions,
@@ -40,10 +41,7 @@ import {
   LessonReviewArt,
 } from '@/shared/ui';
 import { useFeedbackSounds } from '@/shared/lib/audio';
-import {
-  learningProgressOptions,
-  learningHistoryOptions,
-} from '@/entities/learning';
+import { learningHistoryOptions } from '@/entities/learning';
 import '@/shared/ui/learning-workspace.css';
 import './account-practice.css';
 import { PracticeDailyGoals } from './practice-daily-goals';
@@ -244,6 +242,7 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
     onSuccess: (result) => {
       reactToAnswer(result.review.correct);
       sounds.play(result.review.correct ? 'success' : 'mistake');
+      if (!result.review.correct) refreshMistakeReview(client);
       client.setQueryData<PracticeAttempt>(
         practiceAttemptOptions(attemptId).queryKey,
         (previous) =>
@@ -274,9 +273,6 @@ function PracticeSession({ attemptId }: { attemptId: string }) {
       track('practice_finish', { item_id: result.setId });
       sounds.play('complete');
       refreshStreak(client);
-      void client.invalidateQueries({
-        queryKey: learningProgressOptions().queryKey,
-      });
       void client.invalidateQueries({
         queryKey: learningHistoryOptions().queryKey,
       });

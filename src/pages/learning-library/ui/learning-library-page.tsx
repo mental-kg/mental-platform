@@ -52,6 +52,21 @@ export function LearningLibraryPage({ subject }: { subject: LearnSubject }) {
             <h2>
               {section.label} · {section.title}
             </h2>
+            {section.units.some((unit) =>
+              library.data.units.some(
+                (entry) => entry.slug === unit.slug && !entry.theory.length,
+              ),
+            ) && (
+              <p>
+                {section.units.some((unit) =>
+                  library.data.units.some(
+                    (entry) => entry.slug === unit.slug && entry.theory.length > 0,
+                  ),
+                )
+                  ? 'Не для всех тем есть конспект.'
+                  : 'Конспекты по этому разделу пока готовятся.'}
+              </p>
+            )}
             <div className="learn-library-grid">
               {section.units.map((unit) => {
                 const resource = library.data.units.find(
@@ -68,18 +83,18 @@ export function LearningLibraryPage({ subject }: { subject: LearnSubject }) {
                       />
                     )}
                     <h3>{resource.title}</h3>
-                    <p>
-                      {resource.source.book} · с. {resource.source.startPage}
-                    </p>
-                    <Button asChild variant="outline">
-                      <Link
-                        to="/path/units/$slug/theory"
-                        params={{ slug: unit.slug }}
-                        search={{ mode: 'read' }}
-                      >
-                        <BookOpen size={16} aria-hidden="true" /> Открыть теорию
-                      </Link>
-                    </Button>
+                    {resource.theory.length > 0 && (
+                      <Button asChild variant="outline">
+                        <Link
+                          to="/path/units/$slug/theory"
+                          params={{ slug: unit.slug }}
+                          search={{ mode: 'read' }}
+                        >
+                          <BookOpen size={16} aria-hidden="true" /> Открыть
+                          теорию
+                        </Link>
+                      </Button>
+                    )}
                   </article>
                 );
               })}

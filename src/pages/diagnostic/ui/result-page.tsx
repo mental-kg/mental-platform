@@ -4,9 +4,15 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { diagnosticApi, diagnosticError } from '@/entities/diagnostic';
 import { sessionOptions } from '@/entities/session';
-import { bankSectionsOptions, learningGoalsOptions } from '@/entities/learning';
+import { useMistakeSummary } from '@/entities/learning-path';
+import {
+  bankSectionsOptions,
+  formatMainTargetScore,
+  learningGoalsOptions,
+} from '@/entities/learning';
 import { subscriptionOptions } from '@/entities/subscription';
 import { queueStreakReplay, StreakCelebration } from '@/features/streak';
+import { LearnStartButton } from '@/features/learn-activity';
 import type { StreakChange } from '@/shared/lib/streak-change';
 import { env } from '@/shared/config';
 import { scoreGoalIllustration } from '@/shared/illustrations';
@@ -22,13 +28,17 @@ import { examStreakKey } from '../model/streak-receipt';
 function GoalPath({
   points,
   target,
+  targetLabel,
   signedIn,
 }: {
   points: number;
   target?: number | undefined;
+  targetLabel?: string | null | undefined;
   signedIn: boolean;
 }) {
   const gap = Math.max(0, (target ?? points) - points);
+  const isRange = Boolean(targetLabel && targetLabel !== String(target));
+  const displayedTarget = isRange ? targetLabel + ' баллов' : String(target);
   return (
     <section
       className="diagnostic-goal"
@@ -40,12 +50,12 @@ function GoalPath({
         {target !== undefined ? (
           <>
             <p>
-              <strong>Сейчас {points}</strong> → цель {target}
+              <strong>Сейчас {points}</strong> → цель {displayedTarget}
             </p>
             <p>
               {gap === 0
                 ? 'Вы достигли целевого балла на пробнике.'
-                : 'До цели ' +
+                : (isRange ? 'До верхней границы цели ' : 'До цели ') +
                   String(gap) +
                   ' ' +
                   pluralRu(gap, ['балл', 'балла', 'баллов'])}
@@ -103,6 +113,10 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
     queryFn: ({ signal }) => diagnosticApi.result(attemptId, signal),
     retry: false,
   });
+  const review = useMistakeSummary(
+    signedIn && (result.data?.summary.incorrect ?? 0) > 0,
+  );
+  const reviewCount = signedIn ? (review.summary?.mockDue[attemptId] ?? 0) : 0;
   const snapshot = useQuery({
     queryKey: ['diagnostic', attemptId, 'result-source'],
     queryFn: ({ signal }) => diagnosticApi.snapshot(attemptId, signal),
@@ -232,11 +246,28 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
             </div>
           </dl>
         </section>
+        {reviewCount > 0 && (
+          <LearnStartButton
+            variant="outline"
+            action={{
+              kind: 'mistake-review',
+              scope: { kind: 'mock', attemptId },
+            }}
+          >
+            Разобрать ошибки пробника ({reviewCount}){' '}
+            <ArrowRight size={18} aria-hidden="true" />
+          </LearnStartButton>
+        )}
         <GoalPath
           points={score.points}
           target={
             score.maximum_points === 245
               ? (goals.data?.mainTargetScore ?? undefined)
+              : undefined
+          }
+          targetLabel={
+            score.maximum_points === 245 && goals.data
+              ? formatMainTargetScore(goals.data)
               : undefined
           }
           signedIn={signedIn}
@@ -313,7 +344,7 @@ export function DiagnosticResultPage({ attemptId }: { attemptId: string }) {
                     }}
                     className="ui-button ui-button-primary"
                   >
-                    Открыть план с Premium{' '}
+                    Открыть план с Pro{' '}
                     <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                 )

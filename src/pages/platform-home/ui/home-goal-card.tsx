@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { GraduationCap } from 'lucide-react';
 import {
+  formatMainTargetScore,
   learningGoalsOptions,
   learningProgressOptions,
 } from '@/entities/learning';
@@ -60,12 +61,17 @@ export function HomeGoalCard({ profile }: { profile: Session }) {
   const goals = useQuery(learningGoalsOptions());
   const score = progress.data?.lastTest?.score ?? null;
   const target = goals.data?.mainTargetScore ?? null;
+  const targetLabel = goals.data
+    ? formatMainTargetScore(goals.data)
+    : target === null
+      ? null
+      : String(target);
   const fraction = score !== null && target ? Math.min(1, score / target) : 0;
   const reached = fraction === 1;
   const scoreLabel =
     score === null
       ? 'Балла пока нет'
-      : `${String(score)} ${pluralRu(score, ['балл', 'балла', 'баллов'])}${target ? ' из ' + String(target) : ''}${reached ? '. Цель достигнута' : ''}`;
+      : `${String(score)} ${pluralRu(score, ['балл', 'балла', 'баллов'])}${targetLabel ? ' из ' + targetLabel + ' баллов' : ''}${reached ? '. Цель достигнута' : ''}`;
 
   return (
     <section className="home-goal" aria-labelledby="home-goal-title">
@@ -89,9 +95,7 @@ export function HomeGoalCard({ profile }: { profile: Session }) {
               {score === null ? '—' : <GoalScore value={score} />}
             </strong>
             {score !== null && target !== null && (
-              <span>
-                {reached ? 'Цель достигнута' : `из ${String(target)}`}
-              </span>
+                <span>{reached ? 'Цель достигнута' : `из ${targetLabel} баллов`}</span>
             )}
           </div>
         </div>

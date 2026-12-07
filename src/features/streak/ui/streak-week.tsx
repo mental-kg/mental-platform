@@ -15,7 +15,7 @@ export function StreakWeek({
 }) {
   const today = days.at(-1)?.date;
   return (
-    <ol className="streak-week" aria-label="Последние семь дней">
+    <ol className="streak-week" role="list" aria-label="Последние семь дней">
       {days.map((day) => {
         const date = toUtcDate(day.date);
         return (
@@ -27,10 +27,10 @@ export function StreakWeek({
             aria-current={day.date === today ? 'date' : undefined}
             aria-label={`${longDate.format(date)} — ${day.done ? 'было занятие' : 'без занятий'}`}
           >
-            <span className="streak-week__dot" aria-hidden="true">
-              {day.done && <Check size={16} strokeWidth={3} />}
-            </span>
             <span>{weekday.format(date)}</span>
+            <span className="streak-week__dot" aria-hidden="true">
+              {day.done && <Check size={14} strokeWidth={2.75} />}
+            </span>
           </li>
         );
       })}

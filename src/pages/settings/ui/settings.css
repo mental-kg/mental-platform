@@ -73,6 +73,24 @@
 .settings-section > p {
   color: var(--muted-foreground);
 }
+.settings-daily-goal {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--radius-field);
+}
+.settings-daily-goal h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.settings-daily-goal p {
+  color: var(--muted-foreground);
+}
 .settings-form {
   gap: 16px;
   margin-top: 6px;

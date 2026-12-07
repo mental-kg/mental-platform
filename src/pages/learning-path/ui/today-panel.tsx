@@ -4,15 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import {
   learnDiagnosticOptions,
   learnForecastOptions,
-  learnMistakesOptions,
   learnTodayOptions,
+  useMistakeSummary,
   type LearnForecast,
   type LearnMe,
   type LearnPath,
 } from '@/entities/learning-path';
-import { learningGoalsOptions } from '@/entities/learning';
+import {
+  formatMainTargetScore,
+  learningGoalsOptions,
+} from '@/entities/learning';
 import { LearnStartButton } from '@/features/learn-activity';
-import { ApiError } from '@/shared/api';
 import { pluralRu } from '@/shared/lib/plural-ru';
 import {
   lowForecast,
@@ -108,7 +110,7 @@ export function ExamCountdown({ me }: { me: LearnMe }) {
                   new Date(goals.data.examDate + 'T00:00:00Z'),
                 ) + ' · '
               : ''}
-            Около {me.dailyMinutes} мин в день
+            Около {goals.data?.dailyMinutes ?? 30} мин в день
           </p>
           <Link
             to="/progress"
@@ -159,11 +161,13 @@ function ForecastCard({
   data,
   paths,
   goal,
+  goalLabel,
   offerDiagnostic,
 }: {
   data: LearnForecast;
   paths: readonly LearnPath[];
   goal: number | null | undefined;
+  goalLabel?: string | null;
   offerDiagnostic: boolean;
 }) {
   const { lower, upper } = data.estimate,
@@ -196,7 +200,7 @@ function ForecastCard({
             : 'Прогноз ' +
               range +
               ' из 245' +
-              (goal == null ? '' : ', цель ' + String(goal))
+              (goal == null ? '' : ', цель ' + (goalLabel ?? String(goal)))
         }
       >
         <div className="rail-range">
@@ -228,7 +232,7 @@ function ForecastCard({
                     '%, calc(100% - 50px))',
                 }}
               >
-                цель {goal}
+                цель {goalLabel ?? goal}
               </span>
             )}
             <span>245</span>
@@ -287,13 +291,19 @@ function ForecastCard({
 export function TodayPanel({ paths }: { paths: readonly LearnPath[] }) {
   const plan = useQuery(learnTodayOptions()),
     forecast = useQuery(learnForecastOptions()),
-    mistakes = useQuery(learnMistakesOptions()),
+    mistakes = useMistakeSummary(),
     diagnostic = useQuery(learnDiagnosticOptions()),
     goals = useQuery(learningGoalsOptions());
-  const offerDiagnostic =
-    diagnostic.error instanceof ApiError &&
-    diagnostic.error.code === 'learn_diagnostic_not_found';
-  const summary = mistakes.data && mistakeSummary(mistakes.data, paths);
+  const offerDiagnostic = diagnostic.data === null;
+  const goal = goals.data?.mainTargetScore;
+  const goalLabel = goals.data
+    ? formatMainTargetScore(goals.data)
+    : goal === null || goal === undefined
+      ? null
+      : String(goal);
+  const summary = mistakes.summary
+    ? { count: mistakes.summary.due, labels: [] }
+    : mistakes.legacy.data && mistakeSummary(mistakes.legacy.data, paths);
   return (
     <div className="path-rail-cards">
       {plan.data ? (
@@ -312,7 +322,8 @@ export function TodayPanel({ paths }: { paths: readonly LearnPath[] }) {
       {forecast.data ? (
         <ForecastCard
           data={forecast.data}
-          goal={goals.data?.mainTargetScore}
+          goal={goal}
+          goalLabel={goalLabel}
           paths={paths}
           offerDiagnostic={offerDiagnostic}
         />
@@ -338,7 +349,11 @@ export function TodayPanel({ paths }: { paths: readonly LearnPath[] }) {
           </div>
           {summary.count > 0 && (
             <LearnStartButton
-              action={{ kind: 'mistakes' }}
+              action={
+                mistakes.summary
+                  ? { kind: 'mistake-review', scope: { kind: 'due' } }
+                  : { kind: 'mistakes' }
+              }
               className="rail-button"
               variant="outline"
             >
@@ -349,8 +364,8 @@ export function TodayPanel({ paths }: { paths: readonly LearnPath[] }) {
       ) : (
         <CardState
           title="Мои ошибки"
-          loading={mistakes.isPending}
-          retry={() => void mistakes.refetch()}
+          loading={mistakes.current.isPending || mistakes.legacy.isFetching}
+          retry={() => void mistakes.current.refetch()}
         />
       )}
     </div>

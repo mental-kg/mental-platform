@@ -99,7 +99,7 @@ export function ResultReviews({
             )}
             {locked > 0 && (
               <p>
-                Вопросов с разбором в Premium ещё {locked}.{' '}
+                Вопросов с разбором в Pro ещё {locked}.{' '}
                 <Link className="text-link" to="/premium">
                   Посмотреть тарифы
                 </Link>

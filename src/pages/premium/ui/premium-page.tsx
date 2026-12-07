@@ -200,7 +200,7 @@ function TariffPicker({
   if (!chosen)
     return (
       <>
-        <p>Тарифы скоро появятся.</p>
+        <p>Тариф Pro скоро появится.</p>
         <SupportLink />
       </>
     );
@@ -245,8 +245,8 @@ const headings = {
   trial: 'Продолжайте подготовку без перерыва',
   'trial-ending': 'Продолжайте подготовку без перерыва',
   expired: 'Пробный период закончился',
-  none: 'Готовьтесь к ОРТ с Premium',
-  premium: 'У вас Premium',
+  none: 'Готовьтесь к ОРТ с Pro',
+  premium: 'У вас Pro',
 };
 
 export function PremiumPage() {
@@ -301,7 +301,7 @@ export function PremiumPage() {
       </header>
       <div className="premium-layout">
         <section className="premium-panel" aria-labelledby="premium-benefits">
-          <h2 id="premium-benefits">Что даёт Premium</h2>
+          <h2 id="premium-benefits">Что даёт Pro</h2>
           <ul className="premium-benefits">
             {benefits.map(({ Icon, text }) => (
               <li key={text}>
@@ -321,7 +321,7 @@ export function PremiumPage() {
                   )}
                 </th>
                 <th scope="col">
-                  Premium{data.isActive && <small>Ваш план</small>}
+                  Pro{data.isActive && <small>Ваш план</small>}
                 </th>
               </tr>
             </thead>
@@ -346,10 +346,10 @@ export function PremiumPage() {
         </section>
         <section className="premium-panel" aria-labelledby="premium-pricing">
           <h2 id="premium-pricing">
-            {tone === 'premium' ? 'Текущий тариф' : 'Тарифы'}
+            {tone === 'premium' ? 'Текущий тариф' : 'Тариф Pro'}
           </h2>
           {tone === 'premium' && (
-            <p>Premium {formatEndsOn(data.periodEndsOn)}</p>
+            <p>Pro {formatEndsOn(data.periodEndsOn)}</p>
           )}
           {(tone !== 'premium' || renew) &&
             (tariffs.isPending ? (
@@ -362,7 +362,9 @@ export function PremiumPage() {
               />
             ) : (
               <TariffPicker
-                tariffs={tariffs.data.items}
+                tariffs={tariffs.data.items.filter(
+                  (tariff) => tariff.code === 'pro',
+                )}
                 promoEnabled={tariffs.data.promo_enabled}
                 subscription={data}
               />

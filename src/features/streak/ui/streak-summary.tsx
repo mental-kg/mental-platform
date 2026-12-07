@@ -1,9 +1,11 @@
+import { useId } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/shared/ui';
-import { dayCount, dayUnit, useStreak } from '../model/streak';
+import { dayCount, streakStatus, useStreak } from '../model/streak';
 import { useStreakReplay } from '../model/use-streak-replay';
-import { FlameIcon } from './flame-icon';
+import { StreakEmblem, StreakFlame } from './flame-icon';
+import { StreakCount } from './streak-count';
 import { StreakDetailModal } from './streak-detail-modal';
 import { StreakSparkles } from './streak-sparkles';
 import { StreakWeek } from './streak-week';
@@ -20,13 +22,13 @@ export function StreakChip() {
   return (
     <Dialog.Root>
       <Dialog.Trigger
-        className="streak-theme streak-chip"
+        className="streak-chip"
         data-lit={data.doneToday}
         data-replay={Boolean(replay)}
         aria-label={`Серия занятий: ${dayCount(data.current)}`}
       >
         <span className="streak-flame-wrap">
-          <FlameIcon lit={data.doneToday} size={20} />
+          <StreakFlame lit={data.doneToday} />
           {replay && <StreakSparkles />}
         </span>
         <span aria-hidden="true">{data.current}</span>
@@ -36,8 +38,9 @@ export function StreakChip() {
   );
 }
 
-export function StreakCard() {
+export function StreakCard({ showWeek = true }: { showWeek?: boolean }) {
   const { data, pending, retry } = useStreak();
+  const heading = useId();
   const replay = useStreakReplay(
     'card',
     data?.week.at(-1)?.date,
@@ -46,48 +49,34 @@ export function StreakCard() {
   return (
     <Dialog.Root>
       <section
-        className="streak-theme streak-card"
-        id="home-streak"
-        aria-labelledby="home-streak-title"
+        className="streak-card"
+        aria-labelledby={heading}
         data-lit={data?.doneToday ?? false}
         data-replay={Boolean(replay)}
       >
         <div className="streak-card__heading">
-          <h2 id="home-streak-title">Серия занятий</h2>
-          <span className="streak-flame-wrap">
-            <FlameIcon lit={data?.doneToday ?? false} size={48} />
-            {replay && <StreakSparkles />}
-          </span>
+          <h2 id={heading}>Серия занятий</h2>
+          {data && (
+            <Dialog.Trigger
+              className="material-action streak-card__open"
+              aria-label="Открыть календарь серии"
+            >
+              <ChevronRight size={19} aria-hidden="true" />
+            </Dialog.Trigger>
+          )}
         </div>
         {data ? (
           <>
-            <p className="streak-card__count">
-              <strong className="streak-card__number">
-                {replay && (
-                  <span className="streak-roll-old" aria-hidden="true">
-                    {replay.before}
-                  </span>
-                )}
-                <span className={replay ? 'streak-roll-new' : undefined}>
-                  {data.current}
-                </span>
-              </strong>{' '}
-              {dayUnit(data.current)} подряд
-            </p>
-            <StreakWeek days={data.week} celebrating={Boolean(replay)} />
-            <p className="streak-card__hint">
-              {data.doneToday
-                ? 'Возвращайся завтра, чтобы продолжить серию.'
-                : data.current
-                  ? 'Пройди урок сегодня, чтобы сохранить серию.'
-                  : 'Пройди урок сегодня, чтобы начать серию.'}
-            </p>
-            <Dialog.Trigger
-              className="streak-card__open"
-              aria-label="Открыть серию занятий"
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </Dialog.Trigger>
+            <div className="streak-card__summary">
+              <StreakCount value={data.current} previous={replay?.before} />
+              <StreakEmblem lit={data.doneToday}>
+                {replay && <StreakSparkles />}
+              </StreakEmblem>
+            </div>
+            {showWeek && (
+              <StreakWeek days={data.week} celebrating={Boolean(replay)} />
+            )}
+            <p className="streak-card__hint">{streakStatus(data)}</p>
             <StreakDetailModal data={data} />
           </>
         ) : pending ? (

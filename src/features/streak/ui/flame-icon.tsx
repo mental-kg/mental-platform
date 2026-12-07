@@ -1,7 +1,12 @@
-import { useId } from 'react';
+import type { ReactNode } from 'react';
 
-export function FlameIcon({ lit, size }: { lit: boolean; size: number }) {
-  const gradient = useId();
+export function StreakFlame({
+  lit,
+  size = 20,
+}: {
+  lit: boolean;
+  size?: number;
+}) {
   return (
     <svg
       className="streak-flame"
@@ -11,24 +16,40 @@ export function FlameIcon({ lit, size }: { lit: boolean; size: number }) {
       viewBox="0 0 48 48"
       aria-hidden="true"
       focusable="false"
-      style={
-        { '--streak-gradient': `url(#${gradient})` } as React.CSSProperties
-      }
     >
-      <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ffc23d" />
-          <stop offset="1" stopColor="#ff7a00" />
-        </linearGradient>
-      </defs>
       <path
-        fill="var(--flame-outer)"
-        d="M26 3c2.7 8.7-4.5 11.3-1.9 17 1.9-1.2 3.2-3.4 4.1-5.7C35.1 18.3 40 25.1 40 32c0 8.7-7 14-16 14S8 40.4 8 32c0-6 2.9-11.8 7.5-16.9.5 4.1 1.8 5.9 3 6.9C17.3 12.9 22 7.5 26 3Z"
+        d="M25 4c-.9-.9-2.5-.2-2.4 1.1.5 6.3-2.2 10.1-5.1 14.1-1.1-.8-1.8-1.9-2.2-3.2-.3-1-1.5-1.3-2.3-.6C8.8 19.4 6.5 25 6.5 30.5c0 8.7 7.3 13.9 17.5 13.9s17.5-5.2 17.5-14c0-5.8-2.5-11.7-6.5-16.3-.8-.9-2.1-.5-2.4.5l-.7 2.1C30.4 11.6 27.7 6.6 25 4Z"
+        fill="var(--streak-flame-fill)"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
       />
       <path
-        fill="var(--flame-inner)"
-        d="M24 24c-.9 4.3-7 7.5-7 12.4a7 7 0 0 0 14 0c0-4.4-2.6-7.9-7-12.4Z"
+        d="M24.1 23.2c-1.3 3.1-3.1 4.9-4.9 6.9-1.4 1.5-2.2 3.1-2.2 5 0 3.5 2.9 5.9 7 5.9s7-2.4 7-5.9c0-4.1-3-8.6-5.6-12.1-.3-.5-1.1-.4-1.3.2Z"
+        fill="var(--streak-flame-inner)"
       />
     </svg>
+  );
+}
+
+export function StreakEmblem({
+  lit,
+  large = false,
+  children,
+}: {
+  lit: boolean;
+  large?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <span
+      className="streak-emblem"
+      data-lit={lit}
+      data-large={large}
+      aria-hidden="true"
+    >
+      <StreakFlame lit={lit} size={large ? 76 : 36} />
+      {children}
+    </span>
   );
 }

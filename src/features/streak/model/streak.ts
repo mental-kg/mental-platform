@@ -4,8 +4,9 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { z } from 'zod';
-import { learningProgressOptions } from '@/entities/learning';
-import { ApiError, request } from '@/shared/api';
+import { refreshStudyProgress, streakQueryKey } from '@/entities/learning';
+import { learnTodayOptions } from '@/entities/learning-path';
+import { request } from '@/shared/api';
 import { env } from '@/shared/config';
 import { pluralRu } from '@/shared/lib/plural-ru';
 
@@ -29,7 +30,7 @@ export const milestones = [3, 7, 14, 30, 50, 100, 365];
 
 function streakOptions() {
   return queryOptions({
-    queryKey: ['streak', 'overview'],
+    queryKey: [...streakQueryKey, 'overview'],
     queryFn: ({ signal }) =>
       request('/me/streak', streakSchema, { ...transport, signal }),
     staleTime: 60_000,
@@ -40,7 +41,7 @@ function streakOptions() {
 
 export function streakCalendarOptions(month: string) {
   return queryOptions({
-    queryKey: ['streak', 'calendar', month],
+    queryKey: [...streakQueryKey, 'calendar', month],
     queryFn: ({ signal }) =>
       request(
         `/me/streak/calendar?month=${encodeURIComponent(month)}`,
@@ -56,31 +57,16 @@ export function streakCalendarOptions(month: string) {
 }
 
 export function refreshStreak(client: QueryClient) {
-  void client.invalidateQueries({ queryKey: ['streak'] });
+  refreshStudyProgress(client);
+  void client.invalidateQueries({ queryKey: learnTodayOptions().queryKey });
 }
 
 export function useStreak() {
   const summary = useQuery(streakOptions());
-  const legacy =
-    summary.error instanceof ApiError && summary.error.status === 404;
-  const progress = useQuery({ ...learningProgressOptions(), enabled: legacy });
-  const cached = progress.data;
-  const fallback: Streak | undefined =
-    legacy && cached
-      ? {
-          current: cached.streak.current,
-          best: cached.streak.best,
-          doneToday: cached.streak.activeToday,
-          week: cached.activity.map((day) => ({
-            date: day.date,
-            done: day.activities > 0 || day.minutes > 0,
-          })),
-        }
-      : undefined;
   return {
-    data: summary.data ?? fallback,
-    pending: legacy ? progress.isPending : summary.isPending,
-    retry: () => void (legacy ? progress.refetch() : summary.refetch()),
+    data: summary.data,
+    pending: summary.isPending,
+    retry: () => void summary.refetch(),
   };
 }
 
@@ -90,6 +76,13 @@ export function dayCount(days: number) {
 
 export function dayUnit(days: number) {
   return pluralRu(days, ['день', 'дня', 'дней']);
+}
+
+export function streakStatus({ current, doneToday }: Streak) {
+  if (doneToday) return 'Занятие сегодня засчитано.';
+  return current > 0
+    ? 'Пройди занятие сегодня, чтобы продолжить серию.'
+    : 'Пройди занятие, чтобы начать серию.';
 }
 
 export function toUtcDate(value: string) {

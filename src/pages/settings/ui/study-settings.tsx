@@ -4,6 +4,7 @@ import {
   preferencesOptions,
   useUpdatePreferences,
 } from '@/entities/preference';
+import { learningGoalsOptions } from '@/entities/learning';
 import { formatEndsOn, subscriptionOptions } from '@/entities/subscription';
 import { errorMessage } from '@/shared/api';
 import { setFeedbackSoundPreference } from '@/shared/lib/audio';
@@ -11,53 +12,62 @@ import { Button, Checkbox, LoadingState, useToast } from '@/shared/ui';
 
 export function StudySettings() {
   const query = useQuery(preferencesOptions());
+  const goals = useQuery(learningGoalsOptions());
   const update = useUpdatePreferences();
   const toast = useToast();
   const data = query.data;
+  const dailyGoal = goals.data?.dailyMinutes ?? 30;
   return (
     <>
       <section id="study" className="settings-section">
         <h2>Занятия</h2>
+        <div className="settings-daily-goal">
+          <div>
+            <h3>Цель на день</h3>
+            {goals.isPending ? (
+              <LoadingState text="Загружаем цель…" />
+            ) : goals.data ? (
+              <>
+                <p>
+                  {String(dailyGoal)} минут за занятиями
+                </p>
+                {goals.data.dailyMinutes === null && (
+                  <p>Стандартная цель — 30 минут в день.</p>
+                )}
+              </>
+            ) : (
+              <>
+                <p role="alert">Не удалось загрузить дневную цель.</p>
+                <Button
+                  variant="outline"
+                  onClick={() => void goals.refetch()}
+                >
+                  Повторить
+                </Button>
+              </>
+            )}
+          </div>
+          {goals.data && (
+            <Button variant="outline" asChild>
+              <Link to="/progress" hash="learning-goals">
+                {goals.data.dailyMinutes === null
+                  ? 'Задать цель'
+                  : 'Изменить цель'}
+              </Link>
+            </Button>
+          )}
+        </div>
         {query.isPending ? (
-          <LoadingState text="Загружаем настройки…" />
+          <LoadingState text="Загружаем настройки звука…" />
         ) : !data ? (
           <>
-            <p role="alert">Не удалось загрузить настройки занятий.</p>
+            <p role="alert">Не удалось загрузить настройки звука.</p>
             <Button variant="outline" onClick={() => void query.refetch()}>
               Повторить
             </Button>
           </>
         ) : (
           <>
-            <p>Цель на день</p>
-            <div
-              className="settings-segments"
-              role="group"
-              aria-label="Цель на день"
-            >
-              {([10, 15, 20] as const).map((minutes) => (
-                <Button
-                  key={minutes}
-                  variant={
-                    data.daily_goal_minutes === minutes ? 'default' : 'outline'
-                  }
-                  aria-pressed={data.daily_goal_minutes === minutes}
-                  disabled={update.isPending}
-                  onClick={() => {
-                    update.mutate(
-                      { daily_goal_minutes: minutes },
-                      {
-                        onSuccess: () => {
-                          toast({ text: 'Дневная цель сохранена' });
-                        },
-                      },
-                    );
-                  }}
-                >
-                  {minutes} мин
-                </Button>
-              ))}
-            </div>
             <label className="settings-toggle">
               <span>Звуки в заданиях</span>
               <Checkbox
@@ -117,7 +127,7 @@ export function SubscriptionSettings() {
   const query = useQuery(subscriptionOptions());
   const data = query.data;
   const status = data?.isActive
-    ? (data.isTrial ? 'Пробный период ' : 'Premium ') +
+    ? (data.isTrial ? 'Пробный период ' : 'Pro ') +
       formatEndsOn(data.periodEndsOn)
     : 'Подписка не активна';
   return (

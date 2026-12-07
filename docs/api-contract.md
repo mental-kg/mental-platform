@@ -12,8 +12,19 @@
 Ответы на завершение занятия, задания плана, тренировки и пробника могут содержать
 `streak: {before, after, extendedToday, date}`. Пробник, завершённый по таймеру, может передать
 его в снимке попытки. Платформа показывает празднование по этому подтверждению и обновляет кэш
-серии. Если прежний API отвечает `404` на сводку серии, показывается прежняя недельная активность
-из `/learning/progress`. Календарь требует обновлённого API.
+серии, учебной сводки и заданий дня. Значения `/learn/me` и `/learning/progress` рассчитаны
+по тому же календарю активности.
+
+## Мой прогресс
+
+| Метод                                     | Данные                                                                                                                                                               |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /progress/overview`                  | `forecast`, `sections`, `weakTopics`, `topics`, `week`, `mocks`, `insight`, `recent`. Даты в формате `YYYY-MM-DD` по Бишкеку.                                        |
+| `GET /progress/history?offset=0&limit=20` | `items`, `total`, `nextOffset`. Подтверждённые занятия с теми же минутами и ответами, что в сводке.                                                                  |
+| `PATCH /me/goal`                          | Частично меняет `goalScore`, `goalScoreRange`, `examDate`, `minutesPerDay`. Для диапазона `goalScore` равен верхней границе; `null` очищает значение. `revision` проверяет версию целей. Возвращает ту же форму, что `/learning/goals`. |
+| `POST /progress/topics/{slug}/practice`   | Создаёт или продолжает учебную сессию из 10 заданий опубликованного доступного юнита. Формат сессии совпадает с `/learn`.                                            |
+
+`forecast.basis` показывает источник оценки (`none`, `diagnostic`, `practice`, `mocks`). При `none` интерфейс предлагает диагностику. `reviewInDays: 0` обозначает запланированный повтор. Баллы прогноза и пробников относятся к учебной шкале. `week.accuracy` содержит `correct`, `total` и `percent` за последние семь календарных дней по Бишкеку. Сегодняшние минуты совпадают с `/learning/progress.todayMinutes`. При `404` от сводки страница читает доступные данные прежними методами. Цель в таком режиме сохраняется через `PUT /learning/goals`.
 
 ## ОРТ: запуск из аккаунта без анкеты · 14.11.2026
 
@@ -37,7 +48,7 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /learn/subjects`, `GET /learn/subjects/{slug}/path`                                                                                      | `items` или предмет, `version`, секции с `sectionTest` и юнитами. Оформление — `color` и `animationKey`, состояние — `state`, `reason`.                                    |
 | `GET /learn/units/{slug}`                                                                                                                     | Юнит, `subjectSlug`, `sectionSlug`, `currentStep`, `nextStep`, видимые `prerequisites` со статусами.                                                                       |
-| `GET /learn/library/{subject}`                                                                                                                | `units` с `sectionSlug`, источником и опубликованными блоками теории.                                                                                                      |
+| `GET /learn/library/{subject}`                                                                                                                | `units` с `sectionSlug`, источником и опубликованными блоками теории (`title` у блока необязателен). Если в программе блоков нет, отдаёт объяснения существующих уроков, связанных с юнитом через темы банка. |
 | `GET /learn/units/{slug}/theory`                                                                                                              | `unitSlug`, `blocks`, разобранные `examples` и `passages`. Доступен в шаге теории.                                                                                         |
 | `POST /learn/units/{slug}/theory/complete`                                                                                                    | Актуальный юнит с текущим шагом. Повтор возвращает уже открытую практику.                                                                                                  |
 | `POST /learn/units/{slug}/next`, `/review`, `/bases`                                                                                          | Снимок занятия по юниту.                                                                                                                                                   |
@@ -45,7 +56,7 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 | `GET /learn/sessions/{id}`                                                                                                                    | `id`, `kind`, `sequence`, `answeredItemIds`, `questions`, `passages`, `total`, `serverNow`, `deadlineAt`, `finishedAt`.                                                    |
 | `POST /learn/sessions/{id}/answers`                                                                                                           | Вход `{itemId, answer, hintUsed, sequence}`. Квитанция включает `feedback`, `similar`, `nextQuestions`, `passages`.                                                        |
 | `POST /learn/sessions/{id}/finish`                                                                                                            | `passed`, `unitState`, `sectionState`, `unitClosed`, `sectionClosed`, `unlockedUnits`, `xp`, `streakCurrent`, `reviews`, `diagnostic`. Повтор возвращает сохранённый итог. |
-| `GET /learn/diagnostic/result`                                                                                                                | `finishedAt`, оценки предметов и секций, прогноз, рекомендуемые минуты. До первого итога приходит `404 learn_diagnostic_not_found`.                                        |
+| `GET /learn/diagnostic/result`                                                                                                                | `finishedAt`, оценки предметов и секций, прогноз, рекомендуемые минуты. До диагностики с ответами приходит `200` с `null`.                                                 |
 | `GET /learn/plan/today`, `GET /learn/forecast`                                                                                                | Минуты, шаги с кодами и `outlook`. Прогноз с `estimate`, `history`, `focusUnits`.                                                                                          |
 | `GET /learn/me`, `GET /learn/mistakes`                                                                                                        | Очки, серия, цель и дни до ОРТ. Ошибки по коду с `itemId`, `unitSlug`, `source`, `correctDays`.                                                                            |
 
@@ -56,18 +67,37 @@ Playwright-обработчики в `tests/fixtures/diagnostic-handlers.ts` п�
 ### Отличия от прототипа
 
 - Старт возвращает `id` и полный снимок, разбор ответа находится в `feedback`. Текущий шаг и основы возвращает карточка юнита, наличие диагностики — `/learn/diagnostic/result`. Названия шагов плана берутся из пути.
-- Для дат повторов и пересдач, порогов тестов, календаря серии, условий примеров в списке ошибок и метаданных досрочного теста нужны дополнительные поля сервера. После старта теста таймер и количество вопросов берутся из снимка.
+- Для дат пересдач, порогов тестов и метаданных досрочного теста нужны дополнительные поля сервера. После старта теста таймер и количество вопросов берутся из снимка.
+
+## Мои ошибки
+
+Методы требуют сессию ученика. Идентификатор ошибки `mistakeId` отличается от `taskId` банка. Очередь и плеер используют одну тему задания. Новый контракт сверяется с OpenAPI локальной серверной ветки.
+
+| Запрос                                   | Данные                                                                                                                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /mistakes`                          | `summary` и `items` с условиями, источниками, предыдущим ответом, датой и состоянием повтора. Правильный ответ доступен на вкладках «На повторе» и «Исправлено». |
+| `GET /mistakes/summary`                  | Счётчики `due`, `scheduled`, `fixed`, рекомендуемый размер и длительность разбора, сроки, доли причин, `mockDue` по попыткам и флаг ИИ.                          |
+| `POST /mistakes/sessions`                | Начало или продолжение по `{scope}` с `kind: due\|topic\|item\|mock`. Дополнительные поля — `topicId`, `mistakeId` или `attemptId` соответственно.               |
+| `GET /mistakes/sessions/{id}`            | Снимок с условиями, подтверждёнными квитанциями и итогом после завершения.                                                                                       |
+| `POST /mistakes/sessions/{id}/answers`   | `{mistakeId, answer, timeSpentMs, similarId?}`. Возвращает `isCorrect`, ответы для сравнения, `why`, `steps` и новое состояние повтора.                          |
+| `GET /mistakes/{id}/similar?sessionId=…` | Похожая задача или 404. Ответ на неё передаётся с `similarId` и учитывается в практике.                                                                          |
+| `POST /mistakes/{id}/reason`             | `{reason}` с одним из `topic\|attention\|time\|guess`.                                                                                                           |
+| `POST /mistakes/{id}/explain`            | `{chosenAnswer, locale}` для подтверждённого неверного ответа. Возвращает `{text}`, 429 при исчерпании дневного лимита или 503 при недоступности.                |
+| `POST /mistakes/sessions/{id}/finish`    | Итог с разбивкой по статусам, темами для тренировки, XP, серией и числом оставшихся задач.                                                                       |
+
+Повтор отправки подтверждённого ответа и запроса завершения возвращает квитанцию. Ответы на похожие задачи идут отдельно от двух зачётных повторов. Даты повторов рассчитывает сервер. На 404 от очереди или счётчика доступен прежний разбор через `/learn/mistakes` и `/learn/mistakes/practice`.
+
 - Программа v3 содержит источники материалов. В учебном шаге сервер отдаёт разобранные примеры. Для проверки `try` и сохранения конспекта потребуется отдельный контракт. Гостевая диагностика вне текущего сценария.
 
 ## Цели ученика и практика: API аккаунта
 
 База `https://api.mental.kg/api/v1` в production и `/auth-api` в development. Cookie сессии, `credentials: include`, JSON, Zod, AbortSignal и 12-секундный timeout идут через `shared/api`. Адреса без завершающего слэша. Контракт сверен с защищённым [Swagger](https://api.mental.kg/api/docs) 11.11.2026. Данные принадлежат авторизованному ученику с доступом к обучению.
 
-`GET /learning/goals` возвращает `{revision, mainTargetScore, subjectTargets, examDate, dailyMinutes, updatedAt, notice}`. `PUT /learning/goals` посылает **все** поля кроме `updatedAt` и `notice`, включая текущую `revision`; незаданные числа и дату передаёт как `null`, предметные цели — `{}`. Основной балл 110–245, предметный 0–100, минуты в день 5–180. Дата — `YYYY-MM-DD`, не раньше текущего дня в Бишкеке. В ответе — новый snapshot; 409 `goals_version_conflict` требует перечитать GET, 422 `goals_invalid_date` требует исправить дату. Текст `notice` показывается у формы, потому что цель не гарантирует официальный результат.
+`GET /learning/goals` возвращает `{revision, mainTargetScore, mainTargetScoreRange, subjectTargets, examDate, dailyMinutes, updatedAt, notice}`. `mainTargetScoreRange` сохраняет выбранный диапазон анкеты (`110`, `130_150`, `150_180`, `180_plus`); в `mainTargetScore` хранится его верхняя граница. `PUT /learning/goals` посылает **все** поля кроме `updatedAt` и `notice`, включая текущую `revision`; незаданные числа и дату передаёт как `null`, предметные цели — `{}`. Основной балл 110–245, предметный 0–100, минуты в день 5–180. Дата — `YYYY-MM-DD`, не раньше текущего дня в Бишкеке. В ответе — новый snapshot; 409 `goals_version_conflict` требует перечитать GET, 422 `goals_invalid_date` требует исправить дату. Настройки, прогресс и дневная цель используют это же поле `dailyMinutes`; цель интерфейса настроек `/me/settings.daily_goal_minutes` не является источником учебной цели. Текст `notice` показывается у формы, потому что цель не гарантирует официальный результат.
 
 `GET /practice/sets` возвращает группы `main` и `subject`: `available=false` запрещает старт, `activeAttemptId` даёт продолжить, `lastResult` показывает последний итог. `POST /practice/sets/{id}/attempts` без body создаёт попытку или возвращает активную. `GET /practice/attempts/{id}` восстанавливает её после reload. Вопросы содержат варианты и `review:null` до ответа; ключи клиенту заранее не передаются. `POST /practice/attempts/{id}/answers` получает `{questionId, optionId}` и возвращает разбор с правильным ответом и текущий прогресс. Повтор того же ответа идемпотентен; другой ответ на тот же вопрос даёт 409 `practice_already_answered`. После ответа на все вопросы `POST /practice/attempts/{id}/finish` без body возвращает итог; повтор finish идемпотентен, до всех ответов даёт 409 `practice_incomplete`. Результат учебный, не официальный балл ОРТ. У URL `/practice?attempt=<uuid>` есть reload/reconciliation.
 
-`GET /learning/progress` отдаёт серию дней, минуты сегодня и дневную цель, активность за 7 дней, точность, предметы и последний учебный результат. `GET /learning/history?offset=N` отдаёт занятия с `total` и `nextOffset` для пагинации. `/progress` отображает серверные данные, включая даты занятий по времени Бишкека. При `percent: null` интерфейс показывает отсутствие данных о точности. Ответы API подменяются только в автоматических тестах.
+`GET /learning/progress` отдаёт серию, фактические минуты, дневную цель, активность и точность за семь дней, предметы и последний учебный результат. Фактические минуты охватывают учебный путь, курсы, план, практику, разбор ошибок и пробники. `GET /learning/history?offset=N` отдаёт занятия с `total` и `nextOffset` для пагинации. Дни считаются по Бишкеку. При `percent: null` интерфейс показывает отсутствие ответов за период. Ответы API подменяются только в автоматических тестах.
 
 ## Авторизация: подключённый backend
 
@@ -200,8 +230,8 @@ Production browser check: after `pnpm build`, run `pnpm exec playwright test -c 
 
 ### Правая панель пути
 
-Панель читает `GET /learn/plan/today`, `GET /learn/forecast`, `GET /learn/mistakes`, `GET /learn/diagnostic/result` и `GET /learning/goals`. `GET /learn/me` даёт `daysUntilExam` и `dailyMinutes`, а `examDate` и `mainTargetScore` приходят из сохранённых целей.
+Панель читает `GET /learn/plan/today`, `GET /learn/forecast`, `GET /mistakes/summary`, `GET /learn/diagnostic/result` и `GET /learning/goals`. `GET /learn/me` даёт `daysUntilExam` и `dailyMinutes`, а `examDate` и `mainTargetScore` приходят из сохранённых целей.
 
-В плане ключ элемента — `key`, состояния — `pending` и `done`. Числитель прогресса складывается из плановой длительности подтверждённых шагов, знаменатель — `plannedMinutes`. Короткие подписи подходят к известному необязательному `reasonCode`; без кода показывается длительность. `estimate.lower` и `estimate.upper` задают прогноз, а `focusUnits` привязывает рекомендации к программе. Ширина свыше 60 баллов скрывает численный прогноз. Ошибки группируются по известным предметам из `groups[].items[].unitSlug`, общий счётчик использует уникальные `itemId`.
+В плане ключ элемента — `key`, состояния — `pending` и `done`. Числитель прогресса складывается из плановой длительности подтверждённых шагов, знаменатель — `plannedMinutes`. Короткие подписи подходят к известному необязательному `reasonCode`. Остальные шаги показывают длительность. `estimate.lower` и `estimate.upper` задают прогноз, а `focusUnits` привязывает рекомендации к программе. Ширина свыше 60 баллов скрывает численный прогноз. Счётчик ошибок берётся из `due`.
 
-Тренировка ошибок стартует через `POST /learn/mistakes/practice`, дополнительная разминка — через `POST /learn/practice/warmup`. Обновление данных после подтверждённого `finish` охватывает план, показатели, ошибки и прогноз. Все состояния и отличия от макета описаны в [отчёте о панели](reports/learning-path-rail.md).
+Разбор очереди стартует через `POST /mistakes/sessions`, разминка — через `POST /learn/practice/warmup`. После подтверждённого `finish` перечитываются данные об очереди и прогрессе. [Правая панель учебного пути](reports/learning-path-rail.md)
