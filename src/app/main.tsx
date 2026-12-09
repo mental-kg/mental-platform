@@ -1,3 +1,4 @@
+import { installCompat } from './bootstrap/compat';
 import { startErrorReporting } from './bootstrap/error-reporting';
 import { reportClientError } from '@/shared/lib/client-errors';
 import { StrictMode } from 'react';
@@ -9,6 +10,7 @@ import './styles/redesign.css';
 import './styles/platform-shell.css';
 import './styles/learning.css';
 import './styles/auth-page.css';
+installCompat();
 initializeTheme();
 const reportUnexpected = () =>
   window.dispatchEvent(new Event('mental:unexpected-error'));
