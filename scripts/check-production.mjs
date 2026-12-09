@@ -3,51 +3,18 @@ import assert from 'node:assert/strict';
 const files = readdirSync('dist', { recursive: true });
 const indexHtml = readFileSync('dist/index.html', 'utf8');
 const robots = readFileSync('dist/robots.txt', 'utf8');
-const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 const reminderWorker = readFileSync('dist/reminders-sw.js', 'utf8');
 assert.match(reminderWorker, /addEventListener\('push'/);
 assert.match(reminderWorker, /addEventListener\('notificationclick'/);
 assert.ok(files.includes('miki-192.png'), 'notification icon must ship');
+// The app is closed from search engines: only the landing (mental.kg) is indexed.
+// robots.txt stays open so crawlers can read the noindex tag and drop old pages.
 assert.match(robots, /^User-agent: \*$/m);
-for (const route of ['/ort', '/exams/']) {
-  assert.ok(robots.includes(`Allow: ${route}\n`), `${route} must be crawlable`);
-}
-for (const route of [
-  '/homework',
-  '/assignments',
-  '/practice',
-  '/probniki',
-  '/progress',
-  '/saved',
-  '/settings',
-  '/premium',
-  '/lessons/',
-  '/login',
-  '/register',
-  '/dashboard',
-  '/ort/start',
-  '/ort/exam/',
-  '/ort/result/',
-]) {
-  assert.ok(
-    robots.includes(`Disallow: ${route}\n`),
-    `${route} must be excluded`,
-  );
-}
-assert.match(robots, /^Sitemap: https:\/\/app\.mental\.kg\/sitemap\.xml$/m);
-assert.match(
-  sitemap,
-  /^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">[\s\S]*<\/urlset>\s*$/,
-);
-const urls = [
-  ...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<\/url>/g),
-].map((match) => match[1]);
-assert.ok(urls.includes('https://app.mental.kg/ort'));
-assert.equal(urls.length, (sitemap.match(/<url>/g) ?? []).length);
-assert.equal(new Set(urls).size, urls.length);
-for (const url of urls) {
-  assert.match(url, /^https:\/\/app\.mental\.kg\/(?:ort|exams\/[a-z0-9-]+)$/);
-}
+assert.match(robots, /^Allow: \/$/m);
+assert.doesNotMatch(robots, /^Sitemap:/m);
+assert.ok(!files.includes('sitemap.xml'), 'the app must not ship a sitemap');
+assert.match(indexHtml, /<meta name="robots" content="noindex, nofollow"/);
+assert.match(indexHtml, /<title>[^<]+<\/title>/);
 for (const tag of [
   'og:title',
   'og:description',

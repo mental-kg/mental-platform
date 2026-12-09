@@ -32,11 +32,10 @@ test('account routes update the title during navigation', async ({ page }) => {
   }
 });
 
-test('private routes set noindex while the public ORT route stays indexable', async ({
-  page,
-}) => {
+test('every app route is closed from search engines', async ({ page }) => {
   await rolloutBackend(page);
   for (const path of [
+    '/ort',
     '/login',
     '/register',
     '/homework',
@@ -44,28 +43,19 @@ test('private routes set noindex while the public ORT route stays indexable', as
     '/settings',
   ]) {
     await page.goto(path);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
       'content',
-      'noindex',
+      /noindex/,
     );
   }
-  await page.goto('/ort');
-  await expect(page).toHaveURL('/ort');
-  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 
-test('robots and sitemap are served as files instead of the SPA document', async ({
+test('robots is a file that lets crawlers see noindex and lists no sitemap', async ({
   request,
 }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.ok()).toBe(true);
-  expect(await robots.text()).toContain(
-    'Sitemap: https://app.mental.kg/sitemap.xml',
-  );
-
-  const sitemap = await request.get('/sitemap.xml');
-  expect(sitemap.ok()).toBe(true);
-  expect(await sitemap.text()).toContain(
-    '<loc>https://app.mental.kg/ort</loc>',
-  );
+  const text = await robots.text();
+  expect(text).toContain('Allow: /');
+  expect(text).not.toContain('Sitemap:');
 });
