@@ -28,6 +28,11 @@ export { Sheet } from './sheet';
 export { CourseCard } from './course-card';
 export { Dropdown, type DropdownOption, type DropdownProps } from './dropdown';
 export { DateSelect, type DateSelectProps } from './date-select';
+export {
+  NativeSelect,
+  type NativeSelectOption,
+  type NativeSelectProps,
+} from './native-select';
 export { MathText } from './math-text';
 export { AnswerFeedback } from './answer-feedback';
 export { VideoPlayer } from './video-player';

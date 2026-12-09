@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '@/shared/lib/classes';
-import { Dropdown } from './dropdown';
+import { NativeSelect } from './native-select';
 
 const MONTHS = [
   'января',
@@ -97,8 +97,10 @@ export function DateSelect({
     >
       <legend className="dropdown-label">{label}</legend>
       <div className="date-select-row">
-        <Dropdown
+        <NativeSelect
           label="День"
+          hideLabel
+          autoComplete="bday-day"
           className="date-select-day"
           placeholder="День"
           value={parts.day}
@@ -112,8 +114,10 @@ export function DateSelect({
             update({ day });
           }}
         />
-        <Dropdown
+        <NativeSelect
           label="Месяц"
+          hideLabel
+          autoComplete="bday-month"
           className="date-select-month"
           placeholder="Месяц"
           value={parts.month}
@@ -127,8 +131,10 @@ export function DateSelect({
             update({ month });
           }}
         />
-        <Dropdown
+        <NativeSelect
           label="Год"
+          hideLabel
+          autoComplete="bday-year"
           className="date-select-year"
           placeholder="Год"
           value={parts.year}

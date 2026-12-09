@@ -30,7 +30,9 @@ async function fill(page: Page, phone = '0700123456') {
   await page.getByLabel('Повторите пароль').fill('long-enough-1');
   await page.getByLabel('Имя').fill('Айбек');
   await page.getByLabel('Класс').selectOption('11');
-  await page.getByLabel('Дата рождения').fill('2008-05-01');
+  await page.getByLabel('День', { exact: true }).selectOption('1');
+  await page.getByLabel('Месяц', { exact: true }).selectOption('5');
+  await page.getByLabel('Год', { exact: true }).selectOption('2008');
   await page.getByLabel(/Согласен\(на\) на обработку/).check();
 }
 
@@ -80,6 +82,23 @@ test('a new student registers by phone in one step and enters the platform', asy
       consent_version: 'demo-consent-1',
     },
   ]);
+});
+
+test('after registering, one dialog says the free trial ends and is shown once', async ({
+  page,
+}) => {
+  await page.goto('/register');
+  await fill(page);
+  await submit(page);
+  await expect(page).toHaveURL((url) => url.pathname === '/path');
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('бесплатно');
+  await expect(dialog).toContainText('закончится');
+  await expect(dialog.getByRole('button')).toHaveCount(1);
+  await dialog.getByRole('button', { name: 'Начать заниматься' }).click();
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
 });
 
 test('empty fields are named and nothing is sent', async ({ page }) => {

@@ -9,7 +9,7 @@ import {
   Alert,
   Button,
   Input,
-  Dropdown,
+  NativeSelect,
   DateSelect,
   Checkbox,
   OneTimeCodeInput,
@@ -18,6 +18,7 @@ import { normalizeKyrgyzPhone, usePhoneInput } from '@/shared/lib/phone';
 import { emailSchema, getSession, sessionKey } from '@/entities/session';
 import { guestHeaders } from '@/entities/diagnostic';
 import { safeReturnTo } from '@/features/authentication';
+import { markTrialWelcomePending } from '@/features/subscription-access';
 import {
   getConsent,
   startRegistration,
@@ -284,6 +285,8 @@ export function RegisterPage({
     await client.cancelQueries();
     client.clear();
     client.setQueryData(sessionKey, session);
+    // Both callers finish a freshly created account: greet it once on the next screen.
+    markTrialWelcomePending();
     await navigate({ href: safeReturnTo(returnTo), replace: true });
   }
 
@@ -621,7 +624,7 @@ export function RegisterPage({
                   edit('name');
                 }}
               />
-              <Dropdown
+              <NativeSelect
                 label="Класс"
                 name="grade"
                 placeholder="Выберите класс"
