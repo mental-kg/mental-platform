@@ -74,7 +74,9 @@
   },
   "pnpm": {
     "overrides": {
-      "cross-spawn": "^7.1.1"
+      "cross-spawn": "^7.1.1",
+      "katex": "^0.19.1",
+      "minimatch": "^11.0.8"
     }
   }
 }
