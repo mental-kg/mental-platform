@@ -182,7 +182,75 @@
   }
 }
 
-/* Date from three dropdowns: day / month / year */
+/* Native select: the browser's own picker (wheel / bottom sheet on phones) */
+.native-select-box {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.native-select-control {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 40px 12px 16px;
+  border: 2px solid var(--control-border);
+  border-radius: var(--radius-field);
+  background: var(--card);
+  color: var(--foreground);
+  /* 16px stops iOS Safari from zooming the page on focus */
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+.native-select-control:hover:not(:disabled) {
+  background: var(--surface-subtle);
+}
+.native-select-control:focus-visible {
+  border-color: var(--selection-text);
+}
+.native-select-control[aria-invalid='true'] {
+  border-color: var(--error-text);
+}
+.native-select-control:disabled {
+  cursor: not-allowed;
+  background: var(--disabled-surface);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+.native-select-control[data-empty] {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.native-select-control option {
+  color: var(--foreground);
+  background: var(--card);
+}
+.native-select-chevron {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  translate: 0 -50%;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.native-select-label-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Date from three selects: day / month / year */
 .date-select {
   display: grid;
   gap: 8px;
@@ -197,27 +265,31 @@
 }
 .date-select-row {
   display: grid;
-  grid-template-columns: minmax(76px, 0.8fr) minmax(0, 1.6fr) minmax(92px, 1fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.7fr) minmax(0, 1.15fr);
   gap: 8px;
 }
 .date-select-row .dropdown {
   gap: 0;
 }
-.date-select-row .dropdown-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.date-select-row .native-select-control {
+  padding-inline: 12px 30px;
 }
-.date-select-row .dropdown-trigger {
-  padding-inline: 12px;
-  gap: 6px;
+.date-select-row .native-select-chevron {
+  right: 9px;
 }
-.date-select-day .dropdown-content,
-.date-select-year .dropdown-content {
-  min-width: 96px;
+@media (max-width: 380px) {
+  .date-select-row {
+    gap: 6px;
+  }
+  .date-select-row .native-select-control {
+    padding-inline: 10px 26px;
+    font-size: 16px;
+  }
+  .date-select-row .native-select-chevron {
+    right: 7px;
+    width: 16px;
+    height: 16px;
+  }
 }
 .unit-practice-subject {
   max-width: 320px;

@@ -1,0 +1,39 @@
+.trial-welcome {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.trial-welcome__picture {
+  width: 132px;
+  height: auto;
+}
+.trial-welcome__title {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.trial-welcome__text {
+  margin: 0 0 8px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.trial-welcome__button {
+  width: 100%;
+}
+@media (max-width: 400px) {
+  .trial-welcome {
+    gap: 8px;
+  }
+  .trial-welcome__picture {
+    width: 96px;
+  }
+  .trial-welcome__title {
+    font-size: 22px;
+  }
+  .trial-welcome__text {
+    font-size: 14px;
+  }
+}

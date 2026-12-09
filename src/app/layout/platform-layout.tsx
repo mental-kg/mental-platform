@@ -2,7 +2,10 @@ import { type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { sessionOptions } from '@/entities/session';
-import { TrialBanner } from '@/features/subscription-access';
+import {
+  TrialBanner,
+  TrialWelcomeDialog,
+} from '@/features/subscription-access';
 import { StreakChip } from '@/features/streak';
 import {
   PlatformSidebar,
@@ -23,6 +26,7 @@ export function PlatformLayout({ children }: { children?: ReactNode }) {
           streak={session.data && !hasPathStats ? <StreakChip /> : undefined}
         />
         <main id="platform-main" className="platform-landing__main">
+          <TrialWelcomeDialog />
           {pathname !== '/premium' && <TrialBanner />}
           {children ?? <Outlet />}
         </main>
