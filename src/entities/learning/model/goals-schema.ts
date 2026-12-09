@@ -13,9 +13,18 @@ export const goalSubjectSchema = z.enum([
   'literature',
 ]);
 
+export const targetScoreRangeSchema = z.enum([
+  '110',
+  '130_150',
+  '150_180',
+  '180_plus',
+]);
+
 export const goalsInputSchema = z.strictObject({
   revision: z.number().int().nonnegative(),
   mainTargetScore: z.number().int().min(110).max(245).nullable(),
+  // Диапазон из анкеты на сайте; старый сервер поля не знает, поэтому необязательное.
+  mainTargetScoreRange: targetScoreRangeSchema.nullable().optional(),
   subjectTargets: z.partialRecord(
     goalSubjectSchema,
     z.number().int().min(0).max(100),

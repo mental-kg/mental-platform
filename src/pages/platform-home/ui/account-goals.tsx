@@ -13,6 +13,18 @@ import './account-goals.css';
 const integerOrNull = (value: string) =>
   value.trim() === '' ? null : Number(value);
 
+const rangeLabels = {
+  '110': 'около 110',
+  '130_150': '130–150',
+  '150_180': '150–180',
+  '180_plus': 'от 180',
+} as const;
+
+/** Подсказка из анкеты на сайте: ученик называл диапазон, а не точный балл. */
+function rangePlaceholder(range: keyof typeof rangeLabels | null | undefined) {
+  return range ? `Из анкеты: ${rangeLabels[range]}` : null;
+}
+
 function GoalsForm({
   goals,
   subjects,
@@ -93,7 +105,9 @@ function GoalsForm({
               onChange={(event) => {
                 setMain(event.target.value);
               }}
-              placeholder="Например, 200"
+              placeholder={
+                rangePlaceholder(goals.mainTargetScoreRange) ?? 'Например, 200'
+              }
             />
           </label>
           {subjects.map((subject) => (
