@@ -1,4 +1,5 @@
 import { resolveBuildSha } from './scripts/build-sha.ts';
+import { legacyLayers } from './scripts/legacy-layers.ts';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
@@ -30,6 +31,7 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
+    legacyLayers(),
     {
       name: 'font-license-notices',
       generateBundle() {
@@ -98,6 +100,10 @@ export default defineConfig({
     },
   },
   build: {
+    // Older iPhones (iOS 13+), Android WebView/Opera/Samsung on Chromium 80+ and
+    // many TV browsers: modern syntax is rewritten for them at build time.
+    target: ['chrome80', 'safari13', 'firefox78', 'edge80'],
+    cssTarget: ['chrome80', 'safari13', 'firefox78'],
     sourcemap: false,
     copyPublicDir: false,
   },

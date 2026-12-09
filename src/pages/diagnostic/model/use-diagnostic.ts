@@ -70,46 +70,46 @@ export function useDiagnostic(id: string) {
     }, 1200);
     window.addEventListener('online', onOnline);
     const run = async () => {
-      if (!('locks' in navigator))
-        throw new Error(
-          'Для прохождения нужен браузер с поддержкой Web Locks. Обновите браузер.',
+      // Old browsers (Safari < 15.4, TV, old Opera) have no Web Locks: the
+      // exam still opens there, only the "one tab at a time" guard is lost.
+      const locks = (navigator as { locks?: LockManager }).locks;
+      const withLock = (work: () => Promise<void>) =>
+        locks
+          ? locks.request(
+              `mental-diagnostic-${id}`,
+              { signal: lockCancellation.signal },
+              work,
+            )
+          : (clearTimeout(timer), work());
+      await withLock(async () => {
+        clearTimeout(timer);
+        if (isCancelled()) return;
+        const snapshot = await diagnosticApi.snapshot(id, cancellation.signal);
+        const local = await journalRepository.load(id);
+        if (isCancelled()) return;
+        const journal = reconcileJournal(snapshot, local);
+        await journalRepository.save(journal);
+        if (isCancelled()) return;
+        controller = createDiagnosticController(
+          journal,
+          undefined,
+          (change, serverNow) => {
+            if (!isCancelled())
+              rememberExamStreak(client, id, change, serverNow);
+          },
         );
-      await navigator.locks.request(
-        `mental-diagnostic-${id}`,
-        { signal: lockCancellation.signal },
-        async () => {
-          clearTimeout(timer);
-          if (isCancelled()) return;
-          const snapshot = await diagnosticApi.snapshot(
-            id,
-            cancellation.signal,
-          );
-          const local = await journalRepository.load(id);
-          if (isCancelled()) return;
-          const journal = reconcileJournal(snapshot, local);
-          await journalRepository.save(journal);
-          if (isCancelled()) return;
-          controller = createDiagnosticController(
-            journal,
-            undefined,
-            (change, serverNow) => {
-              if (!isCancelled())
-                rememberExamStreak(client, id, change, serverNow);
-            },
-          );
-          publish(snapshot);
-          setState({ controller });
-          window.addEventListener('focus', onOnline);
-          window.addEventListener('beforeunload', beforeUnload);
-          interval = setInterval(onOnline, 15_000);
-          if (journal.operation) void refresh();
-          else void controller.sync();
-          await new Promise<void>((resolve) => {
-            release = resolve;
-            if (isCancelled()) resolve();
-          });
-        },
-      );
+        publish(snapshot);
+        setState({ controller });
+        window.addEventListener('focus', onOnline);
+        window.addEventListener('beforeunload', beforeUnload);
+        interval = setInterval(onOnline, 15_000);
+        if (journal.operation) void refresh();
+        else void controller.sync();
+        await new Promise<void>((resolve) => {
+          release = resolve;
+          if (isCancelled()) resolve();
+        });
+      });
     };
     void run().catch((error: unknown) => {
       if (!isCancelled())
