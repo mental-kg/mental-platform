@@ -24,6 +24,7 @@ import {
   verifyRegistration,
   completeRegistration,
   findConsultation,
+  findConsultationProfile,
   startParentConsent,
   confirmParentConsent,
   resendCode,
@@ -187,6 +188,25 @@ export function RegisterPage({
     return () => {
       controller.abort();
       pending.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Имя и класс из анкеты на сайте подставляем сами, чтобы не вводить заново.
+    const controller = new AbortController();
+    findConsultationProfile(controller.signal, readGuestId()).then(
+      (found) => {
+        const answers = found?.answers;
+        if (controller.signal.aborted || !answers) return;
+        if (answers.name) setName((current) => current || answers.name || '');
+        const known = ['9', '10', '11', 'graduate'];
+        const value = String(answers.grade ?? '');
+        if (known.includes(value)) setGrade((current) => current || value);
+      },
+      () => undefined,
+    );
+    return () => {
+      controller.abort();
     };
   }, []);
 
