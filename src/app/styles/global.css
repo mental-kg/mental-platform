@@ -1000,6 +1000,19 @@ strong {
   .dialog-content {
     padding: 24px;
   }
+}
+@media (max-width: 400px) {
+  .dialog-content {
+    padding: 20px;
+  }
+  .dialog-content h2 {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .dialog-description {
+    margin: 12px 0 18px;
+    font-size: 14px;
+  }
   .dialog-actions {
     flex-direction: column;
   }

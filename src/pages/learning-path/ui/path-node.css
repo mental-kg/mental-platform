@@ -475,6 +475,41 @@
 .pn-pop .learn-action-error {
   color: inherit;
 }
+@media (max-width: 400px) {
+  .pn-pop {
+    width: min(264px, calc(100vw - 28px));
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .pn-pop__label {
+    font-size: 11px;
+  }
+  .pn-pop__title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .pn-pop__sub {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .pn-pop__steps {
+    margin-bottom: 10px;
+  }
+  .pn-pop__btn {
+    min-height: 44px;
+    padding: 8px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .pn-pop__link {
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
 @media (max-width: 600px) {
   .pn-row.learn-section-test {
     --pn-face-w: 76px;
