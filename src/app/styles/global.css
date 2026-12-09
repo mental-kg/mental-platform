@@ -1005,7 +1005,7 @@ strong {
   .dialog-content {
     padding: 20px;
   }
-  .dialog-content .text-2xl {
+  .dialog-content h2 {
     font-size: 20px;
     line-height: 1.25;
   }
