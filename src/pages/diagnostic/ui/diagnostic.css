@@ -816,3 +816,214 @@
   justify-content: flex-end;
   gap: 4px;
 }
+
+/* Маленькие телефоны (iPhone SE и меньше): всё чуть мельче и тоньше. */
+@media (max-width: 400px) {
+  .diagnostic {
+    padding-block: 16px 32px;
+  }
+  .diagnostic h1 {
+    font-size: 23px;
+    font-weight: 600;
+  }
+  .diagnostic h2 {
+    font-size: 18px;
+  }
+  .diagnostic p {
+    line-height: 1.5;
+  }
+  .diagnostic-heading {
+    margin-bottom: 18px;
+  }
+  .diagnostic-heading > p {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+  .diagnostic-lead,
+  .diagnostic-duration {
+    font-size: 14px;
+  }
+  .diagnostic-instructions h2 {
+    margin-top: 22px;
+    font-size: 16px;
+  }
+  .diagnostic-rules {
+    gap: 10px;
+    margin-block: 14px 20px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .diagnostic-form-panel {
+    padding: 16px;
+  }
+  .diagnostic-form-panel > p {
+    margin: 6px 0 16px;
+    font-size: 13px;
+  }
+  .diagnostic-form-panel form,
+  .diagnostic-form-panel fieldset {
+    gap: 14px;
+  }
+  .diagnostic-form-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .diagnostic-check,
+  .diagnostic-consent {
+    font-size: 12px;
+  }
+
+  /* Сам тест */
+  .diagnostic-exam-shell {
+    padding-inline: 14px;
+  }
+  .diagnostic-exam-top {
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .diagnostic-exam-heading {
+    margin-block: 16px;
+    gap: 8px;
+  }
+  .diagnostic-exam-heading h1 {
+    font-size: 20px;
+  }
+  .diagnostic-exam-heading p {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .diagnostic-question {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+  .diagnostic-question h2 {
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .diagnostic-stem {
+    margin-bottom: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .diagnostic-comparison {
+    margin: 14px 0;
+  }
+  .diagnostic-comparison > div {
+    padding: 12px;
+    gap: 12px;
+  }
+  .diagnostic-answers {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .diagnostic .ui-answer-option {
+    gap: 10px;
+    min-height: 50px;
+    padding: 9px 12px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .diagnostic .ui-answer-marker {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+  .diagnostic-question-actions {
+    margin-top: 18px;
+    padding-top: 14px;
+    gap: 8px;
+  }
+  .diagnostic .ui-button {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+  .diagnostic-passage {
+    padding: 14px;
+  }
+  .diagnostic-passage h2 {
+    font-size: 17px;
+  }
+  .diagnostic-passage p {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .diagnostic-question-map {
+    gap: 6px;
+    margin-block: 16px;
+  }
+  .diagnostic-question-map button {
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+  .diagnostic-exam-actions {
+    padding-top: 16px;
+    gap: 12px;
+  }
+  .diagnostic-section-transition__content {
+    padding: 20px;
+  }
+  .diagnostic-section-transition__content p {
+    font-size: 14px;
+  }
+
+  /* Итог в конце */
+  .diagnostic-result-summary {
+    gap: 16px;
+    padding: 18px;
+  }
+  .diagnostic-result-summary h2 {
+    font-size: 36px;
+  }
+  .diagnostic-result-summary h2 span {
+    font-size: 16px;
+  }
+  .diagnostic-result-summary p {
+    font-size: 13px;
+  }
+  .diagnostic-result-summary dl {
+    gap: 14px;
+  }
+  .diagnostic-result-summary dd {
+    margin-top: 4px;
+    font-size: 22px;
+  }
+  .diagnostic-result-layout {
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .diagnostic-section-results {
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .diagnostic-section-results span {
+    font-size: 13px;
+  }
+  .diagnostic-next {
+    padding: 16px;
+  }
+  .diagnostic-next ul {
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .diagnostic-skills {
+    margin-top: 28px;
+  }
+  .diagnostic-skills li {
+    padding-block: 11px;
+    font-size: 14px;
+  }
+  .diagnostic-goal {
+    padding: 14px;
+  }
+  .diagnostic-reviews {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .diagnostic-result > .diagnostic-note {
+    margin-top: 24px;
+  }
+}
