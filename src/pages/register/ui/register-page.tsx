@@ -24,6 +24,7 @@ import {
   verifyRegistration,
   completeRegistration,
   findConsultation,
+  findConsultationProfile,
   startParentConsent,
   confirmParentConsent,
   resendCode,
@@ -68,7 +69,7 @@ const headings: Record<Step, string> = {
 };
 
 const descriptions: Record<Exclude<Step, 'form'>, string> = {
-  verify: 'Введите код из SMS или письма.',
+  verify: 'Введите код из SMS.',
   'parent-phone': 'Для доступа к занятиям нужен код на телефон родителя.',
   'parent-verify': 'Введите код, отправленный родителю.',
   created: 'Войдите с паролем, который только что придумали.',
@@ -187,6 +188,25 @@ export function RegisterPage({
     return () => {
       controller.abort();
       pending.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Имя и класс из анкеты на сайте подставляем сами, чтобы не вводить заново.
+    const controller = new AbortController();
+    findConsultationProfile(controller.signal, readGuestId()).then(
+      (found) => {
+        const answers = found?.answers;
+        if (controller.signal.aborted || !answers) return;
+        if (answers.name) setName((current) => current || answers.name || '');
+        const known = ['9', '10', '11', 'graduate'];
+        const value = String(answers.grade ?? '');
+        if (known.includes(value)) setGrade((current) => current || value);
+      },
+      () => undefined,
+    );
+    return () => {
+      controller.abort();
     };
   }, []);
 
@@ -494,7 +514,11 @@ export function RegisterPage({
             {headings[step]}
           </h1>
           {step !== 'form' && (
-            <p className="auth-description">{descriptions[step]}</p>
+            <p className="auth-description">
+              {step === 'verify' && method === 'email'
+                ? 'Введите код из письма.'
+                : descriptions[step]}
+            </p>
           )}
           {step === 'form' && (
             <form className="auth-form" onSubmit={submitForm} noValidate>
@@ -613,7 +637,7 @@ export function RegisterPage({
               <DateSelect
                 label="Дата рождения"
                 fromYear={1950}
-                toYear={Number(todayInBishkek().slice(0, 4))}
+                toYear={Number(todayInBishkek().slice(0, 4)) - 6}
                 newestFirst
                 disabled={busy}
                 value={birthDate}

@@ -4,6 +4,7 @@ export {
   verifyRegistration,
   completeRegistration,
   findConsultation,
+  findConsultationProfile,
   startParentConsent,
   confirmParentConsent,
   resendCode,

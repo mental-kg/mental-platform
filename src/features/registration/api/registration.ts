@@ -132,11 +132,24 @@ export function completeRegistration(
  * С её id сервер берёт профиль и цели из анкеты, и спрашивать их заново не нужно.
  * Анкета необязательна: её отсутствие или сбой чтения не мешают регистрации.
  */
-export async function findConsultation(signal: AbortSignal, guestId?: string) {
+export async function findConsultationProfile(
+  signal: AbortSignal,
+  guestId?: string,
+) {
   try {
     const found = await request(
       '/consultation',
-      z.object({ id: z.uuid() }).nullable(),
+      z
+        .object({
+          id: z.uuid(),
+          answers: z
+            .object({
+              name: z.string().optional(),
+              grade: z.union([z.number(), z.string()]).optional(),
+            })
+            .optional(),
+        })
+        .nullable(),
       {
         ...transport,
         signal,
@@ -144,11 +157,14 @@ export async function findConsultation(signal: AbortSignal, guestId?: string) {
         headers: guestId ? { 'X-Guest-Id': z.uuid().parse(guestId) } : {},
       },
     );
-    return found?.id;
+    return found ?? undefined;
   } catch (error) {
     if (signal.aborted) throw error;
     return undefined;
   }
+}
+export async function findConsultation(signal: AbortSignal, guestId?: string) {
+  return (await findConsultationProfile(signal, guestId))?.id;
 }
 export function startParentConsent(phone: string, signal: AbortSignal) {
   return request('/auth/parent-consent/start', parentStartSchema, {
