@@ -5,6 +5,10 @@ import {
   useUpdatePreferences,
 } from '@/entities/preference';
 import {
+  learningGoalsOptions,
+  useSaveLearningGoals,
+} from '@/entities/learning';
+import {
   formatEndsOn,
   subscriptionOptions,
   planTitle,
@@ -34,8 +38,11 @@ function reminderTimes(current: string) {
 export function StudySettings() {
   const query = useQuery(preferencesOptions());
   const update = useUpdatePreferences();
+  const goalsQuery = useQuery(learningGoalsOptions());
+  const saveGoals = useSaveLearningGoals();
   const toast = useToast();
   const data = query.data;
+  const goals = goalsQuery.data;
   return (
     <>
       <section id="study" className="settings-section">
@@ -57,17 +64,26 @@ export function StudySettings() {
               role="group"
               aria-label="Цель на день"
             >
-              {([10, 15, 20] as const).map((minutes) => (
+              {([15, 30, 45, 60] as const).map((minutes) => (
                 <Button
                   key={minutes}
                   variant={
-                    data.daily_goal_minutes === minutes ? 'default' : 'outline'
+                    (goals?.dailyMinutes ?? 30) === minutes
+                      ? 'default'
+                      : 'outline'
                   }
-                  aria-pressed={data.daily_goal_minutes === minutes}
-                  disabled={update.isPending}
+                  aria-pressed={(goals?.dailyMinutes ?? 30) === minutes}
+                  disabled={!goals || saveGoals.isPending}
                   onClick={() => {
-                    update.mutate(
-                      { daily_goal_minutes: minutes },
+                    if (!goals) return;
+                    saveGoals.mutate(
+                      {
+                        revision: goals.revision,
+                        mainTargetScore: goals.mainTargetScore,
+                        subjectTargets: goals.subjectTargets,
+                        examDate: goals.examDate,
+                        dailyMinutes: minutes,
+                      },
                       {
                         onSuccess: () => {
                           toast({ text: 'Дневная цель сохранена' });
