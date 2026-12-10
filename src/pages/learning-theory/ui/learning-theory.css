@@ -27,7 +27,35 @@
 .theory-example > .ui-button {
   margin-top: 12px;
 }
-.theory-example__choices {
+.theory-example__options {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.theory-example__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.theory-example__option.is-correct {
+  border-color: var(--success, #2f9e5b);
+  background: color-mix(in srgb, var(--success, #2f9e5b) 10%, transparent);
+}
+.theory-example__marker {
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.theory-example__badge {
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--success, #2f9e5b);
+}
+.theory-example__solution {
   margin-top: 20px;
 }
 .theory-kind {

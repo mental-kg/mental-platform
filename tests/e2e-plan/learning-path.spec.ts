@@ -270,20 +270,10 @@ async function enterPractice(page: Page) {
   ).toBeVisible();
   await answer(page);
   await page.getByRole('button', { name: 'К теории' }).click();
-  await expect(page.getByText('Разобранный пример')).toBeVisible();
-  const choices = page.getByRole('group', {
-    name: 'Варианты ответа к примеру',
-  });
-  await choices.getByRole('radio', { name: /Нечётное/ }).check();
-  await expect(choices.getByRole('radio', { name: /Нечётное/ })).toBeChecked();
-  await page.getByText('Показать решение').click();
-  await expect(
-    page.getByRole('dialog').getByText('6 делится на 2.'),
-  ).toBeVisible();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Понятно', exact: true })
-    .click();
+  await expect(page.getByText(/пока разбираем на примерах/)).toBeVisible();
+  await expect(page.getByText('верный ответ')).toBeVisible();
+  await expect(page.getByText('6 делится на 2.')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
   await page.getByRole('button', { name: 'Понятно, дальше' }).click();
   await expect(
     page.getByRole('heading', { name: 'Практика', exact: true }),

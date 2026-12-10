@@ -15,9 +15,7 @@ import {
   Button,
   ErrorState,
   LoadingState,
-  LessonDialog,
   LessonHeader,
-  LessonChoice,
   MathText,
   VideoPlayer,
 } from '@/shared/ui';
@@ -81,25 +79,35 @@ function TheoryBlock({
   );
 }
 
-function ExampleChoices({ question }: { question: LearnQuestion }) {
-  const [selected, setSelected] = useState<string>();
+function ExampleOptions({
+  question,
+  correctId,
+}: {
+  question: LearnQuestion;
+  correctId: string;
+}) {
   if (!question.options.length) return null;
   return (
-    <fieldset className="lesson-options theory-example__choices">
-      <legend className="sr-only">Варианты ответа к примеру</legend>
+    <ul className="theory-example__options">
       {question.options.map((option) => (
-        <LessonChoice
+        <li
           key={option.id}
-          group={question.id}
-          marker={option.id}
-          text={option.text}
-          selected={selected === option.id}
-          onSelect={() => {
-            setSelected(option.id);
-          }}
-        />
+          className={
+            option.id === correctId
+              ? 'theory-example__option is-correct'
+              : 'theory-example__option'
+          }
+        >
+          <span className="theory-example__marker">{option.id}</span>
+          <span>
+            <MathText text={option.text} />
+          </span>
+          {option.id === correctId && (
+            <span className="theory-example__badge">верный ответ</span>
+          )}
+        </li>
       ))}
-    </fieldset>
+    </ul>
   );
 }
 
@@ -131,7 +139,6 @@ export function LearningTheoryPage({
   const examples = active ? (theory.data?.examples ?? []) : [];
   const count = blocks.length + examples.length;
   const [page, setPage] = useState(0);
-  const [solution, setSolution] = useState(false);
   const index = Math.min(page, Math.max(0, count - 1));
   const example = examples[index - blocks.length];
   const passage =
@@ -147,7 +154,6 @@ export function LearningTheoryPage({
     if (active) pageHeading.current?.focus({ preventScroll: true });
   }, [active, index]);
   function turn(next: number) {
-    setSolution(false);
     setPage(next);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -217,27 +223,19 @@ export function LearningTheoryPage({
               )}
               {example && (
                 <div className="lesson-theory__copy theory-example">
-                  <p className="theory-kind">Разобранный пример</p>
+                  <p className="theory-kind">
+                    {blocks.length === 0
+                      ? 'Конспект юнита готовится — пока разбираем на примерах'
+                      : 'Разобранный пример'}
+                  </p>
                   {passage && <LearnPassageView passage={passage} />}
                   <QuestionContent question={example.question} />
-                  <ExampleChoices
-                    key={example.question.id}
+                  <ExampleOptions
                     question={example.question}
+                    correctId={example.correctAnswer}
                   />
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setSolution(true);
-                    }}
-                  >
-                    Показать решение
-                  </Button>
-                  <LessonDialog
-                    open={solution}
-                    onOpenChange={setSolution}
-                    title="Разбор примера"
-                    description="Решение и ответ"
-                  >
+                  <div className="theory-example__solution">
+                    <p className="theory-kind">Разбор</p>
                     <p>
                       <MathText text={example.solution} />
                     </p>
@@ -246,16 +244,7 @@ export function LearningTheoryPage({
                         Ответ: <MathText text={answer} />
                       </p>
                     )}
-                    <div className="lesson-dialog__actions">
-                      <Button
-                        onClick={() => {
-                          setSolution(false);
-                        }}
-                      >
-                        Понятно
-                      </Button>
-                    </div>
-                  </LessonDialog>
+                  </div>
                 </div>
               )}
             </>
