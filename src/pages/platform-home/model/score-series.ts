@@ -30,8 +30,12 @@ export function scoreSeries(attempts: AccountAttempt[]): ScorePoint[] {
     .slice(-20);
 }
 
+/** Разница только с прошлым пробником того же вида: короткий и полный несравнимы. */
 export function scoreDifference(points: ScorePoint[]) {
-  const previous = points.at(-2);
   const last = points.at(-1);
+  const previous = points
+    .slice(0, -1)
+    .reverse()
+    .find((point) => point.variant === last?.variant);
   return previous && last ? last.score - previous.score : null;
 }
