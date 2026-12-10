@@ -628,7 +628,8 @@ for (const count of [0, 1, 5]) {
           chart.getByText('Цель 180 · до цели 30 баллов'),
         ).toBeVisible();
         await expect(chart.getByText('До ОРТ 15 дней')).toBeVisible();
-        await expect(chart.getByText('+12 с прошлого пробника')).toBeVisible();
+        // Сравниваются только пробники одного вида: прошлый короткий был на два дня раньше.
+        await expect(chart.getByText('+24 с прошлого пробника')).toBeVisible();
       }
     },
   );

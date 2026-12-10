@@ -3,6 +3,7 @@ import {
   learningHistoryOptions,
   learningProgressOptions,
 } from '@/entities/learning';
+import { useStreak } from '@/features/streak';
 import { Button, ErrorState, LoadingState } from '@/shared/ui';
 import './account-learning-progress.css';
 
@@ -23,6 +24,7 @@ function dateLabel(date: string) {
 export function AccountLearningProgress() {
   const progress = useQuery(learningProgressOptions());
   const history = useInfiniteQuery(learningHistoryOptions());
+  const streak = useStreak();
   if (progress.isPending)
     return <LoadingState text="Загружаем учебный прогресс…" />;
   if (!progress.data)
@@ -34,6 +36,9 @@ export function AccountLearningProgress() {
       />
     );
   const data = progress.data;
+  // Серия считается на сервере с учётом заморозки — та же, что в шапке.
+  const days = streak.data?.current ?? data.streak.current;
+  const activeToday = streak.data?.doneToday ?? data.streak.activeToday;
   const items = history.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="account-learning-progress">
@@ -42,9 +47,9 @@ export function AccountLearningProgress() {
         <div className="account-learning-progress__cards">
           <article>
             <span>Серия занятий</span>
-            <strong>{data.streak.current} дн.</strong>
+            <strong>{days} дн.</strong>
             <p>
-              {data.streak.activeToday
+              {activeToday
                 ? 'Сегодня уже занимались'
                 : 'Сегодня ещё можно продолжить серию'}
             </p>
