@@ -9,5 +9,7 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // Сервер выкладки медленнее ноутбука: с 5 с по умолчанию тесты срывали выкладку.
+    testTimeout: 20_000,
   },
 });

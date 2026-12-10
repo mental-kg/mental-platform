@@ -3,6 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { diagnosticApi } from '@/entities/diagnostic';
 import { SaveButton } from '@/features/save-item';
+import { ComparisonColumns, ReviewPassage } from '@/features/learn-material';
 import { ReportItem } from '@/features/report-item';
 import { Button, ErrorState, LoadingState, MathText } from '@/shared/ui';
 
@@ -54,12 +55,37 @@ export function ResultReviews({
             {items.length === 0 && <p>Для этой попытки пока нет разбора.</p>}
             <ol>
               {items.map(
-                ({ question, outcome, correct_option_id, explanation }) => (
+                ({
+                  question,
+                  passage,
+                  outcome,
+                  correct_option_id,
+                  explanation,
+                }) => (
                   <li key={question.id}>
                     <strong>{outcomes[outcome]}</strong>
+                    {passage && (
+                      <ReviewPassage
+                        title={passage.title}
+                        blocks={[
+                          passage,
+                          passage.textA ?? passage.text_a,
+                          passage.textB ?? passage.text_b,
+                        ]}
+                      />
+                    )}
                     <p>
                       <MathText text={question.stem} />
                     </p>
+                    {question.condition && (
+                      <p>
+                        <MathText text={question.condition} />
+                      </p>
+                    )}
+                    <ComparisonColumns
+                      a={question.column_a}
+                      b={question.column_b}
+                    />
                     <p>
                       Верный ответ. {correct_option_id}.{' '}
                       <MathText

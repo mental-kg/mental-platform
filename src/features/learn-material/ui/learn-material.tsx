@@ -1,10 +1,10 @@
-import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { LearnPassage, LearnQuestion } from '@/entities/learning-path';
-import { LoadingState, MathText } from '@/shared/ui';
+import { MathText } from '@/shared/ui';
+import { ComparisonColumns } from './comparison-columns';
+import { QuestionFigure } from './question-figure';
 import './learn-material.css';
-
-const BankFigure = lazy(() => import('./bank-figure'));
 
 export function QuestionContent({
   question,
@@ -32,27 +32,8 @@ export function QuestionContent({
       ) : (
         title
       )}
-      {question.columnA != null && question.columnB != null && (
-        <dl className="learn-comparison">
-          <div>
-            <dt>Колонка А</dt>
-            <dd>
-              <MathText text={question.columnA} />
-            </dd>
-          </div>
-          <div>
-            <dt>Колонка Б</dt>
-            <dd>
-              <MathText text={question.columnB} />
-            </dd>
-          </div>
-        </dl>
-      )}
-      {question.figure && (
-        <Suspense fallback={<LoadingState text="Загружаем рисунок…" />}>
-          <BankFigure figure={question.figure} />
-        </Suspense>
-      )}
+      <ComparisonColumns a={question.columnA} b={question.columnB} />
+      <QuestionFigure figure={question.figure} />
     </>
   );
 }

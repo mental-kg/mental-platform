@@ -13,6 +13,11 @@ import {
 } from '@/entities/learning-path';
 import { LearnStartButton } from '@/features/learn-activity';
 import { DiagnosticSummary } from '@/features/learn-diagnostic';
+import {
+  ComparisonColumns,
+  QuestionFigure,
+  ReviewPassage,
+} from '@/features/learn-material';
 import { pluralRu } from '@/shared/lib/plural-ru';
 import { Button, MathText, ResultCount, focusLessonHeading } from '@/shared/ui';
 import { MikiCompanion } from '@/shared/ui/miki';
@@ -36,16 +41,32 @@ function ResultReviews({
           const question = session.questions.find(
             ({ id }) => id === item.itemId,
           );
+          const passage = session.passages.find(
+            ({ id }) => id === question?.passageId,
+          );
           const correct =
             question?.options.find(({ id }) => id === item.correctAnswer)
               ?.text ?? item.correctAnswer;
           return (
             <li key={item.itemId}>
               {question && <strong>{question.topic}</strong>}
+              {passage && (
+                <ReviewPassage
+                  title={passage.title}
+                  blocks={[passage, passage.textA, passage.textB]}
+                />
+              )}
               {question && (
-                <p>
-                  <MathText text={question.stem} />
-                </p>
+                <>
+                  <p>
+                    <MathText text={question.stem} />
+                  </p>
+                  <ComparisonColumns
+                    a={question.columnA}
+                    b={question.columnB}
+                  />
+                  <QuestionFigure figure={question.figure} />
+                </>
               )}
               {item.explanation && (
                 <p>
