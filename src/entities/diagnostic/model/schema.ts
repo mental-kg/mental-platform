@@ -95,28 +95,26 @@ const textSchema = z.object({
   title: z.string().optional(),
   paragraphs: z.array(z.string()),
 });
+const passageSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  kind: z.string().optional(),
+  paragraphs: z.array(z.string()).nullish(),
+  textA: textSchema.nullish(),
+  textB: textSchema.nullish(),
+  text_a: textSchema.nullish(),
+  text_b: textSchema.nullish(),
+});
 export const questionsSchema = z.object({
   section_id: z.string(),
   questions: z.array(questionSchema),
-  passages: z
-    .array(
-      z.object({
-        id: z.string(),
-        title: z.string(),
-        kind: z.string().optional(),
-        paragraphs: z.array(z.string()).nullish(),
-        textA: textSchema.nullish(),
-        textB: textSchema.nullish(),
-        text_a: textSchema.nullish(),
-        text_b: textSchema.nullish(),
-      }),
-    )
-    .default([]),
+  passages: z.array(passageSchema).default([]),
 });
 export const reviewsSchema = z.object({
   items: z.array(
     z.object({
       question: questionSchema,
+      passage: passageSchema.nullish(),
       outcome: z.enum(['correct', 'incorrect', 'skipped']),
       correct_option_id: answerSchema.shape.option_id,
       explanation: z.string(),

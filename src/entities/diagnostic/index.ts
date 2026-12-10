@@ -4,6 +4,7 @@ export {
   profileSchema,
   snapshotSchema,
   answerSchema,
+  reviewsSchema,
   type DiagnosticVariant,
   type DiagnosticSnapshot,
   type DiagnosticAnswer,
